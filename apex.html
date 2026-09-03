@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Legends - Squad & Stats Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- API 1: 3D PARALLAX TILT ENGINE DLA HALL OF FAME -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700;800;900&family=Inter:wght@400;600;700;800&display=swap');
+        
+        body {
+            background-color: #030508;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .font-apex { font-family: 'Rajdhani', sans-serif; }
+        .apex-red { background-color: #da292a; }
+        .apex-red-text { color: #da292a; }
+
+        /* TŁO CZĄSTECZKOWE CAŁEJ STRONY */
+        #bgCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .apex-3d-card {
+            transform-style: preserve-3d;
+            transform: perspective(1000px);
+            position: relative;
+        }
+
+        .layer-badge   { transform: translateZ(45px); }
+        .layer-title   { transform: translateZ(55px); }
+        .layer-name    { transform: translateZ(65px); }
+        .layer-trackers{ transform: translateZ(35px); }
+        .layer-art     { transform: translateZ(10px); }
+
+        .card-predator {
+            background: linear-gradient(180deg, #300609 0%, #0d0203 100%) !important;
+            border: 2px solid #ef4444 !important;
+            box-shadow: 0 0 35px rgba(239, 68, 68, 0.7), inset 0 0 20px rgba(239, 68, 68, 0.4) !important;
+        }
+
+        .card-master {
+            background: linear-gradient(180deg, #240538 0%, #09020f 100%) !important;
+            border: 2px solid #a855f7 !important;
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.65), inset 0 0 15px rgba(168, 85, 247, 0.35) !important;
+        }
+
+        .card-diamond {
+            background: linear-gradient(180deg, #052336 0%, #020b13 100%) !important;
+            border: 2px solid #38bdf8 !important;
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.6), inset 0 0 15px rgba(56, 189, 248, 0.3) !important;
+        }
+
+        .card-standard {
+            background: linear-gradient(180deg, #1e293b 0%, #090d18 100%) !important;
+            border: 1px solid rgba(71, 85, 105, 0.8) !important;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.7) !important;
+        }
+
+        /* MOTYWY ODDZIAŁÓW */
+        .squad-theme-0 { border-color: rgba(239, 68, 68, 0.75); box-shadow: 0 0 25px rgba(239, 68, 68, 0.2); }
+        .squad-theme-1 { border-color: rgba(245, 158, 11, 0.75); box-shadow: 0 0 25px rgba(245, 158, 11, 0.2); }
+        .squad-theme-2 { border-color: rgba(14, 165, 233, 0.75); box-shadow: 0 0 25px rgba(14, 165, 233, 0.2); }
+        .squad-theme-3 { border-color: rgba(168, 85, 247, 0.75); box-shadow: 0 0 25px rgba(168, 85, 247, 0.2); }
+
+        /* PŁYNNY PRZELOT KART */
+        .squad-slot-card {
+            will-change: transform;
+        }
+
+        .card-flying {
+            z-index: 50 !important;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.95), 0 0 30px rgba(239, 68, 68, 0.75) !important;
+            border-color: #f87171 !important;
+        }
+
+        .banner-mask {
+            background: linear-gradient(180deg, rgba(0,0,0,0.0) 0%, rgba(5,7,12,0.45) 45%, rgba(4,6,8,0.98) 90%);
+        }
+
+        .particle-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 15;
+        }
+    </style>
+</head>
+<body class="p-3 md:p-8 min-h-screen relative">
+
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="max-w-7xl mx-auto space-y-10 relative z-10">
+        
+        <!-- HEADER -->
+        <header class="flex flex-col md:flex-row justify-between items-center bg-slate-900/90 backdrop-blur-md p-6 rounded-2xl border border-slate-800 shadow-2xl">
+            <div>
+                <h1 class="font-apex text-3xl md:text-5xl font-black tracking-wider uppercase apex-red-text flex items-center gap-3">
+                    <i class="fa-solid fa-crosshairs text-3xl animate-pulse"></i> Apex Hub
+                </h1>
+                <p class="text-slate-400 text-xs md:text-sm mt-1 uppercase tracking-widest flex items-center gap-2">
+                    • Status: <span id="dbStatus" class="text-yellow-400 font-bold">Łączenie...</span>
+                </p>
+            </div>
+            
+            <div class="mt-4 md:mt-0 flex items-center gap-3">
+                <button id="adminBtn" onclick="handleAdminAuthButton()" class="font-apex tracking-wider uppercase px-5 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-sm border border-slate-700 font-bold transition flex items-center gap-2">
+                    <i class="fa-solid fa-lock"></i> <span id="adminBtnText">Zaloguj Admina</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- MODAL LOGOWANIA ADMINA -->
+        <div id="loginModal" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden flex items-center justify-center p-4 z-50">
+            <div class="bg-slate-900 p-6 rounded-2xl border border-slate-700 max-w-sm w-full space-y-4 shadow-2xl">
+                <h3 class="font-apex text-xl font-bold text-white flex items-center gap-2 uppercase tracking-wide">
+                    <i class="fa-solid fa-shield text-red-500"></i> Dostęp Administratora
+                </h3>
+                <input type="email" id="adminEmail" placeholder="E-mail admina" class="w-full bg-slate-800 border border-slate-700 p-3 rounded-xl text-white text-sm outline-none focus:border-red-500 transition">
+                <input type="password" id="adminPassword" placeholder="Hasło" class="w-full bg-slate-800 border border-slate-700 p-3 rounded-xl text-white text-sm outline-none focus:border-red-500 transition">
+                <div class="flex gap-2 pt-2">
+                    <button onclick="loginAdmin()" class="w-full apex-red hover:bg-red-700 font-bold py-2.5 rounded-xl text-sm text-white uppercase tracking-wider transition">Zaloguj</button>
+                    <button onclick="closeLoginModal()" class="w-full bg-slate-800 hover:bg-slate-700 font-bold py-2.5 rounded-xl text-sm text-slate-300 uppercase tracking-wider transition">Anuluj</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- OKNO: BEZPOŚREDNIA EDYCJA STATYSTYK GRACZA -->
+        <div id="statEditModal" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden flex items-center justify-center p-4 z-50">
+            <div class="bg-slate-900 p-6 rounded-2xl border border-emerald-600/50 max-w-md w-full space-y-5 shadow-2xl">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                    <h3 class="font-apex text-xl font-bold text-white flex items-center gap-2 uppercase tracking-wide">
+                        <i class="fa-solid fa-pen-to-square text-emerald-400"></i> Edycja Statystyk: <span id="editModalPlayerName" class="text-red-400"></span>
+                    </h3>
+                    <button onclick="closeStatEditor()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+                
+                <input type="hidden" id="editModalPlayerId">
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Liczba Meczów</label>
+                        <input type="number" id="editModalGames" class="w-full bg-slate-800 border border-slate-700 p-2.5 rounded-xl text-white font-apex text-lg font-bold outline-none focus:border-emerald-500" min="0">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold uppercase text-yellow-400 block mb-1">Wygrane (Wins 👑)</label>
+                        <input type="number" id="editModalWins" class="w-full bg-slate-800 border border-slate-700 p-2.5 rounded-xl text-yellow-400 font-apex text-lg font-bold outline-none focus:border-yellow-500" min="0">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold uppercase text-red-400 block mb-1">Zabójstwa (Kills 💀)</label>
+                        <input type="number" id="editModalKills" class="w-full bg-slate-800 border border-slate-700 p-2.5 rounded-xl text-red-400 font-apex text-lg font-bold outline-none focus:border-red-500" min="0">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold uppercase text-orange-400 block mb-1">Obrażenia (Damage 💥)</label>
+                        <input type="number" id="editModalDamage" class="w-full bg-slate-800 border border-slate-700 p-2.5 rounded-xl text-slate-200 font-apex text-lg font-bold outline-none focus:border-orange-500" min="0">
+                    </div>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button onclick="saveDirectStats()" class="w-full bg-emerald-600 hover:bg-emerald-700 font-bold py-2.5 rounded-xl text-sm text-white uppercase tracking-wider font-apex transition">
+                        Zapisz Zmiany
+                    </button>
+                    <button onclick="closeStatEditor()" class="w-full bg-slate-800 hover:bg-slate-700 font-bold py-2.5 rounded-xl text-sm text-slate-300 uppercase tracking-wider font-apex transition">
+                        Anuluj
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- GŁÓWNA SIATKA -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- PANEL LEWY: GRACZE I KONTROLER -->
+            <div class="lg:col-span-4 space-y-6">
+                
+                <!-- Dodawanie gracza (Admin) -->
+                <div id="adminAddPlayer" class="bg-slate-900/90 p-5 rounded-2xl border border-red-900/40 shadow-lg hidden">
+                    <h2 class="font-apex text-lg font-bold mb-3 flex items-center gap-2 uppercase tracking-wider text-red-400">
+                        <i class="fa-solid fa-user-plus"></i> Dodaj Gracza do Ekipy
+                    </h2>
+                    <div class="space-y-2.5">
+                        <input type="text" id="newPlayerName" placeholder="Nick gracza..." class="bg-slate-800/90 border border-slate-700 rounded-xl px-4 py-2 text-white w-full text-sm outline-none focus:border-red-500">
+                        <select id="newPlayerLegend" class="bg-slate-800/90 border border-slate-700 rounded-xl px-4 py-2 text-white w-full text-sm outline-none focus:border-red-500"></select>
+                        <input type="text" id="newPlayerTitle" placeholder="Specjalny tytuł (np. Król Snajperek)..." class="bg-slate-800/90 border border-slate-700 rounded-xl px-4 py-2 text-yellow-400 font-semibold w-full text-sm outline-none focus:border-yellow-500">
+                        <input type="text" id="newPlayerQuote" placeholder="Własny cytat..." class="bg-slate-800/90 border border-slate-700 rounded-xl px-4 py-2 text-white w-full text-sm outline-none focus:border-red-500">
+
+                        <button onclick="addPlayer()" class="w-full mt-2 apex-red hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-sm uppercase font-apex tracking-wider transition">
+                            Dodaj do Ekipy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista Graczy & Wybór Trybu -->
+                <div class="bg-slate-900/90 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="font-apex text-xl font-bold uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-users apex-red-text"></i> Skład w lobby (<span id="activeCount" class="text-red-500">0</span>)
+                        </h2>
+                    </div>
+
+                    <!-- PRZEŁĄCZNIK TRYBÓW TRIOS / DUOS -->
+                    <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 mb-4">
+                        <button id="modeTriosBtn" onclick="setMode('trios')" class="flex-1 py-2 rounded-lg text-xs font-apex uppercase tracking-wider font-bold transition bg-red-600 text-white shadow">
+                            <i class="fa-solid fa-users mr-1"></i> Trios (3)
+                        </button>
+                        <button id="modeDuosBtn" onclick="setMode('duos')" class="flex-1 py-2 rounded-lg text-xs font-apex uppercase tracking-wider font-bold transition text-slate-400 hover:text-white">
+                            <i class="fa-solid fa-user-group mr-1"></i> Duos (2)
+                        </button>
+                    </div>
+                    
+                    <div id="playersList" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+         
+                    </div>
+              
+                    <button id="drawBtnMain" onclick="startFlyingCardsShuffle()" class="w-full mt-5 apex-red hover:bg-red-700 text-white font-black py-3.5 rounded-xl font-apex text-xl uppercase tracking-widest transition shadow-lg shadow-red-950/50 flex justify-center items-center gap-2 group">
+                        <i class="fa-solid fa-shuffle text-xl group-hover:rotate-180 transition duration-500"></i> <span id="drawButtonText">Losuj & Zamieniaj Miejscami</span>
+                    </button>
+                </div>
+
+                <div id="adminStatsForm" class="bg-slate-900/90 p-5 rounded-2xl border border-slate-800 shadow-xl hidden">
+                    <h2 class="font-apex text-lg font-bold mb-3 flex items-center gap-2 uppercase tracking-wider text-emerald-400">
+                        <i class="fa-solid fa-plus-circle"></i> Szybki Raport po meczu (+1 gra)
+                    </h2>
+                    <div class="space-y-3">
+                        <select id="statPlayerSelect" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white text-sm outline-none"></select>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" id="statKills" placeholder="Dodaj Kille 💀" class="bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white text-sm outline-none" min="0">
+                            <input type="number" id="statDamage" placeholder="Dodaj Damage 💥" class="bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white text-sm outline-none" min="0">
+                        </div>
+                        <div class="flex items-center gap-2 p-2 bg-slate-800/50 rounded-xl border border-slate-700/50">
+                            <input type="checkbox" id="statWin" class="w-5 h-5 accent-red-600 rounded">
+                            <label for="statWin" class="text-sm font-semibold text-yellow-400 flex items-center gap-1.5 cursor-pointer">
+                                👑 Apex Champions (Wygrana)
+                            </label>
+                        </div>
+                        <button onclick="saveStats()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition text-sm font-apex uppercase tracking-wider">
+                            Zatwierdź Wynik Meczu
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="lg:col-span-8 space-y-6">
+                <div class="bg-slate-900/90 p-6 rounded-2xl border border-slate-800 shadow-2xl min-h-[440px] relative overflow-hidden">
+                    
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="font-apex text-2xl md:text-3xl font-bold uppercase tracking-wider flex items-center gap-3">
+                            <i class="fa-solid fa-shield-halved apex-red-text"></i> Wylosowane Oddziały
+                        </h2>
+                        <span id="currentModeBadge" class="text-xs uppercase bg-red-950/80 border border-red-800/60 px-3.5 py-1.5 rounded-full text-red-300 font-bold tracking-wider font-apex">
+                            Trios Mode
+                        </span>
+                    </div>
+
+                    <div id="teamsContainer" class="space-y-8">
+                        <div class="text-center py-20 text-slate-500 font-apex text-lg uppercase tracking-wider">
+                            <i class="fa-solid fa-shuffle text-4xl mb-3 block opacity-40 animate-bounce"></i>
+                            Zaznacz dostępnych graczy i kliknij przycisk, aby rozpocząć przelot kart!
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="space-y-6 pt-4">
+            <div class="flex flex-col md:flex-row justify-between md:items-end gap-3 border-b border-slate-800 pb-4">
+                <div>
+                    <h2 class="font-apex text-3xl md:text-5xl font-black uppercase tracking-wider flex items-center gap-3 text-white">
+                        <i class="fa-solid fa-trophy text-red-500 drop-shadow-[0_0_20px_rgba(239,68,68,0.9)]"></i> Apex Legends Hall of Fame
+                    </h2>
+                    <p class="text-slate-400 text-xs md:text-sm uppercase tracking-widest mt-1"></p>
+                </div>
+
+                <div class="flex flex-wrap gap-2 text-[11px] font-apex uppercase font-bold text-slate-300 bg-slate-900/90 border border-slate-800 p-2 rounded-xl backdrop-blur-sm">
+                    <span class="text-yellow-400"><i class="fa-solid fa-crown mr-1"></i> Win: +100 pkt</span>
+                    <span class="text-slate-600">•</span>
+                    <span class="text-red-400"><i class="fa-solid fa-skull mr-1"></i> Kill: +15 pkt</span>
+                    <span class="text-slate-600">•</span>
+                    <span class="text-orange-400"><i class="fa-solid fa-fire mr-1"></i> 1k Dmg: +20 pkt</span>
+                </div>
+            </div>
+
+            <div id="leaderboardCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const LEGENDS_DATA = [
+            { nickname: "Ash", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0021_Ash.png", quote: "See your imperfections in your enemies — then crush them." },
+            { nickname: "Ballistic", thumbnail: "https://placehold.co/400x600/1e293b/da292a?text=Ballistic", quote: "Love all, trust a few, do wrong to none." },
+            { nickname: "Bangalore", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0020_Bangalore.png", quote: "Name the weapon--I'll still beat you." },
+            { nickname: "Bloodhound", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0019_Bloodhound.png", quote: "I am the hunter the Gods have sent." },
+            { nickname: "Catalyst", thumbnail: "https://placehold.co/400x600/1e293b/fbbf24?text=Catalyst", quote: "Adolescents can be so headstrong." },
+            { nickname: "Conduit", thumbnail: "https://placehold.co/400x600/1e293b/4ade80?text=Conduit", quote: "I would do anything for my coven." },
+            { nickname: "Caustic", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0018_Caustic.png", quote: "I don't concern myself with the ambitions of insects." },
+            { nickname: "Crypto", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0017_Crypto.png", quote: "It’s hard to be scared when you’re prepared." },
+            { nickname: "Fuse", thumbnail: "https://github.com/Superasny/ApexRandomizer/blob/main/Adobe_Express_-_file.png?raw=true", quote: "If there’s dirty deeds to do, I’ll do ‘em dirt cheap." },
+            { nickname: "Gibraltar", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0015_Gibraltar.png", quote: "Try to move me; it'll be fun." },
+            { nickname: "Horizon", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0014_Horizon.png", quote: "Let’s have a wee play with the laws of physics, shall we?" },
+            { nickname: "Lifeline", thumbnail: "https://github.com/Superasny/ApexRandomizer/blob/main/signal-2026-08-22-02-03-31-045_002.png?raw=true", quote: "Never quit. That's how you win." },
+            { nickname: "Loba", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0012_Loba.png", quote: "There's a certain elegance to combat. I'll show you." },
+            { nickname: "Mad Maggie", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0011_Maggie.png", quote: "I'm gonna make this world bleed." },
+            { nickname: "Mirage", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0010_Mirage.png", quote: "I don't take myself too seriously." },
+            { nickname: "Newcastle", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0009_Newcastle.png", quote: "Get behind me and you're untouchable, slick." },
+            { nickname: "Octane", thumbnail: "https://mfppwxttnvhlcjewbyar.supabase.co/storage/v1/object/public/renders/octane/sea-legs/1787785357462-showtime-.png", quote: "Whoa . . . what a rush!" },
+            { nickname: "Pathfinder", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0007_Pathfinder.png", quote: "Losing isn't fun. That's why I don't do it." },
+            { nickname: "Rampart", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0006_Rampart.png", quote: "If I ever let you down, it’s probably because I grew tired of carrying you." },
+            { nickname: "Revenant", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0005_Revenant.png", quote: "I’ve seen the other side. There is nothing." },
+            { nickname: "Seer", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0004_Seer.png", quote: "If they stare, give them something to see." },
+            { nickname: "Valkyrie", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0003_Valkyrie.png", quote: "The skies belong to me now." },
+            { nickname: "Vantage", thumbnail: "https://raddythebrand.github.io/apex-legends/img/legends/apex_large_0002_Vantage.png", quote: "I've been shooting since I was a baby." },
+            { nickname: "Wattson", thumbnail: "https://mfppwxttnvhlcjewbyar.supabase.co/storage/v1/object/public/renders/wattson/static-trainers/1773279455844-sorry-.webp", quote: "Power is everything. You only think you have it." },
+            { nickname: "Wraith", thumbnail: "https://mfppwxttnvhlcjewbyar.supabase.co/storage/v1/object/public/renders/wraith/original/1773026834013-power-from-within.webp", quote: "There’s a thin line between life and death. You’ll find me there." }
+        ];
+
+        const legendSelect = document.getElementById('newPlayerLegend');
+        legendSelect.innerHTML = LEGENDS_DATA.map(l => `<option value="${l.nickname}">${l.nickname}</option>`).join('');
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAo2-2_q7D9Z5lRQqGvMgxh1fLmdo3I3jY",
+            authDomain: "apexrandomizer-cf7e6.firebaseapp.com",
+            projectId: "apexrandomizer-cf7e6",
+            storageBucket: "apexrandomizer-cf7e6.firebasestorage.app",
+            messagingSenderId: "1063014300201",
+            appId: "1:1063014300201:web:985283029a84a6befc7a38",
+            measurementId: "G-XSZJR288B3"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        let players = [
+            { id: "demo1", name: "Wraith_God", legendNickname: "Wraith", customTitle: "Król Voidu", quote: "There’s a thin line between life and death.", active: true, games: 16, wins: 9, kills: 48, damage: 24500 },
+            { id: "demo2", name: "SpeedDemon", legendNickname: "Octane", customTitle: "One-Clip Legend", quote: "Whoa... what a rush!", active: true, games: 14, wins: 6, kills: 31, damage: 32800 },
+            { id: "demo3", name: "MRVN_Pro", legendNickname: "Pathfinder", customTitle: "Grapple Master", quote: "Losing isn't fun. That's why I don't do it.", active: true, games: 11, wins: 3, kills: 18, damage: 14200 },
+            { id: "demo4", name: "SmokeQueen", legendNickname: "Bangalore", customTitle: "Tactical Pro", quote: "Name the weapon--I'll still beat you.", active: true, games: 9, wins: 2, kills: 15, damage: 11200 },
+            { id: "demo5", name: "BoomMaster", legendNickname: "Fuse", customTitle: "Granatnik", quote: "If there’s dirty deeds to do, I’ll do ‘em dirt cheap.", active: true, games: 8, wins: 2, kills: 12, damage: 9500 },
+            { id: "demo6", name: "HealerGirl", legendNickname: "Lifeline", customTitle: "Combat Medic", quote: "Never quit. That's how you win.", active: true, games: 7, wins: 0, kills: 2, damage: 4100 }
+        ];
+
+        let currentUser = null;
+        let currentMode = 'trios';
+        let isShufflingInProgress = false;
+
+        function calculatePlayerRP(p) {
+            const winPts = (p.wins || 0) * 100;
+            const killPts = (p.kills || 0) * 15;
+            const dmgPts = Math.round((p.damage || 0) * 0.02);
+            return winPts + killPts + dmgPts;
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            const isTrios = mode === 'trios';
+            
+            document.getElementById('modeTriosBtn').className = isTrios 
+                ? "flex-1 py-2 rounded-lg text-xs font-apex uppercase tracking-wider font-bold transition bg-red-600 text-white shadow" 
+                : "flex-1 py-2 rounded-lg text-xs font-apex uppercase tracking-wider font-bold transition text-slate-400 hover:text-white";
+            
+            document.getElementById('modeDuosBtn').className = !isTrios 
+                ? "flex-1 py-2 rounded-lg text-xs font-apex uppercase tracking-wider font-bold transition bg-red-600 text-white shadow" 
+                : "flex-1 py-2 rounded-lg text-xs font-apex uppercase tracking-wider font-bold transition text-slate-400 hover:text-white";
+        }
+
+        auth.onAuthStateChanged((user) => {
+            currentUser = user;
+            const isAdmin = !!user;
+            document.getElementById('adminBtnText').innerText = isAdmin ? "Wyloguj" : "Zaloguj Admina";
+            document.getElementById('adminAddPlayer').classList.toggle('hidden', !isAdmin);
+            document.getElementById('adminStatsForm').classList.toggle('hidden', !isAdmin);
+            render();
+        });
+
+        function handleAdminAuthButton() {
+            if (currentUser) auth.signOut();
+            else document.getElementById('loginModal').classList.remove('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+
+        async function loginAdmin() {
+            const email = document.getElementById('adminEmail').value;
+            const pass = document.getElementById('adminPassword').value;
+            try {
+                await auth.signInWithEmailAndPassword(email, pass);
+                closeLoginModal();
+            } catch (err) {
+                alert("Błąd logowania: " + err.message);
+            }
+        }
+
+        db.collection("players").onSnapshot((snapshot) => {
+            document.getElementById('dbStatus').innerText = "Połączono (Live)";
+            document.getElementById('dbStatus').className = "text-emerald-400 font-bold";
+            
+            if (!snapshot.empty) {
+                players = [];
+                snapshot.forEach((doc) => players.push({ id: doc.id, ...doc.data() }));
+            }
+            render();
+        }, (err) => {
+            document.getElementById('dbStatus').innerText = "Tryb offline";
+            document.getElementById('dbStatus').className = "text-yellow-500 font-bold";
+        });
+
+        db.collection("state").doc("currentTeams").onSnapshot((doc) => {
+            if (doc.exists && doc.data().teamsJson && !isShufflingInProgress) {
+                try {
+                    const teams = JSON.parse(doc.data().teamsJson);
+                    const mode = doc.data().mode || 'trios';
+                    renderTeams(teams, mode);
+                } catch(e) {
+                    console.error("Błąd parsowania", e);
+                }
+            }
+        });
+
+        async function addPlayer() {
+            if (!currentUser) return;
+            const name = document.getElementById('newPlayerName').value.trim();
+            const legendNick = document.getElementById('newPlayerLegend').value;
+            const customTitle = document.getElementById('newPlayerTitle').value.trim() || "Legenda Areny";
+            const customQuote = document.getElementById('newPlayerQuote').value.trim();
+
+            if (!name) return;
+
+            const defaultLegend = LEGENDS_DATA.find(l => l.nickname === legendNick);
+            const quote = customQuote || (defaultLegend ? defaultLegend.quote : "");
+
+            await db.collection("players").add({
+                name: name,
+                legendNickname: legendNick,
+                customTitle: customTitle,
+                quote: quote,
+                active: true,
+                games: 0,
+                wins: 0,
+                kills: 0,
+                damage: 0
+            });
+
+            document.getElementById('newPlayerName').value = '';
+            document.getElementById('newPlayerTitle').value = '';
+            document.getElementById('newPlayerQuote').value = '';
+        }
+
+        async function editPlayerTitle(id, currentTitle) {
+            if (!currentUser) return;
+            const newTitle = prompt("Wpisz nowy specjalny tytuł dla tego gracza:", currentTitle || "Legenda Areny");
+            if (newTitle !== null && newTitle.trim() !== "") {
+                if (id.startsWith("demo")) {
+                    const p = players.find(x => x.id === id);
+                    if (p) p.customTitle = newTitle.trim();
+                    render();
+                } else {
+                    await db.collection("players").doc(id).update({
+                        customTitle: newTitle.trim()
+                    });
+                }
+            }
+        }
+
+        function openStatEditor(playerId) {
+            if (!currentUser) return;
+            const player = players.find(p => p.id === playerId);
+            if (!player) return;
+
+            document.getElementById('editModalPlayerId').value = player.id;
+            document.getElementById('editModalPlayerName').innerText = player.name;
+            document.getElementById('editModalGames').value = player.games || 0;
+            document.getElementById('editModalWins').value = player.wins || 0;
+            document.getElementById('editModalKills').value = player.kills || 0;
+            document.getElementById('editModalDamage').value = player.damage || 0;
+
+            document.getElementById('statEditModal').classList.remove('hidden');
+        }
+
+        function closeStatEditor() {
+            document.getElementById('statEditModal').classList.add('hidden');
+        }
+
+        async function saveDirectStats() {
+            if (!currentUser) return;
+            const playerId = document.getElementById('editModalPlayerId').value;
+            const games = parseInt(document.getElementById('editModalGames').value) || 0;
+            const wins = parseInt(document.getElementById('editModalWins').value) || 0;
+            const kills = parseInt(document.getElementById('editModalKills').value) || 0;
+            const damage = parseInt(document.getElementById('editModalDamage').value) || 0;
+
+            if (!playerId) return;
+
+            if (playerId.startsWith("demo")) {
+                const player = players.find(p => p.id === playerId);
+                if (player) {
+                    player.games = games;
+                    player.wins = wins;
+                    player.kills = kills;
+                    player.damage = damage;
+                    render();
+                }
+            } else {
+                await db.collection("players").doc(playerId).update({
+                    games: games,
+                    wins: wins,
+                    kills: kills,
+                    damage: damage
+                });
+            }
+
+            closeStatEditor();
+        }
+
+        async function toggleActive(id, currentStatus) {
+            if (id.startsWith("demo")) {
+                const p = players.find(x => x.id === id);
+                if (p) p.active = !p.active;
+                render();
+            } else {
+                await db.collection("players").doc(id).update({ active: !currentStatus });
+            }
+        }
+
+        async function deletePlayer(id) {
+            if (!currentUser) return;
+            if (confirm("Usunąć gracza?")) {
+                if (id.startsWith("demo")) {
+                    players = players.filter(x => x.id !== id);
+                    render();
+                } else {
+                    await db.collection("players").doc(id).delete();
+                }
+            }
+        }
+
+        function animateCardSwapFLIP(cardEl1, cardEl2, duration = 0.3) {
+            return new Promise((resolve) => {
+                const rect1 = cardEl1.getBoundingClientRect();
+                const rect2 = cardEl2.getBoundingClientRect();
+
+                const deltaX1 = rect2.left - rect1.left;
+                const deltaY1 = rect2.top - rect1.top;
+                const deltaX2 = rect1.left - rect2.left;
+                const deltaY2 = rect1.top - rect2.top;
+
+                cardEl1.classList.add('card-flying');
+                cardEl2.classList.add('card-flying');
+
+                const smoothEasing = `transform ${duration}s cubic-bezier(0.16, 1, 0.3, 1), box-shadow ${duration}s ease`;
+                cardEl1.style.transition = smoothEasing;
+                cardEl2.style.transition = smoothEasing;
+
+                cardEl1.style.transform = `translate(${deltaX1}px, ${deltaY1}px) scale(1.04)`;
+                cardEl2.style.transform = `translate(${deltaX2}px, ${deltaY2}px) scale(1.04)`;
+
+                setTimeout(() => {
+                    cardEl1.style.transition = '';
+                    cardEl2.style.transition = '';
+                    cardEl1.style.transform = '';
+                    cardEl2.style.transform = '';
+                    cardEl1.classList.remove('card-flying');
+                    cardEl2.classList.remove('card-flying');
+                    resolve();
+                }, duration * 1000 + 20);
+            });
+        }
+
+        async function startFlyingCardsShuffle() {
+            const active = players.filter(p => p.active);
+            const teamSize = currentMode === 'duos' ? 2 : 3;
+
+            if (active.length < teamSize) {
+                alert(`Zaznacz co najmniej ${teamSize} graczy dla trybu ${currentMode.toUpperCase()}!`);
+                return;
+            }
+
+            if (isShufflingInProgress) return;
+            isShufflingInProgress = true;
+
+            let flatList = [...active];
+            const buildTeamsFromFlat = (list) => {
+                const teams = [];
+                for (let i = 0; i < list.length; i += teamSize) {
+                    teams.push(list.slice(i, i + teamSize).map(p => ({
+                        playerName: p.name,
+                        playerQuote: p.quote || (LEGENDS_DATA.find(l => l.nickname === p.legendNickname)?.quote || ""),
+                        legend: LEGENDS_DATA.find(l => l.nickname === p.legendNickname) || LEGENDS_DATA[0]
+                    })));
+                }
+                return teams;
+            };
+
+            renderTeams(buildTeamsFromFlat(flatList), currentMode);
+
+            const totalSwaps = 14;
+
+            for (let s = 0; s < totalSwaps; s++) {
+                let flightDuration = 0.22;
+                let pauseTime = 30;
+
+                if (s >= 8 && s < 11) {
+                    flightDuration = 0.32;
+                    pauseTime = 45;
+                } else if (s >= 11) {
+                    flightDuration = 0.44;
+                    pauseTime = 70;
+                }
+
+                const idx1 = Math.floor(Math.random() * flatList.length);
+                let idx2 = Math.floor(Math.random() * flatList.length);
+                while (idx2 === idx1 && flatList.length > 1) {
+                    idx2 = Math.floor(Math.random() * flatList.length);
+                }
+
+                const cardElements = document.querySelectorAll('.squad-slot-card');
+                if (cardElements[idx1] && cardElements[idx2]) {
+                    await animateCardSwapFLIP(cardElements[idx1], cardElements[idx2], flightDuration);
+
+                    const temp = flatList[idx1];
+                    flatList[idx1] = flatList[idx2];
+                    flatList[idx2] = temp;
+
+                    renderTeams(buildTeamsFromFlat(flatList), currentMode);
+                    await new Promise(r => setTimeout(r, pauseTime));
+                }
+            }
+
+            isShufflingInProgress = false;
+            const finalTeams = buildTeamsFromFlat(flatList);
+
+            try {
+                await db.collection("state").doc("currentTeams").set({ 
+                    teamsJson: JSON.stringify(finalTeams),
+                    mode: currentMode,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            } catch(e) {
+                renderTeams(finalTeams, currentMode);
+            }
+        }
+
+        async function saveStats() {
+            if (!currentUser) return;
+            const playerId = document.getElementById('statPlayerSelect').value;
+            const kills = parseInt(document.getElementById('statKills').value) || 0;
+            const damage = parseInt(document.getElementById('statDamage').value) || 0;
+            const isWin = document.getElementById('statWin').checked;
+
+            if (!playerId) return;
+
+            const player = players.find(p => p.id === playerId);
+            if (player) {
+                if (playerId.startsWith("demo")) {
+                    player.games = (player.games || 0) + 1;
+                    player.kills = (player.kills || 0) + kills;
+                    player.damage = (player.damage || 0) + damage;
+                    player.wins = (player.wins || 0) + (isWin ? 1 : 0);
+                    render();
+                } else {
+                    await db.collection("players").doc(playerId).update({
+                        games: (player.games || 0) + 1,
+                        kills: (player.kills || 0) + kills,
+                        damage: (player.damage || 0) + damage,
+                        wins: (player.wins || 0) + (isWin ? 1 : 0)
+                    });
+                }
+            }
+
+            document.getElementById('statKills').value = '';
+            document.getElementById('statDamage').value = '';
+            document.getElementById('statWin').checked = false;
+        }
+
+        function initTierParticles(canvasId, type) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth || 340;
+            canvas.height = canvas.offsetHeight || 530;
+
+            const particles = [];
+            const count = type === 'fire' ? 35 : 20;
+
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * (type === 'fire' ? 3.5 : 2.5) + 1,
+                    speedY: type === 'fire' ? (Math.random() * 1.5 + 0.8) : (Math.random() * 0.6 + 0.2),
+                    speedX: (Math.random() - 0.5) * 0.6,
+                    opacity: Math.random() * 0.8 + 0.2,
+                    color: type === 'fire' ? (Math.random() > 0.4 ? '#ff3b30' : '#ff9500') 
+                         : type === 'void' ? (Math.random() > 0.5 ? '#c084fc' : '#a855f7') 
+                         : '#38bdf8'
+                });
+            }
+
+            function loop() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.y -= p.speedY;
+                    p.x += p.speedX;
+                    p.opacity -= 0.005;
+                    if (p.opacity <= 0 || p.y <= 0) {
+                        p.y = canvas.height - 5;
+                        p.x = Math.random() * canvas.width;
+                        p.opacity = Math.random() * 0.8 + 0.2;
+                    }
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = p.opacity;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                requestAnimationFrame(loop);
+            }
+            loop();
+        }
+
+        function initBackgroundDust() {
+            const canvas = document.getElementById('bgCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const dust = [];
+            for (let i = 0; i < 45; i++) {
+                dust.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 0.5,
+                    speedY: Math.random() * 0.4 + 0.1,
+                    speedX: (Math.random() - 0.5) * 0.3,
+                    opacity: Math.random() * 0.5 + 0.1
+                });
+            }
+
+            function animateBg() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                dust.forEach(d => {
+                    d.y -= d.speedY;
+                    d.x += d.speedX;
+                    if (d.y <= 0) d.y = canvas.height;
+                    ctx.fillStyle = '#ef4444';
+                    ctx.globalAlpha = d.opacity;
+                    ctx.beginPath();
+                    ctx.arc(d.x, d.y, d.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                requestAnimationFrame(animateBg);
+            }
+            animateBg();
+        }
+
+        function animateValue(obj, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = Math.floor(progress * (end - start) + start).toLocaleString();
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+    
+        function render() {
+            const activeList = players.filter(p => p.active);
+            document.getElementById('activeCount').innerText = activeList.length;
+
+            const playersList = document.getElementById('playersList');
+            playersList.innerHTML = '';
+            
+            players.forEach(p => {
+                const leg = LEGENDS_DATA.find(l => l.nickname === p.legendNickname) || LEGENDS_DATA[0];
+                playersList.innerHTML += `
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 cursor-pointer border border-slate-700/60 transition">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" ${p.active ? 'checked' : ''} onchange="toggleActive('${p.id}', ${p.active})" class="w-4 h-4 accent-red-600 rounded">
+                            <img src="${leg.thumbnail}" class="w-8 h-8 rounded-lg object-cover border border-slate-600">
+                            <div>
+                                <div class="${p.active ? 'text-white font-bold' : 'text-slate-500 line-through'} text-sm">${p.name}</div>
+                                <div class="text-[10px] text-yellow-400 font-semibold">${p.customTitle || "Legenda Areny"}</div>
+                            </div>
+                        </div>
+                    </label>
+                `;
+            });
+
+            const select = document.getElementById('statPlayerSelect');
+            select.innerHTML = players.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+
+            const sorted = [...players].sort((a, b) => {
+                const scoreA = calculatePlayerRP(a);
+                const scoreB = calculatePlayerRP(b);
+                return scoreB - scoreA || (b.wins || 0) - (a.wins || 0) || (b.kills || 0) - (a.kills || 0) || (b.damage || 0) - (a.damage || 0);
+            });
+
+            const leaderboardContainer = document.getElementById('leaderboardCards');
+            leaderboardContainer.innerHTML = '';
+
+            // Statystyki do wyznaczania odznak (pozytywnych i negatywnych)
+            const playersWithGames = players.filter(p => (p.games || 0) > 0);
+            const maxKills = Math.max(...players.map(p => p.kills || 0), 0);
+            const maxDamage = Math.max(...players.map(p => p.damage || 0), 0);
+            const maxWins = Math.max(...players.map(p => p.wins || 0), 0);
+
+            let minDamage = Infinity, minKG = Infinity;
+            if (playersWithGames.length >= 2) {
+                minDamage = Math.min(...playersWithGames.map(p => p.damage || 0));
+                minKG = Math.min(...playersWithGames.map(p => p.games > 0 ? (p.kills / p.games) : 0));
+            }
+
+            sorted.forEach((p, index) => {
+                const leg = LEGENDS_DATA.find(l => l.nickname === p.legendNickname) || LEGENDS_DATA[0];
+                const kgNum = p.games > 0 ? (p.kills / p.games) : 0;
+                const kg = kgNum.toFixed(2);
+                const avgDmg = p.games > 0 ? Math.round(p.damage / p.games).toLocaleString() : "0";
+                const title = p.customTitle || "LEGENDA ARENY";
+                const playerRP = calculatePlayerRP(p);
+
+                let tierClass = "card-standard";
+                let rankBadgeHtml = "";
+                let trackerBorder = "border-red-600";
+                let titleBadge = "text-yellow-300 bg-yellow-950/60 border-yellow-500/50 shadow-[0_0_10px_rgba(234,179,8,0.3)]";
+                let canvasHtml = "";
+
+                if (index === 0) {
+                    tierClass = "card-predator";
+                    canvasHtml = `<canvas id="canvas-tier-0" class="particle-canvas"></canvas>`;
+                    rankBadgeHtml = `
+                        <div class="bg-gradient-to-r from-red-600 to-red-800 text-white font-apex font-black text-xs uppercase tracking-widest px-3.5 py-1.5 rounded-full shadow-[0_0_20px_rgba(239,68,68,0.9)] flex items-center gap-1.5 border border-red-300">
+                            <i class="fa-solid fa-crown text-yellow-300"></i> #1 APEX PREDATOR
+                        </div>
+                    `;
+                    trackerBorder = "border-red-500";
+                    titleBadge = "text-red-300 bg-red-950/80 border-red-500/80 shadow-[0_0_12px_rgba(239,68,68,0.5)]";
+                } else if (index === 1) {
+                    tierClass = "card-master";
+                    canvasHtml = `<canvas id="canvas-tier-1" class="particle-canvas"></canvas>`;
+                    rankBadgeHtml = `
+                        <div class="bg-gradient-to-r from-purple-600 to-purple-800 text-white font-apex font-black text-xs uppercase tracking-widest px-3.5 py-1.5 rounded-full shadow-[0_0_18px_rgba(168,85,247,0.8)] flex items-center gap-1.5 border border-purple-300">
+                            <i class="fa-solid fa-gem text-purple-200"></i> #2 MASTER
+                        </div>
+                    `;
+                    trackerBorder = "border-purple-500";
+                    titleBadge = "text-purple-300 bg-purple-950/80 border-purple-500/80 shadow-[0_0_12px_rgba(168,85,247,0.5)]";
+                } else if (index === 2) {
+                    tierClass = "card-diamond";
+                    canvasHtml = `<canvas id="canvas-tier-2" class="particle-canvas"></canvas>`;
+                    rankBadgeHtml = `
+                        <div class="bg-gradient-to-r from-sky-600 to-sky-800 text-white font-apex font-black text-xs uppercase tracking-widest px-3.5 py-1.5 rounded-full shadow-[0_0_18px_rgba(56,189,248,0.8)] flex items-center gap-1.5 border border-sky-200">
+                            <i class="fa-solid fa-diamond text-sky-200"></i> #3 DIAMOND
+                        </div>
+                    `;
+                    trackerBorder = "border-sky-400";
+                    titleBadge = "text-sky-300 bg-sky-950/80 border-sky-500/80 shadow-[0_0_12px_rgba(56,189,248,0.5)]";
+                } else {
+                    rankBadgeHtml = `
+                        <div class="bg-slate-900/90 text-slate-300 font-apex font-black text-xs uppercase tracking-widest px-3 py-1 rounded-full border border-slate-700">
+                            RANK #${index + 1}
+                        </div>
+                    `;
+                    trackerBorder = "border-slate-600";
+                }
+
+                const badges = [];
+
+                // 1. POZYTYWNE
+                if ((p.kills || 0) > 0 && p.kills === maxKills) {
+                    badges.push({ text: "Kill Leader", icon: "fa-solid fa-skull", color: "bg-red-600/90 border-red-400 text-white shadow-[0_0_8px_rgba(239,68,68,0.5)]" });
+                }
+                if ((p.damage || 0) > 0 && p.damage === maxDamage) {
+                    badges.push({ text: "Damage King", icon: "fa-solid fa-fire", color: "bg-amber-600/90 border-amber-400 text-white shadow-[0_0_8px_rgba(245,158,11,0.5)]" });
+                }
+                if ((p.wins || 0) > 0 && p.wins === maxWins) {
+                    badges.push({ text: "Win Machine", icon: "fa-solid fa-crown", color: "bg-yellow-600/90 border-yellow-300 text-white shadow-[0_0_8px_rgba(234,179,8,0.5)]" });
+                }
+
+                // 2. NEGATYWNE / ROAST-STICKERS (Dla graczy z rozegranymi min. 2 grami)
+                if (playersWithGames.length >= 2 && (p.games || 0) >= 2) {
+                    if ((p.damage || 0) === minDamage && minDamage < maxDamage) {
+                        badges.push({ text: "Lowest DMG 🥔", icon: "fa-solid fa-cookie-bite", color: "bg-stone-800/90 border-stone-600 text-stone-300" });
+                    }
+                    if (kgNum === minKG && minKG < maxKills) {
+                        badges.push({ text: "Lowest K/G 📉", icon: "fa-solid fa-arrow-trend-down", color: "bg-rose-950/90 border-rose-800 text-rose-300" });
+                    }
+                    if ((p.wins || 0) === 0 && (p.games || 0) >= 3) {
+                        badges.push({ text: "No Wins Yet 💔", icon: "fa-solid fa-heart-crack", color: "bg-zinc-800/90 border-zinc-600 text-zinc-400" });
+                    }
+                    if ((p.kills || 0) === 0 && (p.games || 0) >= 2) {
+                        badges.push({ text: "Pacifist 🕊️", icon: "fa-solid fa-dove", color: "bg-slate-800/90 border-slate-600 text-slate-300" });
+                    }
+                }
+
+                let badgesHtml = '';
+                if (badges.length > 0) {
+                    badgesHtml = `
+                        <div class="flex flex-wrap gap-1 pt-1 max-w-[260px]">
+                            ${badges.map(b => `
+                                <span class="text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border ${b.color} flex items-center gap-1 shadow-sm whitespace-nowrap">
+                                    <i class="${b.icon} text-[7px]"></i> ${b.text}
+                                </span>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                leaderboardContainer.innerHTML += `
+                    <div class="apex-3d-card rounded-3xl ${tierClass} flex flex-col justify-between min-h-[540px] p-6 shadow-2xl overflow-hidden" data-tilt data-tilt-max="15" data-tilt-glare="true" data-tilt-max-glare="0.45" data-tilt-scale="1.03">
+                        
+                        ${canvasHtml}
+
+                        <img src="${leg.thumbnail}" alt="${leg.nickname}" class="layer-art absolute inset-0 w-full h-[68%] object-cover object-top opacity-65 pointer-events-none">
+                        <div class="absolute inset-0 banner-mask pointer-events-none"></div>
+
+                        <!-- GÓRA KARTY Z ODZNAKAMI RANGI, PUNKTAMI RP I OPCJAMI ADMINA -->
+                        <div class="relative z-20 flex justify-between items-start layer-badge">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    ${rankBadgeHtml}
+                                    <span class="font-apex font-black text-amber-300 text-xs tracking-wider bg-amber-950/80 border border-amber-500/50 px-2.5 py-1 rounded-full shadow-[0_0_10px_rgba(245,158,11,0.4)] flex items-center gap-1">
+                                        <i class="fa-solid fa-trophy text-[10px] text-yellow-400"></i> ${playerRP.toLocaleString()} RP
+                                    </span>
+                                </div>
+                                ${badgesHtml}
+                            </div>
+                            
+                            ${currentUser ? `
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="openStatEditor('${p.id}')" class="text-emerald-400 hover:text-emerald-300 text-xs px-2.5 py-1 bg-black/70 hover:bg-emerald-950/80 border border-emerald-700/60 rounded-xl transition font-apex uppercase tracking-wider backdrop-blur-md shadow" title="Edytuj dokładne statystyki">
+                                        <i class="fa-solid fa-chart-simple mr-1"></i> Staty
+                                    </button>
+                                    <button onclick="editPlayerTitle('${p.id}', '${title}')" class="text-yellow-400 hover:text-yellow-300 text-xs px-2.5 py-1 bg-black/70 hover:bg-yellow-950/80 border border-yellow-700/60 rounded-xl transition font-apex uppercase tracking-wider backdrop-blur-md shadow" title="Zmień tytuł">
+                                        <i class="fa-solid fa-pen-nib mr-1"></i> Tytuł
+                                    </button>
+                                    <button onclick="deletePlayer('${p.id}')" class="text-red-400 hover:text-red-300 p-1.5 px-2 bg-black/70 hover:bg-red-950/80 border border-red-800/60 rounded-xl transition backdrop-blur-md shadow" title="Usuń gracza">
+                                        <i class="fa-solid fa-trash text-xs"></i>
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="relative z-20 space-y-4 pt-20">
+                            <div>
+                                <div class="layer-title inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border ${titleBadge} backdrop-blur-md mb-1.5">
+                                    <i class="fa-solid fa-certificate text-[10px]"></i>
+                                    <span class="font-apex font-black text-xs uppercase tracking-widest leading-none">
+                                        ${title}
+                                    </span>
+                                </div>
+
+                                <h3 class="layer-name font-apex font-black text-3xl md:text-4xl text-white uppercase tracking-wider drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] leading-tight">
+                                    ${p.name}
+                                </h3>
+                                <p class="text-xs text-slate-300 font-semibold uppercase tracking-wider text-red-400 pt-0.5">
+                                    Main: ${leg.nickname}
+                                </p>
+                                <p class="text-[11px] text-slate-300 italic line-clamp-1 opacity-90 pt-1">
+                                    "${p.quote || leg.quote}"
+                                </p>
+                            </div>
+
+                            <div class="space-y-2 layer-trackers">
+                                <div class="bg-black/85 backdrop-blur-md border-l-4 ${trackerBorder} px-3.5 py-1.5 rounded-r-xl flex justify-between items-center shadow-lg border-y border-r border-white/5">
+                                    <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider flex items-center gap-1.5">
+                                        <i class="fa-solid fa-crown text-yellow-400"></i> Apex Wins
+                                    </span>
+                                    <span id="stat-win-${p.id}" class="font-apex font-black text-xl text-yellow-400">${p.wins || 0}</span>
+                                </div>
+
+                                <div class="bg-black/85 backdrop-blur-md border-l-4 ${trackerBorder} px-3.5 py-1.5 rounded-r-xl flex justify-between items-center shadow-lg border-y border-r border-white/5">
+                                    <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider flex items-center gap-1.5">
+                                        <i class="fa-solid fa-skull text-red-400"></i> Apex Kills
+                                    </span>
+                                    <span id="stat-kills-${p.id}" class="font-apex font-black text-xl text-red-400">${p.kills || 0}</span>
+                                </div>
+
+                                <div class="bg-black/85 backdrop-blur-md border-l-4 ${trackerBorder} px-3.5 py-1.5 rounded-r-xl flex justify-between items-center shadow-lg border-y border-r border-white/5">
+                                    <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider flex items-center gap-1.5">
+                                        <i class="fa-solid fa-fire-flame-curved text-orange-400"></i> Damage Done
+                                    </span>
+                                    <span id="stat-dmg-${p.id}" class="font-apex font-black text-xl text-slate-100">${(p.damage || 0).toLocaleString()}</span>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-1.5 pt-1">
+                                    <div class="bg-black/70 border border-slate-800/80 px-2 py-1.5 rounded-xl text-center backdrop-blur-sm">
+                                        <span class="text-[8px] uppercase text-slate-400 block font-bold">Mecze</span>
+                                        <span class="font-apex font-bold text-sm text-slate-200">${p.games || 0}</span>
+                                    </div>
+                                    <div class="bg-black/70 border border-slate-800/80 px-2 py-1.5 rounded-xl text-center backdrop-blur-sm">
+                                        <span class="text-[8px] uppercase text-slate-400 block font-bold">K/G Ratio</span>
+                                        <span class="font-apex font-bold text-sm text-cyan-400">${kg}</span>
+                                    </div>
+                                    <div class="bg-black/70 border border-slate-800/80 px-2 py-1.5 rounded-xl text-center backdrop-blur-sm">
+                                        <span class="text-[8px] uppercase text-orange-400 block font-bold">Avg Dmg 💥</span>
+                                        <span class="font-apex font-bold text-sm text-orange-300">${avgDmg}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                `;
+            });
+
+            setTimeout(() => {
+                if (window.VanillaTilt) {
+                    VanillaTilt.init(document.querySelectorAll(".apex-3d-card"), {
+                        max: 15,
+                        speed: 400,
+                        glare: true,
+                        "max-glare": 0.45,
+                        scale: 1.03
+                    });
+                }
+                initTierParticles('canvas-tier-0', 'fire');
+                initTierParticles('canvas-tier-1', 'void');
+                initTierParticles('canvas-tier-2', 'ice');
+
+                sorted.forEach(p => {
+                    const elKills = document.getElementById(`stat-kills-${p.id}`);
+                    const elDmg = document.getElementById(`stat-dmg-${p.id}`);
+                    if (elKills && p.kills > 0) animateValue(elKills, 0, p.kills, 800);
+                    if (elDmg && p.damage > 0) animateValue(elDmg, 0, p.damage, 1000);
+                });
+            }, 60);
+        }
+
+    
+        function renderTeams(teams, mode = 'trios') {
+            const container = document.getElementById('teamsContainer');
+            container.innerHTML = '';
+
+            const isDuos = mode === 'duos';
+            document.getElementById('currentModeBadge').innerText = isDuos ? "Duos Mode (2)" : "Trios Mode (3)";
+
+            const squadColors = [
+                { border: "squad-theme-0", badge: "bg-red-600 text-white", tag: "ODDZIAŁ #1" },
+                { border: "squad-theme-1", badge: "bg-amber-500 text-black", tag: "ODDZIAŁ #2" },
+                { border: "squad-theme-2", badge: "bg-sky-500 text-black", tag: "ODDZIAŁ #3" },
+                { border: "squad-theme-3", badge: "bg-purple-600 text-white", tag: "ODDZIAŁ #4" }
+            ];
+
+            let globalSlotIndex = 0;
+
+            teams.forEach((squad, sIdx) => {
+                const theme = squadColors[sIdx % squadColors.length];
+                const squadCard = document.createElement('div');
+                squadCard.className = `bg-slate-950/85 rounded-3xl border-2 ${theme.border} p-6 shadow-2xl space-y-4 transition-all`;
+                
+                const gridColsClass = isDuos ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 md:grid-cols-3";
+
+                let squadHtml = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <span class="font-apex font-black text-sm uppercase px-3.5 py-1 rounded-full ${theme.badge} shadow">
+                            ${theme.tag}
+                        </span>
+                    </div>
+                    <div class="grid ${gridColsClass} gap-4">
+                `;
+
+                squad.forEach(member => {
+                    const leg = member.legend;
+                    squadHtml += `
+                        <div id="slot-card-${globalSlotIndex}" class="squad-slot-card relative overflow-hidden rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-end min-h-[220px] p-5 shadow-xl transition-all">
+                            
+                            <!-- Zdjęcie postaci -->
+                            <img src="${leg.thumbnail}" alt="${leg.nickname}" class="absolute inset-0 w-full h-full object-cover object-top opacity-55 pointer-events-none">
+                            <div class="absolute inset-0 legend-card-overlay pointer-events-none"></div>
+
+                            <!-- CZYSTE DANE GRACZA -->
+                            <div class="relative z-10 space-y-1 pointer-events-none">
+                                <h4 class="font-apex text-2xl md:text-3xl font-black uppercase tracking-wide text-white leading-none">
+                                    ${member.playerName}
+                                </h4>
+                                <p class="text-xs font-bold text-red-400 flex items-center gap-1.5 pt-0.5">
+                                    ${leg.nickname}
+                                </p>
+                                <p class="text-[11px] text-slate-300 italic line-clamp-1 opacity-90 pt-1 border-t border-white/10">
+                                    "${member.playerQuote}"
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                    globalSlotIndex++;
+                });
+
+                squadHtml += `</div>`;
+                squadCard.innerHTML = squadHtml;
+                container.appendChild(squadCard);
+            });
+        }
+
+        window.addEventListener('load', () => {
+            initBackgroundDust();
+            render();
+        });
+        render();
+    </script>
+</body>
+</html>
