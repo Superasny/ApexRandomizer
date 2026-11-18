@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gambling postaci dla dzieci z demencją</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- 3D PARALLAX TILT ENGINE -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+
+    <!-- GENERATOR MD5 DLA ŚCIEŻEK FANDOM WIKI -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/spark-md5/3.0.2/spark-md5.min.js"></script>
+
+    <!-- CZCIONKA ESSAY TEXT W01 ITALIC -->
+    <link href="https://db.onlinewebfonts.com/c/32441506567156636049eb850b53f02a?family=Essay+Text+W01+Italic" rel="stylesheet">
+
+    <!-- FIREBASE -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <style>
+        @font-face {
+            font-family: "Essay Text W01 Italic";
+            src: url("https://db.onlinewebfonts.com/t/32441506567156636049eb850b53f02a.eot");
+            src: url("https://db.onlinewebfonts.com/t/32441506567156636049eb850b53f02a.eot?#iefix") format("embedded-opentype"),
+                 url("https://db.onlinewebfonts.com/t/32441506567156636049eb850b53f02a.woff2") format("woff2"),
+                 url("https://db.onlinewebfonts.com/t/32441506567156636049eb850b53f02a.woff") format("woff"),
+                 url("https://db.onlinewebfonts.com/t/32441506567156636049eb850b53f02a.ttf") format("truetype");
+            font-style: italic;
+        }
+
+        body {
+            background-color: #050408;
+            color: #e2e8f0;
+            font-family: "Essay Text W01 Italic", Georgia, serif;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(76, 29, 149, 0.25) 0%, transparent 60%),
+                radial-gradient(circle at 85% 20%, rgba(217, 119, 6, 0.12) 0%, transparent 50%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-idv {
+            font-family: "Essay Text W01 Italic", Georgia, serif;
+        }
+
+        /* KARTA WOW 3D */
+        .idv-hero-card {
+            transform-style: preserve-3d;
+            transform: perspective(1000px);
+            background: radial-gradient(circle at 50% 35%, #261b3d 0%, #0d0a14 70%, #060509 100%);
+            border: 2px solid rgba(217, 119, 6, 0.45);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95), inset 0 0 30px rgba(139, 92, 246, 0.15);
+            transition: border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .idv-hero-card:hover {
+            border-color: #fbbf24;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(245, 158, 11, 0.3), inset 0 0 35px rgba(245, 158, 11, 0.15);
+        }
+
+        /* EFEKT PODCZAS KRĘCENIA RULETKĄ */
+        .card-spinning {
+            border-color: #a855f7 !important;
+            box-shadow: 0 0 40px rgba(168, 85, 247, 0.6), inset 0 0 40px rgba(168, 85, 247, 0.3) !important;
+        }
+
+        /* EFEKT FINAŁOWEGO TRAFIENIA */
+        @keyframes finalReveal {
+            0% { transform: scale(0.92); filter: brightness(2.2); }
+            50% { transform: scale(1.05); filter: brightness(1.3); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+
+        .card-revealed {
+            animation: finalReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            border-color: #fbbf24 !important;
+            box-shadow: 0 0 50px rgba(251, 191, 36, 0.55), inset 0 0 35px rgba(251, 191, 36, 0.25) !important;
+        }
+
+        /* Głębia warstw 3D */
+        .layer-top     { transform: translateZ(40px); }
+        .layer-render  { transform: translateZ(55px); }
+        .layer-bottom  { transform: translateZ(45px); }
+
+        .render-glow {
+            filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 20px rgba(245, 158, 11, 0.25));
+        }
+
+        .spinning-img-blur {
+            filter: drop-shadow(0 0 25px rgba(168, 85, 247, 0.8)) brightness(1.15);
+            transition: transform 0.08s ease;
+        }
+
+        /* Ozdobne gotyckie narożniki */
+        .gothic-corner {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-color: rgba(251, 191, 36, 0.7);
+            pointer-events: none;
+            z-index: 20;
+        }
+        .corner-tl { top: 10px; left: 10px; border-top: 2px solid; border-left: 2px solid; }
+        .corner-tr { top: 10px; right: 10px; border-top: 2px solid; border-right: 2px solid; }
+        .corner-bl { bottom: 10px; left: 10px; border-bottom: 2px solid; border-left: 2px solid; }
+        .corner-br { bottom: 10px; right: 10px; border-bottom: 2px solid; border-right: 2px solid; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f0d15; }
+        ::-webkit-scrollbar-thumb { background: #3b3054; border-radius: 3px; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto space-y-8">
+
+        <!-- HEADER -->
+        <header class="flex flex-col md:flex-row justify-between items-center bg-slate-900/85 backdrop-blur-md p-6 rounded-2xl border border-amber-500/30 shadow-2xl">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 to-purple-950 border border-amber-500/50 flex items-center justify-center text-amber-400 text-3xl shadow-lg">
+                    <i class="fa-solid fa-mask"></i>
+                </div>
+                <div>
+                    <h1 class="font-idv text-3xl md:text-5xl font-bold tracking-wider text-white">
+                        Gambling postaci dla dzieci z <span class="text-amber-400 drop-shadow-[0_0_15px_rgba(245,158,11,0.5)]">demencją</span>
+                    </h1>
+                    <p class="text-slate-400 text-sm tracking-widest flex items-center gap-2 mt-0.5">
+                        • Status: <span id="dbStatus" class="text-yellow-400 font-bold">Łączenie...</span>
+                        <span class="text-slate-600">|</span>
+                        <span> <strong id="totalPlayersCount" class="text-amber-400">0</strong></span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-4 md:mt-0 flex items-center gap-3">
+                <button id="adminBtn" onclick="handleAdminAuthButton()" class="font-idv tracking-wider px-5 py-2.5 bg-slate-800/90 hover:bg-slate-700 rounded-xl text-base border border-amber-500/30 font-bold transition flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-amber-400"></i> <span id="adminBtnText">Zaloguj Admina</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- PASEK ZARZĄDZANIA EKIPĄ (WIDOCZNY TYLKO DLA ADMINA) -->
+        <div id="adminAddPlayer" class="bg-slate-900/90 p-5 rounded-2xl border border-amber-500/40 shadow-xl hidden">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3 w-full md:w-auto">
+                    <h2 class="font-idv text-xl font-bold text-amber-400 whitespace-nowrap flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus"></i> Dodaj Gracza:
+                    </h2>
+                    <input type="text" id="newPlayerName" onkeypress="if(event.key==='Enter') addPlayer()" placeholder="Wpisz nick osoby..." class="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2 text-white w-full md:w-64 text-base outline-none focus:border-amber-500 transition">
+                    <button onclick="addPlayer()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-5 py-2 rounded-xl text-base transition shadow-lg whitespace-nowrap">
+                        Dodaj do Ekipy
+                    </button>
+                </div>
+
+                <!-- Lista szybkiego usuwania osób przez Admina -->
+                <div id="adminPlayersChips" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+        </div>
+
+        <!-- MODAL LOGOWANIA ADMINA -->
+        <div id="loginModal" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden flex items-center justify-center p-4 z-50">
+            <div class="bg-slate-900 p-6 rounded-2xl border border-amber-500/40 max-w-sm w-full space-y-4 shadow-2xl">
+                <h3 class="font-idv text-2xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-shield text-amber-500"></i> Dostęp Administratora
+                </h3>
+                <input type="email" id="adminEmail" placeholder="E-mail admina" class="w-full bg-slate-800 border border-slate-700 p-3 rounded-xl text-white text-base outline-none focus:border-amber-500 transition">
+                <input type="password" id="adminPassword" onkeypress="if(event.key==='Enter') loginAdmin()" placeholder="Hasło" class="w-full bg-slate-800 border border-slate-700 p-3 rounded-xl text-white text-base outline-none focus:border-amber-500 transition">
+                <div class="flex gap-2 pt-2">
+                    <button onclick="loginAdmin()" class="w-full bg-amber-600 hover:bg-amber-500 font-bold py-2.5 rounded-xl text-base text-white transition">Zaloguj</button>
+                    <button onclick="closeLoginModal()" class="w-full bg-slate-800 hover:bg-slate-700 font-bold py-2.5 rounded-xl text-base text-slate-300 transition">Anuluj</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- GŁÓWNA SCENA LOSOWANIA (PEŁNA SZEROKOŚĆ) -->
+        <div class="bg-slate-900/80 backdrop-blur-md p-6 md:p-8 rounded-3xl border border-purple-900/40 shadow-2xl space-y-8 relative overflow-hidden">
+            
+            <!-- Pasek kontrolny losowania -->
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 border-b border-slate-800/80 pb-6">
+                <div>
+                    <h2 class="font-idv text-3xl md:text-4xl font-bold tracking-wider text-white flex items-center gap-3">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Wylosowani Survivorzy
+                    </h2>
+                    <p class="text-slate-400 text-sm mt-0.5">
+                        
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-4 w-full md:w-auto justify-end">
+                    <label class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-800 cursor-pointer">
+                        <input type="checkbox" id="noDuplicatesToggle" checked class="w-4 h-4 accent-amber-500 rounded">
+                        <span class="text-sm text-slate-300">Bez powtórek w drużynie</span>
+                    </label>
+
+                    <button id="rollBtn" onclick="rollCharactersWithSlotAnimation()" class="w-full md:w-auto px-8 py-4 bg-gradient-to-r from-amber-600 via-amber-500 to-purple-700 hover:from-amber-500 hover:to-purple-600 text-white font-idv font-bold rounded-2xl text-2xl tracking-wider transition shadow-[0_0_30px_rgba(245,158,11,0.35)] flex justify-center items-center gap-3 group">
+                        <i id="rollBtnIcon" class="fa-solid fa-dice-d20 text-2xl group-hover:rotate-180 transition duration-500"></i>
+                        <span id="rollBtnText">Losuj Survivorów</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KARTY WYLOSOWANYCH POSTACI (WOW 3D GRID) -->
+            <div id="resultsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 min-h-[420px]">
+                <div class="col-span-full flex flex-col items-center justify-center py-24 text-slate-500">
+                    <i class="fa-solid fa-dice-d20 text-6xl mb-4 opacity-30 animate-bounce text-amber-400"></i>
+                    <p class="font-idv text-3xl tracking-wider text-slate-400">Kliknij "Losuj Survivorów", aby rozpocząć ruletkę postaci!</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DOLNY PANEL: INDYWIDUALNA PULA POSTACI DLA KAŻDEGO GRACZA -->
+        <div class="bg-slate-900/90 p-6 rounded-3xl border border-slate-800 shadow-2xl space-y-5">
+            <div class="flex flex-col md:flex-row justify-between md:items-center gap-4 border-b border-slate-800 pb-4">
+                <div>
+                    <h2 class="font-idv text-3xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-user-gear text-amber-500"></i> Indywidualna Pula Survivorów
+                    </h2>
+                    <p class="text-sm text-slate-400 mt-0.5">
+                        Wybierz gracza i kliknij na kartę postaci, aby <span class="text-red-400 font-semibold">wykluczyć ją z jego losowań</span>.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <input type="text" id="charSearch" oninput="renderCharacterPool()" placeholder="Szukaj Survivora..." class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-1.5 text-sm text-white outline-none focus:border-amber-500">
+                    
+                    <button onclick="toggleAllForSelectedPlayer(true)" class="px-3.5 py-1.5 rounded-xl text-sm font-bold bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 hover:bg-emerald-900 transition">
+                        Przywróć wszystkie
+                    </button>
+                    <button onclick="toggleAllForSelectedPlayer(false)" class="px-3.5 py-1.5 rounded-xl text-sm font-bold bg-red-950/80 border border-red-700/60 text-red-300 hover:bg-red-900 transition">
+                        Wyłącz wszystkie
+                    </button>
+                </div>
+            </div>
+
+            <!-- ZAKŁADKI WYBORU GRACZA -->
+            <div class="flex flex-wrap items-center gap-2.5" id="playerPoolTabs"></div>
+
+            <!-- Informacja o stanie puli wybranego gracza -->
+            <div class="flex justify-between items-center bg-slate-950/80 px-4 py-2.5 rounded-xl border border-slate-800">
+                <span class="text-base text-slate-300">
+                    Edytujesz pulę gracza: <strong id="currentEditingPlayerName" class="text-amber-400 text-lg">-</strong>
+                </span>
+                <span id="playerPoolCounter" class="text-sm text-purple-300 font-bold">
+                    Dostępne: 0 / 45
+                </span>
+            </div>
+
+            <!-- Siatka wszystkich Survivorów z renderami -->
+            <div id="characterPoolGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 max-h-[540px] overflow-y-auto pr-1"></div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentUser = null;
+        let selectedPlayerIdForPool = "demo1";
+        let lastRolledResults = [];
+        let dbCustomImages = {};
+        let isRollingAnimation = false;
+
+        let players = [
+            { id: "demo1", name: "Survivor_1", disabledChars: [] },
+            { id: "demo2", name: "Survivor_2", disabledChars: [] },
+            { id: "demo3", name: "Survivor_3", disabledChars: [] },
+            { id: "demo4", name: "Survivor_4", disabledChars: [] }
+        ];
+
+        // LISTA 45 SURVIVORÓW
+        const SURVIVORS_DATA = [
+            { id: "s1",  name: "Doctor",            file: "DoctorShopSprite.png",            customImg: "https://static.wikia.nocookie.net/id5/images/9/95/AtEaseCostumeShopSprite.png/revision/latest?cb=20260919005529" },
+            { id: "s2",  name: "Lawyer",            file: "LawyerShopSprite.png",            customImg: "https://static.wikia.nocookie.net/id5/images/1/16/AgentIllusionHallSprite.png/revision/latest?cb=20240409003811" },
+            { id: "s3",  name: "Thief",             file: "ThiefShopSprite.png",             customImg: "https://static.wikia.nocookie.net/id5/images/5/52/ThiefPostMatchSprite.png/revision/latest/scale-to-width-down/139?cb=20240608104642" },
+            { id: "s4",  name: "Gardener",          file: "GardenerShopSprite.png",          customImg: "https://static.wikia.nocookie.net/id5/images/b/b1/GardenerPostMatchSprite.png/revision/latest/scale-to-width-down/139?cb=20240511231235" },
+            { id: "s5",  name: "Magician",          file: "MagicianShopSprite.png",          customImg: "" },
+            { id: "s6",  name: "Explorer",          file: "ExplorerShopSprite.png",          customImg: "" },
+            { id: "s7",  name: "Mercenary",         file: "MercenaryShopSprite.png",         customImg: "" },
+            { id: "s8",  name: "Coordinator",       file: "CoordinatorShopSprite.png",       customImg: "" },
+            { id: "s9",  name: "Priestess",         file: "PriestessShopSprite.png",         customImg: "" },
+            { id: "s10", name: "Mechanic",          file: "MechanicShopSprite.png",          customImg: "" },
+            { id: "s11", name: "Forward",           file: "ForwardShopSprite.png",           customImg: "" },
+            { id: "s12", name: "The Mind's Eye",    file: "Mind's_EyeShopSprite.png",        customImg: "https://static.wikia.nocookie.net/id5/images/8/8d/TheMindsEyeShopSprite.png/revision/latest/scale-to-width-down/185?cb=20241222010629" },
+            { id: "s13", name: "Perfumer",          file: "PerfumerShopSprite.png",          customImg: "" },
+            { id: "s14", name: "Cowboy",            file: "CowboyShopSprite.png",            customImg: "" },
+            { id: "s15", name: "Female Dancer",     file: "FemaleDancerShopSprite.png",     customImg: "" },
+            { id: "s16", name: "Seer",              file: "SeerShopSprite.png",              customImg: "" },
+            { id: "s17", name: "Embalmer",          file: "EmbalmerShopSprite.png",          customImg: "" },
+            { id: "s18", name: "Prospector",        file: "ProspectorShopSprite.png",        customImg: "" },
+            { id: "s19", name: "Enchantress",       file: "EnchantressShopSprite.png",       customImg: "https://static.wikia.nocookie.net/id5/images/9/99/Patricia_IH_Sprite.png/revision/latest/scale-to-width-down/121?cb=20211227092740" },
+            { id: "s20", name: "Wildling",          file: "WildlingShopSprite.png",          customImg: "" },
+            { id: "s21", name: "Acrobat",           file: "AcrobatShopSprite.png",           customImg: "" },
+            { id: "s22", name: "First Officer",     file: "FirstOfficerShopSprite.png",     customImg: "" },
+            { id: "s23", name: "Barmaid",           file: "BarmaidShopSprite.png",           customImg: "https://i.guim.co.uk/img/media/392513fa0f1a7c3e1713da3c2132bb6eaccba592/688_0_6880_5504/master/6880.jpg?width=1200&height=1200&quality=85&auto=format&fit=crop&s=40e292ca29ca44f8ed3ebd32b53bfe47" },
+            { id: "s24", name: "Postman",           file: "PostmanShopSprite.png",           customImg: "" },
+            { id: "s25", name: "Grave Keeper",      file: "GravekeeperShopSprite.png",       customImg: "https://static.wikia.nocookie.net/id5/images/1/12/GraveKeeperShopSprite.png/revision/latest/scale-to-width-down/185?cb=20240717182227" },
+            { id: "s26", name: "\"Prisoner\"",      file: "PrisonerShopSprite.png",      customImg: "" },
+            { id: "s27", name: "Entomologist",      file: "EntomologistShopSprite.png",      customImg: "" },
+            { id: "s28", name: "Painter",           file: "PainterShopSprite.png",           customImg: "" },
+            { id: "s29", name: "Batter",            file: "BatterShopSprite.png",            customImg: "" },
+            { id: "s30", name: "Toy Merchant",      file: "Toy_MerchantShopSprite.png",      customImg: "https://static.wikia.nocookie.net/id5/images/0/08/ToyMerchantShopSprite.png/revision/latest/scale-to-width-down/185?cb=20240509154619" },
+            { id: "s31", name: "Patient",           file: "PatientShopSprite.png",           customImg: "" },
+            { id: "s32", name: "\"Psychologist\"",  file: "PsychologistShopSprite.png",  customImg: "" },
+            { id: "s33", name: "Novelist",          file: "NovelistShopSprite.png",          customImg: "" },
+            { id: "s34", name: "\"Little Girl\"",   file: "LittleGirlShopSprite.png",   customImg: "" },
+            { id: "s35", name: "Weeping Clown",     file: "Weeping_ClownShopSprite.png",     customImg: "https://static.wikia.nocookie.net/id5/images/9/91/WeepingClownIllusionHallSprite.png/revision/latest?cb=20220128080736" },
+            { id: "s36", name: "Professor",         file: "ProfessorShopSprite.png",         customImg: "https://static.wikia.nocookie.net/id5/images/0/01/Professor_IH_Sprite.png/revision/latest/scale-to-width-down/152?cb=20220929235448" },
+            { id: "s37", name: "Antiquarian",       file: "AntiquarianShopSprite.png",       customImg: "" },
+            { id: "s38", name: "Composer",          file: "ComposerShopSprite.png",          customImg: "" },
+            { id: "s39", name: "Journalist",        file: "JournalistShopSprite.png",        customImg: "" },
+            { id: "s40", name: "Aeroplanist",       file: "AeroplanistShopSprite.png",       customImg: "" },
+            { id: "s41", name: "Cheerleader",       file: "CheerleaderShopSprite.png",       customImg: "" },
+            { id: "s42", name: "Puppeteer",         file: "PuppeteerShopSprite.png",         customImg: "" },
+            { id: "s43", name: "Fire Investigator", file: "FireInvestigatorShopSprite.png", customImg: "" },
+            { id: "s44", name: "\"Faro Lady\"",     file: "FaroLadyShopSprite.png",     customImg: "" },
+            { id: "s45", name: "\"Knight\"",        file: "KnightShopSprite.png",        customImg: "" }
+        ];
+
+        function getWikiaImageUrl(fileName) {
+            const cleanName = decodeURIComponent(fileName.trim()).replace(/ /g, "_");
+            const hash = SparkMD5.hash(cleanName);
+            const dir1 = hash.substring(0, 1);
+            const dir2 = hash.substring(0, 2);
+            return `https://static.wikia.nocookie.net/id5/images/${dir1}/${dir2}/${encodeURIComponent(cleanName)}/revision/latest`;
+        }
+
+        function parseCustomUrl(url) {
+            if (!url) return "";
+            if (url.includes("?file=")) {
+                const extractedFile = url.split("?file=")[1].split("#")[0].split("&")[0];
+                return getWikiaImageUrl(extractedFile);
+            }
+            return url;
+        }
+
+        function getCharacterImageUrl(charObj) {
+            if (dbCustomImages[charObj.id]) {
+                return parseCustomUrl(dbCustomImages[charObj.id]);
+            }
+            if (charObj.customImg && charObj.customImg.trim() !== "") {
+                return parseCustomUrl(charObj.customImg.trim());
+            }
+            return getWikiaImageUrl(charObj.file);
+        }
+
+        function getFallbackImageUrl(charObj) {
+            const withoutQuotes = charObj.file.replace(/"/g, "");
+            if (withoutQuotes !== charObj.file) {
+                return getWikiaImageUrl(withoutQuotes);
+            }
+            const withUnderscore = charObj.name.replace(/"/g, "").replace(/ /g, "_") + "ShopSprite.png";
+            return getWikiaImageUrl(withUnderscore);
+        }
+
+        // KONFIGURACJA FIREBASE
+        const firebaseConfig = {
+            apiKey: "AIzaSyAo2-2_q7D9Z5lRQqGvMgxh1fLmdo3I3jY",
+            authDomain: "apexrandomizer-cf7e6.firebaseapp.com",
+            projectId: "apexrandomizer-cf7e6",
+            storageBucket: "apexrandomizer-cf7e6.firebasestorage.app",
+            messagingSenderId: "1063014300201",
+            appId: "1:1063014300201:web:985283029a84a6befc7a38",
+            measurementId: "G-XSZJR288B3"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // OBSŁUGA LOGOWANIA ADMINA
+        auth.onAuthStateChanged((user) => {
+            currentUser = user;
+            const isAdmin = !!user;
+            document.getElementById('adminBtnText').innerText = isAdmin ? "Wyloguj Admina" : "Zaloguj Admina";
+            document.getElementById('adminAddPlayer').classList.toggle('hidden', !isAdmin);
+            renderAdminChips();
+            renderCharacterPool();
+        });
+
+        function handleAdminAuthButton() {
+            if (currentUser) auth.signOut();
+            else document.getElementById('loginModal').classList.remove('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+
+        async function loginAdmin() {
+            const email = document.getElementById('adminEmail').value;
+            const pass = document.getElementById('adminPassword').value;
+            try {
+                await auth.signInWithEmailAndPassword(email, pass);
+                closeLoginModal();
+            } catch (err) {
+                alert("Błąd logowania: " + err.message);
+            }
+        }
+
+        // NASŁUCHIWANIE CUSTOMOWYCH ZDJĘĆ
+        db.collection("state").doc("idvCustomImages").onSnapshot((doc) => {
+            if (doc.exists && doc.data().imagesMap) {
+                dbCustomImages = doc.data().imagesMap || {};
+                renderCharacterPool();
+                if (lastRolledResults.length > 0 && !isRollingAnimation) renderResults(lastRolledResults);
+            }
+        });
+
+        async function setCustomCharacterImage(event, charId, charName) {
+            event.stopPropagation();
+            if (!currentUser) return;
+
+            const charObj = SURVIVORS_DATA.find(c => c.id === charId);
+            const currentCustom = dbCustomImages[charId] || (charObj ? charObj.customImg : "") || "";
+            const newUrl = prompt(
+                `Wklej własny link do zdjęcia dla postaci ${charName}\n(może być bezpośredni link lub link z Fandom Gallery ?file=...).\nPozostaw puste, aby przywrócić domyślny render:`,
+                currentCustom
+            );
+
+            if (newUrl === null) return;
+
+            if (newUrl.trim() === "") delete dbCustomImages[charId];
+            else dbCustomImages[charId] = newUrl.trim();
+
+            renderCharacterPool();
+            if (lastRolledResults.length > 0) renderResults(lastRolledResults);
+
+            try {
+                await db.collection("state").doc("idvCustomImages").set({ imagesMap: dbCustomImages });
+            } catch (e) { console.warn(e); }
+        }
+
+        // NASŁUCHIWANIE KOLEKCJI GRACZY IDV
+        db.collection("idv_players").onSnapshot((snapshot) => {
+            document.getElementById('dbStatus').innerText = "Działa";
+            document.getElementById('dbStatus').className = "text-emerald-400 font-bold";
+
+            if (!snapshot.empty) {
+                players = [];
+                snapshot.forEach((doc) => {
+                    const data = doc.data();
+                    players.push({
+                        id: doc.id,
+                        name: data.name,
+                        disabledChars: data.disabledChars || []
+                    });
+                });
+            }
+
+            if (!players.find(p => p.id === selectedPlayerIdForPool) && players.length > 0) {
+                selectedPlayerIdForPool = players[0].id;
+            }
+
+            document.getElementById('totalPlayersCount').innerText = players.length;
+            renderAdminChips();
+            renderPoolTabs();
+            renderCharacterPool();
+            if (lastRolledResults.length > 0 && !isRollingAnimation) renderResults(lastRolledResults);
+        }, () => {
+            document.getElementById('dbStatus').innerText = "Tryb Lokalny";
+            document.getElementById('dbStatus').className = "text-amber-400 font-bold";
+            document.getElementById('totalPlayersCount').innerText = players.length;
+            renderAdminChips();
+            renderPoolTabs();
+            renderCharacterPool();
+        });
+
+        // NASŁUCHIWANIE WYNIKÓW LOSOWANIA (state/idvTeams)
+        db.collection("state").doc("idvTeams").onSnapshot((doc) => {
+            if (doc.exists && doc.data().resultsJson && !isRollingAnimation) {
+                try {
+                    const results = JSON.parse(doc.data().resultsJson);
+                    lastRolledResults = results;
+                    renderResults(results);
+                } catch (e) { console.error(e); }
+            }
+        });
+
+        // DODAWANIE GRACZA (ADMIN)
+        async function addPlayer() {
+            if (!currentUser) return;
+            const input = document.getElementById('newPlayerName');
+            const name = input.value.trim();
+            if (!name) return;
+
+            await db.collection("idv_players").add({
+                name: name,
+                disabledChars: []
+            });
+
+            input.value = '';
+        }
+
+        // USUWANIE GRACZA (ADMIN)
+        async function deletePlayer(id) {
+            if (!currentUser) return;
+            if (!confirm("Usunąć tę osobę z ekipy?")) return;
+
+            if (id.startsWith("demo")) {
+                players = players.filter(p => p.id !== id);
+                document.getElementById('totalPlayersCount').innerText = players.length;
+                renderAdminChips();
+                renderPoolTabs();
+                renderCharacterPool();
+            } else {
+                await db.collection("idv_players").doc(id).delete();
+            }
+        }
+
+        function renderAdminChips() {
+            const container = document.getElementById('adminPlayersChips');
+            if (!container) return;
+            container.innerHTML = players.map(p => `
+                <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl text-sm">
+                    <span class="text-slate-200 font-bold">${p.name}</span>
+                    <button onclick="deletePlayer('${p.id}')" class="text-slate-500 hover:text-red-400 transition" title="Usuń osobę">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function selectPlayerForPool(playerId) {
+            selectedPlayerIdForPool = playerId;
+            renderPoolTabs();
+            renderCharacterPool();
+        }
+
+        async function toggleCharForPlayer(playerId, charId) {
+            const p = players.find(x => x.id === playerId);
+            if (!p) return;
+
+            let disabled = new Set(p.disabledChars || []);
+            if (disabled.has(charId)) disabled.delete(charId);
+            else disabled.add(charId);
+
+            const updatedArray = [...disabled];
+            p.disabledChars = updatedArray;
+            renderPoolTabs();
+            renderCharacterPool();
+            if (lastRolledResults.length > 0 && !isRollingAnimation) renderResults(lastRolledResults);
+
+            if (!playerId.startsWith("demo")) {
+                try {
+                    await db.collection("idv_players").doc(playerId).update({ disabledChars: updatedArray });
+                } catch (e) { console.warn(e); }
+            }
+        }
+
+        async function toggleAllForSelectedPlayer(enableAll) {
+            const p = players.find(x => x.id === selectedPlayerIdForPool);
+            if (!p) return;
+
+            const updatedArray = enableAll ? [] : SURVIVORS_DATA.map(c => c.id);
+            p.disabledChars = updatedArray;
+            renderPoolTabs();
+            renderCharacterPool();
+            if (lastRolledResults.length > 0 && !isRollingAnimation) renderResults(lastRolledResults);
+
+            if (!p.id.startsWith("demo")) {
+                try {
+                    await db.collection("idv_players").doc(p.id).update({ disabledChars: updatedArray });
+                } catch (e) { console.warn(e); }
+            }
+        }
+
+        // =========================================================================
+        // LOSOWANIE Z WIDOWISKOWĄ ANIMACJĄ RULETKI ZDJĘĆ SURVIVORÓW
+        // =========================================================================
+        async function rollCharactersWithSlotAnimation() {
+            if (isRollingAnimation) return;
+            if (players.length === 0) {
+                alert("Brak graczy! Zaloguj się jako Admin i dodaj osoby.");
+                return;
+            }
+
+            const noDuplicates = document.getElementById('noDuplicatesToggle').checked;
+            let alreadyPickedIds = new Set();
+            let finalResults = [];
+
+            for (const player of players) {
+                const disabledSet = new Set(player.disabledChars || []);
+                let personalPool = SURVIVORS_DATA.filter(c => !disabledSet.has(c.id));
+
+                if (personalPool.length === 0) {
+                    alert(`Gracz "${player.name}" ma wyłączone wszystkie postacie! Włącz mu przynajmniej jednego Survivora na dole strony.`);
+                    return;
+                }
+
+                let availablePool = noDuplicates
+                    ? personalPool.filter(c => !alreadyPickedIds.has(c.id))
+                    : personalPool;
+
+                if (availablePool.length === 0) availablePool = personalPool;
+
+                const chosen = availablePool[Math.floor(Math.random() * availablePool.length)];
+                if (noDuplicates) alreadyPickedIds.add(chosen.id);
+
+                finalResults.push({
+                    playerId: player.id,
+                    playerName: player.name,
+                    characterId: chosen.id,
+                    personalPool: personalPool
+                });
+            }
+
+            isRollingAnimation = true;
+            const rollBtn = document.getElementById('rollBtn');
+            const rollBtnIcon = document.getElementById('rollBtnIcon');
+            const rollBtnText = document.getElementById('rollBtnText');
+            rollBtn.classList.add('opacity-75', 'pointer-events-none');
+            rollBtnIcon.classList.add('fa-spin');
+            rollBtnText.innerText = "Losowanie w toku...";
+
+            // Karty w trakcie kręcenia (TYLKO NICK, ZDJĘCIE I NAZWA POSTACI)
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = finalResults.map((item, idx) => `
+                <div id="slot-card-${idx}" class="idv-hero-card card-spinning rounded-3xl p-6 flex flex-col justify-between min-h-[430px] relative overflow-hidden">
+                    <div class="gothic-corner corner-tl"></div>
+                    <div class="gothic-corner corner-tr"></div>
+                    <div class="gothic-corner corner-bl"></div>
+                    <div class="gothic-corner corner-br"></div>
+
+                    <div class="absolute inset-0 bg-gradient-to-b from-purple-600/20 via-transparent to-black/90 pointer-events-none"></div>
+
+                    <!-- Góra karty: Tylko Nick -->
+                    <div class="relative z-20 flex flex-col items-center text-center border-b border-amber-500/20 pb-3">
+                        <h3 class="font-idv text-3xl md:text-4xl font-bold text-white tracking-wider drop-shadow">${item.playerName}</h3>
+                    </div>
+
+                    <!-- Środek: Zdjęcie postaci -->
+                    <div class="relative z-10 my-auto flex items-center justify-center h-64 py-2">
+                        <img id="slot-img-${idx}" src="" alt="Rolling..." referrerpolicy="no-referrer" class="max-h-60 w-auto object-contain spinning-img-blur">
+                    </div>
+
+                    <!-- Dół: Tylko nazwa postaci -->
+                    <div class="relative z-20 text-center pt-3 border-t border-white/10">
+                        <h4 id="slot-name-${idx}" class="font-idv text-3xl md:text-4xl font-bold text-amber-300 truncate">
+                            ???
+                        </h4>
+                    </div>
+                </div>
+            `).join('');
+
+            const totalTicks = 18;
+            for (let tick = 0; tick < totalTicks; tick++) {
+                const delay = tick < 10 ? 75 : tick < 14 ? 130 : tick < 16 ? 210 : 320;
+
+                finalResults.forEach((item, idx) => {
+                    const pool = item.personalPool.length > 1 ? item.personalPool : SURVIVORS_DATA;
+                    const randomChar = pool[Math.floor(Math.random() * pool.length)];
+                    const imgEl = document.getElementById(`slot-img-${idx}`);
+                    const nameEl = document.getElementById(`slot-name-${idx}`);
+
+                    if (imgEl && nameEl) {
+                        imgEl.src = getCharacterImageUrl(randomChar);
+                        imgEl.onerror = function() { this.src = getFallbackImageUrl(randomChar); };
+                        imgEl.style.transform = `scale(${tick % 2 === 0 ? 1.06 : 0.95})`;
+                        nameEl.innerText = randomChar.name;
+                    }
+                });
+
+                await new Promise(r => setTimeout(r, delay));
+            }
+
+            isRollingAnimation = false;
+            rollBtn.classList.remove('opacity-75', 'pointer-events-none');
+            rollBtnIcon.classList.remove('fa-spin');
+            rollBtnText.innerText = "Losuj Survivorów";
+
+            const cleanResults = finalResults.map(r => ({
+                playerId: r.playerId,
+                playerName: r.playerName,
+                characterId: r.characterId
+            }));
+
+            lastRolledResults = cleanResults;
+            renderResults(cleanResults, true);
+
+            try {
+                await db.collection("state").doc("idvTeams").set({
+                    resultsJson: JSON.stringify(cleanResults),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            } catch (e) {
+                console.warn("Wynik zapisany lokalnie:", e);
+            }
+        }
+
+        // =========================================================================
+        // RENDEROWANIE KART "WOW" PO WYLOSOWANIU (TYLKO NICK, ZDJĘCIE I NAZWA)
+        // =========================================================================
+        function renderResults(results, triggerRevealAnim = false) {
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = '';
+
+            results.forEach((item) => {
+                const c = SURVIVORS_DATA.find(s => s.id === (item.characterId || item.character?.id)) || SURVIVORS_DATA[0];
+                const imgUrl = getCharacterImageUrl(c);
+                const fallbackUrl = getFallbackImageUrl(c);
+
+                const playerObj = players.find(p => p.id === item.playerId || p.name === item.playerName);
+                const isAlreadyBanned = playerObj && (playerObj.disabledChars || []).includes(c.id);
+
+                container.innerHTML += `
+                    <div class="idv-hero-card ${triggerRevealAnim ? 'card-revealed' : ''} rounded-3xl p-6 flex flex-col justify-between min-h-[440px] relative overflow-hidden group"
+                         data-tilt data-tilt-max="12" data-tilt-speed="400" data-tilt-glare="true" data-tilt-max-glare="0.3" data-tilt-scale="1.03">
+                        
+                        <!-- Gotyckie złote narożniki -->
+                        <div class="gothic-corner corner-tl"></div>
+                        <div class="gothic-corner corner-tr"></div>
+                        <div class="gothic-corner corner-bl"></div>
+                        <div class="gothic-corner corner-br"></div>
+
+                        <!-- Aura w tle -->
+                        <div class="absolute inset-0 bg-gradient-to-b from-purple-600/15 via-transparent to-black/95 pointer-events-none"></div>
+                        <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                        <!-- GÓRA KARTY: TYLKO NICK GRACZA -->
+                        <div class="relative z-20 layer-top flex flex-col items-center text-center border-b border-amber-500/25 pb-3">
+                            <h3 class="font-idv text-3xl md:text-4xl font-bold text-white tracking-wider drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+                                ${item.playerName}
+                            </h3>
+                        </div>
+
+                        <!-- ŚRODEK KARTY: DUŻY RENDER 3D SURVIVORA -->
+                        <div class="relative z-10 layer-render my-auto flex items-center justify-center h-64 py-2">
+                            <img src="${imgUrl}" 
+                                 alt="${c.name}" 
+                                 referrerpolicy="no-referrer"
+                                 onerror="if(this.src!=='${fallbackUrl}'){this.src='${fallbackUrl}';}else{this.src='https://placehold.co/240x320/161324/f59e0b?text=${encodeURIComponent(c.name)}';}"
+                                 class="max-h-60 w-auto object-contain render-glow transition-transform duration-500 group-hover:scale-110">
+                        </div>
+
+                        <!-- DÓŁ KARTY: TYLKO NAZWA POSTACI + PRZYCISK PULI -->
+                        <div class="relative z-20 layer-bottom text-center space-y-3 pt-3 border-t border-amber-500/20">
+                            <h4 class="font-idv text-3xl md:text-4xl font-bold text-amber-400 tracking-wide drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                                ${c.name}
+                            </h4>
+
+                            ${playerObj ? `
+                                <button onclick="toggleCharForPlayer('${playerObj.id}', '${c.id}')" 
+                                    class="w-full text-xs py-2 px-3 rounded-xl border font-bold tracking-wider transition flex items-center justify-center gap-1.5 ${isAlreadyBanned ? 'bg-emerald-950/80 border-emerald-600/70 text-emerald-300 hover:bg-emerald-900' : 'bg-black/70 border-red-800/60 text-red-300 hover:bg-red-950/90 hover:border-red-500'}">
+                                    <i class="fa-solid ${isAlreadyBanned ? 'fa-rotate-left' : 'fa-ban'}"></i>
+                                    ${isAlreadyBanned ? 'Przywróć do puli gracza' : 'Usuń z puli tego gracza'}
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            setTimeout(() => {
+                if (window.VanillaTilt) {
+                    VanillaTilt.init(document.querySelectorAll(".idv-hero-card"), {
+                        max: 12,
+                        speed: 400,
+                        glare: true,
+                        "max-glare": 0.3,
+                        scale: 1.03
+                    });
+                }
+            }, 50);
+        }
+
+        // RENDEROWANIE ZAKŁADEK GRACZY NAD PULĄ POSTACI
+        function renderPoolTabs() {
+            const tabsContainer = document.getElementById('playerPoolTabs');
+            tabsContainer.innerHTML = players.map(p => {
+                const isSelected = p.id === selectedPlayerIdForPool;
+                const availCount = SURVIVORS_DATA.length - (p.disabledChars ? p.disabledChars.length : 0);
+                const btnStyle = isSelected
+                    ? "bg-amber-600 text-white border-amber-400 shadow-lg shadow-amber-950/50"
+                    : "bg-slate-950 text-slate-400 border-slate-800 hover:text-white hover:border-slate-700";
+
+                return `
+                    <button onclick="selectPlayerForPool('${p.id}')" class="px-4 py-2 rounded-xl border text-base font-bold transition flex items-center gap-2 ${btnStyle}">
+                        <i class="fa-solid fa-user text-xs"></i>
+                        <span>${p.name}</span>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-black/40">${availCount}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // RENDEROWANIE SIATKI SURVIVORÓW W PULI (TYLKO ZDJĘCIE I NAZWA)
+        function renderCharacterPool() {
+            const grid = document.getElementById('characterPoolGrid');
+            const search = document.getElementById('charSearch').value.toLowerCase();
+            const currentPlayer = players.find(p => p.id === selectedPlayerIdForPool) || players[0];
+
+            if (!currentPlayer) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500">Brak graczy na liście.</div>`;
+                return;
+            }
+
+            const disabledSet = new Set(currentPlayer.disabledChars || []);
+            const activeTotal = SURVIVORS_DATA.length - disabledSet.size;
+
+            document.getElementById('currentEditingPlayerName').innerText = currentPlayer.name;
+            document.getElementById('playerPoolCounter').innerText = `Dostępne w puli: ${activeTotal} / ${SURVIVORS_DATA.length}`;
+
+            const filtered = SURVIVORS_DATA.filter(c => c.name.toLowerCase().includes(search));
+
+            grid.innerHTML = filtered.map(c => {
+                const isDisabled = disabledSet.has(c.id);
+                const imgUrl = getCharacterImageUrl(c);
+                const fallbackUrl = getFallbackImageUrl(c);
+                const hasCustomImg = !!(dbCustomImages[c.id] || c.customImg);
+
+                const activeStyle = 'bg-gradient-to-b from-purple-950/50 to-slate-950/90 border-purple-700/50 text-purple-100 hover:border-amber-500/70';
+                const disabledStyle = 'bg-slate-950/40 border-slate-800/50 text-slate-600 opacity-35 grayscale hover:opacity-65';
+
+                return `
+                    <div onclick="toggleCharForPlayer('${currentPlayer.id}', '${c.id}')" class="cursor-pointer p-3 rounded-2xl border text-center transition flex flex-col items-center justify-between gap-2 relative group ${isDisabled ? disabledStyle : activeStyle}">
+                        
+                        ${currentUser ? `
+                            <button onclick="setCustomCharacterImage(event, '${c.id}', '${c.name.replace(/'/g, "\\'").replace(/"/g, "&quot;")}')" 
+                                title="Zmień zdjęcie tej postaci (Custom URL)"
+                                class="absolute top-2 left-2 w-6 h-6 rounded-full ${hasCustomImg ? 'bg-amber-600 text-white' : 'bg-black/70 text-slate-300 hover:text-amber-400'} flex items-center justify-center z-20 transition">
+                                <i class="fa-solid fa-image text-[10px]"></i>
+                            </button>
+                        ` : ''}
+
+                        <div class="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/60 flex items-center justify-center">
+                            <i class="fa-solid ${isDisabled ? 'fa-ban text-red-500' : 'fa-check text-emerald-400'} text-xs"></i>
+                        </div>
+
+                        <div class="h-24 w-full flex items-center justify-center overflow-hidden pt-1">
+                            <img src="${imgUrl}" 
+                                 alt="${c.name}" 
+                                 loading="lazy"
+                                 referrerpolicy="no-referrer"
+                                 onerror="if(this.src!=='${fallbackUrl}'){this.src='${fallbackUrl}';}else{this.src='https://placehold.co/150x200/161324/f59e0b?text=${encodeURIComponent(c.name)}';}"
+                                 class="max-h-24 w-auto object-contain render-glow group-hover:scale-105 transition-transform">
+                        </div>
+
+                        <div class="w-full truncate pt-1.5 border-t border-white/5">
+                            <div class="text-base font-bold truncate ${isDisabled ? 'line-through' : 'text-amber-300'}">${c.name}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // START
+        document.getElementById('totalPlayersCount').innerText = players.length;
+        renderAdminChips();
+        renderPoolTabs();
+        renderCharacterPool();
+    </script>
+</body>
+</html>
