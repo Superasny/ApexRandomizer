@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Szoplix — Oglądaj zwiastuny i filmy</title>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <title>Szoplix — Kalgon &amp; Rafenko: 12 prac semestralnych</title>
+    <!-- Czcionki Google: Bebas Neue (logo Szoplix), Inter (UI), Boogaloo + Lilita One (tytuł filmu w stylu Asterixa) -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Boogaloo&family=Inter:wght@400;600;700&family=Lilita+One&display=swap" rel="stylesheet">
     
     <style>
         /* PODSTAWOWE STYLE */
@@ -88,13 +89,18 @@
             width: 150px;
             height: 150px;
             border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 4.5rem;
+            overflow: hidden;
             border: 3px solid transparent;
             transition: border-color 0.2s ease, transform 0.2s ease;
             box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            background-color: #222;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .profile-name {
@@ -195,14 +201,18 @@
         .profile-icon {
             width: 38px;
             height: 38px;
-            background-color: #E50914;
+            background-color: #333;
             border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.3rem;
-            border: 1px solid rgba(255,255,255,0.2);
-            transition: transform 0.2s;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.25);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .profile-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .nav-right:hover .profile-icon {
@@ -211,12 +221,12 @@
         }
 
         .profile-switch-hint {
-            font-size: 0.75rem;
-            color: #ccc;
+            font-size: 0.85rem;
+            color: #ddd;
         }
 
         /* ==========================================
-           SEKCJA GŁÓWNA Z WIDEO W TLE
+           SEKCJA GŁÓWNA (BANER + KRÓTKI PODGLĄD)
         ========================================== */
         .hero {
             position: relative;
@@ -229,29 +239,43 @@
             background-color: #000;
         }
 
-        .hero-video {
+        .hero-banner {
             position: absolute;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
             z-index: 0;
         }
 
+        .hero-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .hero-video.playing {
+            opacity: 1;
+        }
+
         .hero::after {
             content: '';
             position: absolute;
             inset: 0;
-            z-index: 1;
+            z-index: 2;
             background: linear-gradient(to top, #141414 4%, rgba(20,20,20,0.3) 45%, rgba(20,20,20,0.6) 100%),
-                        linear-gradient(to right, rgba(20,20,20,0.85) 0%, rgba(20,20,20,0.3) 50%, rgba(20,20,20,0) 100%);
+                        linear-gradient(to right, rgba(20,20,20,0.88) 0%, rgba(20,20,20,0.35) 55%, rgba(20,20,20,0) 100%);
         }
 
         .hero-content {
             position: relative;
             z-index: 10;
-            max-width: 600px;
+            max-width: 680px;
             margin-top: 40px;
         }
 
@@ -263,7 +287,7 @@
             letter-spacing: 3px;
             font-size: 0.85rem;
             color: #ccc;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
         }
 
         .szoplix-tag span {
@@ -273,12 +297,69 @@
             letter-spacing: 1px;
         }
 
+        /* ==========================================
+           TYTUŁ FILMU W STYLU KOMIKSOWYM (ASTERIX)
+        ========================================== */
         .movie-title {
-            font-family: 'Bebas Neue', sans-serif;
-            font-size: 4.5rem;
-            line-height: 1;
-            margin-bottom: 15px;
-            text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            line-height: 0.95;
+        }
+
+        .title-main {
+            font-family: 'Boogaloo', cursive;
+            font-size: 5.2rem;
+            letter-spacing: 1px;
+            color: #e01319;
+            -webkit-text-stroke: 2.5px #f0b429;
+            paint-order: stroke fill;
+            text-shadow:
+                1px 1px 0 #d69815,
+                2px 2px 0 #b87c0c,
+                3px 4px 0 #7c1400,
+                4px 6px 0 #4a0800,
+                0 10px 25px rgba(0, 0, 0, 0.85);
+            transform: rotate(-1.5deg);
+            transform-origin: left center;
+        }
+
+        .title-main .amp {
+            font-size: 0.68em;
+            vertical-align: -0.05em;
+            margin: 0 4px;
+        }
+
+        .title-sub {
+            font-family: 'Lilita One', cursive;
+            font-size: 1.85rem;
+            letter-spacing: 2.5px;
+            color: #c91814;
+            margin-top: 10px;
+            margin-left: 8px;
+            -webkit-text-stroke: 1.4px #f0b429;
+            paint-order: stroke fill;
+            text-shadow:
+                1px 2px 0 #5c0705,
+                2px 3px 0 #330302,
+                0 5px 14px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Mniejsza wersja tytułu w oknie "Więcej informacji" */
+        .info-title {
+            margin-bottom: 14px;
+        }
+
+        .info-title .title-main {
+            font-size: 3.3rem;
+            -webkit-text-stroke: 2px #f0b429;
+        }
+
+        .info-title .title-sub {
+            font-size: 1.25rem;
+            margin-top: 6px;
+            -webkit-text-stroke: 1px #f0b429;
         }
 
         .movie-meta {
@@ -363,7 +444,7 @@
             border: 1px solid rgba(255, 255, 255, 0.7);
             background-color: rgba(20, 20, 20, 0.5);
             color: #fff;
-            font-size: 1.1rem;
+            font-size: 1.2rem;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -466,7 +547,270 @@
         }
 
         /* ==========================================
-           OKNA MODALNE
+           NETFLIX-STYLE ODTWARZACZ PEŁNOEKRANOWY
+        ========================================== */
+        .nf-player {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: #000000;
+            z-index: 3000;
+            user-select: none;
+        }
+
+        .nf-player.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nf-player.hide-ui {
+            cursor: none;
+        }
+
+        .nf-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .nf-center-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .nf-center-indicator.visible {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .nf-center-indicator svg {
+            width: 38px;
+            height: 38px;
+            fill: #fff;
+        }
+
+        .nf-ui {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+            opacity: 1;
+            transition: opacity 0.35s ease;
+        }
+
+        .nf-player.hide-ui .nf-ui {
+            opacity: 0;
+        }
+
+        .nf-top-bar {
+            padding: 25px 35px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: auto;
+        }
+
+        .nf-back-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .nf-back-btn:hover {
+            transform: translateX(-4px);
+        }
+
+        .nf-back-btn svg {
+            width: 32px;
+            height: 32px;
+            fill: #fff;
+        }
+
+        .nf-bottom-bar {
+            padding: 20px 35px 28px;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+            pointer-events: auto;
+        }
+
+        .nf-progress-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .nf-progress-wrap {
+            position: relative;
+            flex: 1;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .nf-progress-track {
+            position: relative;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            transition: height 0.15s ease;
+        }
+
+        .nf-progress-wrap:hover .nf-progress-track {
+            height: 7px;
+        }
+
+        .nf-progress-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background-color: #E50914;
+            border-radius: 2px;
+        }
+
+        .nf-progress-thumb {
+            position: absolute;
+            top: 50%;
+            left: 0%;
+            width: 14px;
+            height: 14px;
+            background-color: #E50914;
+            border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            box-shadow: 0 0 8px rgba(0,0,0,0.7);
+            transition: transform 0.15s ease;
+        }
+
+        .nf-progress-wrap:hover .nf-progress-thumb {
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+
+        .nf-seek-input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .nf-time {
+            font-size: 0.9rem;
+            color: #e5e5e5;
+            min-width: 95px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .nf-controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .nf-controls-left, .nf-controls-right {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .nf-controls-center {
+            font-size: 1.05rem;
+            color: #fff;
+            font-weight: 700;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nf-controls-center span {
+            font-weight: 400;
+            color: #aaa;
+            margin-left: 8px;
+        }
+
+        .nf-icon-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            transition: transform 0.18s ease, color 0.18s ease;
+        }
+
+        .nf-icon-btn:hover {
+            transform: scale(1.18);
+        }
+
+        .nf-icon-btn svg {
+            width: 30px;
+            height: 30px;
+            fill: currentColor;
+        }
+
+        .nf-volume-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nf-volume-slider {
+            width: 85px;
+            accent-color: #E50914;
+            cursor: pointer;
+            height: 4px;
+        }
+
+        .nf-speed-btn {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .nf-speed-btn:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        /* ==========================================
+           OKNO "WIĘCEJ INFORMACJI"
         ========================================== */
         .modal {
             display: none;
@@ -515,21 +859,6 @@
             background: #333;
         }
 
-        .video-wrapper {
-            position: relative;
-            width: 100%;
-            background: #000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .video-wrapper video {
-            width: 100%;
-            max-height: 80vh;
-            outline: none;
-        }
-
         .info-body {
             padding: 35px;
         }
@@ -556,13 +885,17 @@
             .profile-heading { font-size: 2.2rem; margin-bottom: 25px; }
             .profiles-grid { gap: 18px; }
             .profile-card { width: 110px; }
-            .profile-avatar { width: 110px; height: 110px; font-size: 3.2rem; }
+            .profile-avatar { width: 110px; height: 110px; }
             .nav-links, .profile-switch-hint { display: none; }
-            .movie-title { font-size: 3rem; }
+            .title-main { font-size: 3.1rem; -webkit-text-stroke: 1.8px #f0b429; }
+            .title-sub { font-size: 1.2rem; margin-left: 2px; }
             .hero-controls { bottom: 10%; }
             .row { margin-top: 0; }
             .card { width: 100%; height: 180px; }
             .info-grid { grid-template-columns: 1fr; }
+            .nf-top-bar, .nf-bottom-bar { padding: 15px 18px; }
+            .nf-controls-center, .nf-volume-slider { display: none; }
+            .nf-controls-left, .nf-controls-right { gap: 14px; }
         }
     </style>
 </head>
@@ -575,24 +908,32 @@
         <h1 class="profile-heading">Kto ogląda?</h1>
 
         <div class="profiles-grid">
-            <div class="profile-card" onclick="selectProfile('🦝', '#E50914', 'Szop')">
-                <div class="profile-avatar" style="background: linear-gradient(135deg, #E50914, #8b0000);">🦝</div>
+            <div class="profile-card" onclick="selectProfile('https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20223635.png?raw=true', 'Szop')">
+                <div class="profile-avatar">
+                    <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20223635.png?raw=true" alt="Szop">
+                </div>
                 <span class="profile-name">Szop</span>
             </div>
 
-            <div class="profile-card" onclick="selectProfile('🍿', '#0071eb', 'Kinoman')">
-                <div class="profile-avatar" style="background: linear-gradient(135deg, #0071eb, #003d80);">🍿</div>
-                <span class="profile-name">Kinoman</span>
+            <div class="profile-card" onclick="selectProfile('https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20224415.png?raw=true', 'Wielki gAI')">
+                <div class="profile-avatar">
+                    <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20224415.png?raw=true" alt="Wielki gAI">
+                </div>
+                <span class="profile-name">Wielki gAI</span>
             </div>
 
-            <div class="profile-card" onclick="selectProfile('🦉', '#f5c518', 'Nocny Marek')">
-                <div class="profile-avatar" style="background: linear-gradient(135deg, #f5c518, #b8860b);">🦉</div>
-                <span class="profile-name">Nocny Marek</span>
+            <div class="profile-card" onclick="selectProfile('https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20224452.png?raw=true', 'Wielki Chrzan')">
+                <div class="profile-avatar">
+                    <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20224452.png?raw=true" alt="Wielki Chrzan">
+                </div>
+                <span class="profile-name">Wielki Chrzan</span>
             </div>
 
-            <div class="profile-card" onclick="selectProfile('👀', '#2ea043', 'Gość')">
-                <div class="profile-avatar" style="background: linear-gradient(135deg, #2ea043, #175c24);">👀</div>
-                <span class="profile-name">Gość</span>
+            <div class="profile-card" onclick="selectProfile('https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20224514.png?raw=true', 'Rafenko')">
+                <div class="profile-avatar">
+                    <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20224514.png?raw=true" alt="Rafenko">
+                </div>
+                <span class="profile-name">Rafenko</span>
             </div>
         </div>
 
@@ -613,19 +954,24 @@
         </div>
         <div class="nav-right" onclick="showProfiles()" title="Kliknij, aby zmienić profil">
             <span class="profile-switch-hint" id="navProfileName">Szop</span>
-            <div class="profile-icon" id="navProfileIcon">🦝</div>
+            <div class="profile-icon">
+                <img id="navProfileImg" src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20223635.png?raw=true" alt="Profil">
+            </div>
         </div>
     </header>
 
-    <!-- GŁÓWNY BANER Z TWOIM WIDEO W TLE -->
+    <!-- GŁÓWNY BANER (STATYCZNY BANER + KRÓTKI PODGLĄD WIDEO) -->
     <section class="hero">
+        <img 
+            src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20223230.png?raw=true" 
+            class="hero-banner" 
+            alt="Baner filmu">
+
         <video 
             id="heroVideo" 
             class="hero-video" 
             muted 
-            loop 
             playsinline>
-            <!-- TWÓJ FILM Z GITHUBA (WERSJA RAW) -->
             <source src="https://raw.githubusercontent.com/Superasny/ApexRandomizer/main/signal-2026-12-03-20-35-07-654_002.mp4" type="video/mp4">
         </video>
 
@@ -633,7 +979,12 @@
             <div class="szoplix-tag">
                 <span>S</span> ORIGINAL
             </div>
-            <h1 class="movie-title">NOCNY ŁOWCA</h1>
+
+            <!-- TYTUŁ W STYLU KOMIKSOWYM -->
+            <h1 class="movie-title">
+                <span class="title-main">Kalgon <span class="amp">&amp;</span> Rafenko</span>
+                <span class="title-sub">12 PRAC SEMESTRALNYCH</span>
+            </h1>
             
             <div class="movie-meta">
                 <span class="match">99% trafności</span>
@@ -643,7 +994,7 @@
             </div>
 
             <p class="movie-desc">
-                Zobacz oficjalny zwiastun pierwszej oryginalnej produkcji Szoplix. Premiera pełnego filmu już wkrótce.
+                Zobacz oficjalny zwiastun pierwszej oryginalnej produkcji Szop Records oraz Rafenko Studio tylko na Szoplix! Premiera pełnego filmu już wkrótce.
             </p>
 
             <div class="hero-buttons">
@@ -657,7 +1008,7 @@
         </div>
 
         <div class="hero-controls">
-            <button class="mute-btn" id="muteBtn" onclick="toggleMute()" title="Włącz/Wyłącz dźwięk">
+            <button class="mute-btn" id="heroActionBtn" onclick="handleHeroAction()" title="Włącz/Wyłącz dźwięk">
                 🔇
             </button>
             <div class="hero-age-bar">16+</div>
@@ -672,8 +1023,8 @@
             <div class="card" onclick="openTrailer()">
                 <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20223230.png?raw=true" alt="Miniaturka filmu">
                 <div class="card-overlay">
-                    <div class="card-title">Nocny Łowca (Zwiastun)</div>
-                    <div class="card-sub">▶ Oglądaj teraz</div>
+                    <div class="card-title">Kalgon &amp; Rafenko: 12 prac semestralnych</div>
+                    <div class="card-sub">▶ Oglądaj zwiastun</div>
                 </div>
             </div>
 
@@ -692,15 +1043,72 @@
         </div>
     </section>
 
-    <!-- OKNO ODTWARZACZA ZWIASTUNA (TWÓJ PLIK MP4) -->
-    <div class="modal" id="trailerModal" onclick="closeModalOnBg(event, 'trailerModal')">
-        <div class="modal-content">
-            <button class="close-btn" onclick="closeTrailer()">✕</button>
-            <div class="video-wrapper">
-                <video id="modalVideo" controls playsinline>
-                    <source src="https://raw.githubusercontent.com/Superasny/ApexRandomizer/main/signal-2026-12-03-20-35-07-654_002.mp4" type="video/mp4">
-                    Twoja przeglądarka nie obsługuje odtwarzacza wideo.
-                </video>
+    <!-- PEŁNOEKRANOWY ODTWARZACZ W STYLU NETFLIXA -->
+    <div class="nf-player" id="nfPlayer">
+        <video id="nfVideo" class="nf-video" playsinline onclick="toggleNfPlay()" ondblclick="toggleNfFullscreen()">
+            <source src="https://raw.githubusercontent.com/Superasny/ApexRandomizer/main/signal-2026-12-03-20-35-07-654_002.mp4" type="video/mp4">
+        </video>
+
+        <div class="nf-center-indicator" id="nfCenterIndicator">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+
+        <div class="nf-ui">
+            <div class="nf-top-bar">
+                <button class="nf-back-btn" onclick="closeTrailer()">
+                    <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                    Wróć do Szoplix
+                </button>
+            </div>
+
+            <div class="nf-bottom-bar">
+                <div class="nf-progress-row">
+                    <div class="nf-progress-wrap">
+                        <div class="nf-progress-track">
+                            <div class="nf-progress-fill" id="nfProgressFill"></div>
+                            <div class="nf-progress-thumb" id="nfProgressThumb"></div>
+                        </div>
+                        <input type="range" id="nfSeekInput" class="nf-seek-input" min="0" max="100" step="0.1" value="0">
+                    </div>
+                    <div class="nf-time" id="nfTime">0:00 / 0:00</div>
+                </div>
+
+                <div class="nf-controls-row">
+                    <div class="nf-controls-left">
+                        <button class="nf-icon-btn" id="nfPlayBtn" onclick="toggleNfPlay()" title="Odtwórz / Pauza (Spacja)">
+                            <svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                        </button>
+
+                        <button class="nf-icon-btn" onclick="skipNf(-10)" title="Cofnij o 10s (←)">
+                            <svg viewBox="0 0 24 24"><path d="M11.99 5V1l-5 5 5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6h-2c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/><text x="12" y="15.5" font-size="7" font-weight="bold" text-anchor="middle" fill="currentColor">10</text></svg>
+                        </button>
+
+                        <button class="nf-icon-btn" onclick="skipNf(10)" title="Przewiń o 10s (→)">
+                            <svg viewBox="0 0 24 24"><path d="M12.01 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"/><text x="12" y="15.5" font-size="7" font-weight="bold" text-anchor="middle" fill="currentColor">10</text></svg>
+                        </button>
+
+                        <div class="nf-volume-group">
+                            <button class="nf-icon-btn" id="nfMuteBtn" onclick="toggleNfMute()" title="Wycisz (M)">
+                                <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                            </button>
+                            <input type="range" id="nfVolumeSlider" class="nf-volume-slider" min="0" max="1" step="0.05" value="1">
+                        </div>
+                    </div>
+
+                    <div class="nf-controls-center">
+                        Kalgon &amp; Rafenko <span>12 prac semestralnych (Zwiastun)</span>
+                    </div>
+
+                    <div class="nf-controls-right">
+                        <button class="nf-speed-btn" id="nfSpeedBtn" onclick="cycleNfSpeed()" title="Zmień prędkość">
+                            1x
+                        </button>
+
+                        <button class="nf-icon-btn" id="nfFullscreenBtn" onclick="toggleNfFullscreen()" title="Pełny ekran (F)">
+                            <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -710,7 +1118,10 @@
         <div class="modal-content">
             <button class="close-btn" onclick="closeInfo()">✕</button>
             <div class="info-body">
-                <h2 style="font-family: 'Bebas Neue', sans-serif; font-size: 2.8rem; margin-bottom: 10px;">NOCNY ŁOWCA</h2>
+                <div class="movie-title info-title">
+                    <span class="title-main">Kalgon <span class="amp">&amp;</span> Rafenko</span>
+                    <span class="title-sub">12 PRAC SEMESTRALNYCH</span>
+                </div>
                 <div class="movie-meta">
                     <span class="match">99% trafności</span>
                     <span>2026</span>
@@ -720,16 +1131,16 @@
                 <div class="info-grid">
                     <div>
                         <p style="line-height: 1.6; color: #ddd;">
-                            Tutaj możesz wpisać dłuższy opis swojego filmu, kulisy powstawania projektu albo datę premiery pełnej wersji. Aktualnie na platformie Szoplix dostępny jest oficjalny zwiastun promujący produkcję.
+                            Kalgon znowu uwalił Algorytmy II, a cierpliwość Imperium właśnie się skończyła. Aby uratować ostatnią galijską wioskę przed przejęciem przez rzymski Dziekanat, Kalgon i Rafenko muszą zaliczyć 12 Prac Semestralnych. Uzbrojeni w bukłak Coli Original z Kong Strongiem, starożytną sztukę „AI” druida Gracjana i górę kebabów z dzika ruszają na starcie z wysłannikami Imperium.
                         </p>
                         <button class="btn btn-play" style="margin-top: 20px;" onclick="closeInfo(); openTrailer();">
                             ▶ Oglądaj zwiastun
                         </button>
                     </div>
                     <div class="info-details">
-                        <p>Obsada: <span>Jan Kowalski, Anna Nowak</span></p>
-                        <p>Reżyseria: <span>Twórca Szoplix</span></p>
-                        <p>Gatunek: <span>Akcja, Thriller, Niezależne</span></p>
+                        <p>Obsada: <span>Kalgon, Rafenko</span></p>
+                        <p>Reżyseria: <span>Rafenko Studio</span></p>
+                        <p>Gatunek: <span>Komedia, Przygodowy, Niezależne</span></p>
                         <p>Status: <span>Zwiastun dostępny</span></p>
                     </div>
                 </div>
@@ -738,64 +1149,265 @@
     </div>
 
     <script>
+        // ==========================================
+        // KONFIGURACJA PODGLĄDU W TLE (W SEKUNDACH)
+        // ==========================================
+        const PREVIEW_DURATION = 40;
+
         const profileScreen = document.getElementById('profileScreen');
-        const navProfileIcon = document.getElementById('navProfileIcon');
+        const navProfileImg = document.getElementById('navProfileImg');
         const navProfileName = document.getElementById('navProfileName');
-        const heroVideo = document.getElementById('heroVideo');
-        const modalVideo = document.getElementById('modalVideo');
-        const muteBtn = document.getElementById('muteBtn');
-        const trailerModal = document.getElementById('trailerModal');
-        const infoModal = document.getElementById('infoModal');
         const navbar = document.getElementById('navbar');
 
-        // Wybór profilu i wejście na Szoplix
-        function selectProfile(emoji, color, name) {
-            navProfileIcon.textContent = emoji;
-            navProfileIcon.style.backgroundColor = color;
+        const heroVideo = document.getElementById('heroVideo');
+        const heroActionBtn = document.getElementById('heroActionBtn');
+        let previewFinished = true;
+        let previewStartTimeout = null;
+
+        const nfPlayer = document.getElementById('nfPlayer');
+        const nfVideo = document.getElementById('nfVideo');
+        const nfPlayBtn = document.getElementById('nfPlayBtn');
+        const nfCenterIndicator = document.getElementById('nfCenterIndicator');
+        const nfProgressFill = document.getElementById('nfProgressFill');
+        const nfProgressThumb = document.getElementById('nfProgressThumb');
+        const nfSeekInput = document.getElementById('nfSeekInput');
+        const nfTime = document.getElementById('nfTime');
+        const nfMuteBtn = document.getElementById('nfMuteBtn');
+        const nfVolumeSlider = document.getElementById('nfVolumeSlider');
+        const nfSpeedBtn = document.getElementById('nfSpeedBtn');
+        const infoModal = document.getElementById('infoModal');
+
+        let uiHideTimer = null;
+        const speeds = [1, 1.25, 1.5, 2, 0.5];
+        let currentSpeedIdx = 0;
+
+        const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+        const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+        const ICON_VOL_ON = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+        const ICON_VOL_OFF = '<svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>';
+
+        function selectProfile(imgUrl, name) {
+            navProfileImg.src = imgUrl;
             navProfileName.textContent = name;
 
             profileScreen.classList.add('hidden');
             document.body.classList.remove('no-scroll');
 
-            // Start wideo w tle od początku
-            heroVideo.currentTime = 0;
-            heroVideo.play().catch(() => {});
+            clearTimeout(previewStartTimeout);
+            previewStartTimeout = setTimeout(() => {
+                startHeroPreview();
+            }, 900);
         }
 
-        // Powrót do ekranu "Kto ogląda?"
         function showProfiles() {
-            heroVideo.pause();
+            clearTimeout(previewStartTimeout);
+            stopHeroPreview(true);
             profileScreen.classList.remove('hidden');
             document.body.classList.add('no-scroll');
         }
 
-        // Przełączanie dźwięku wideo w tle
-        function toggleMute() {
-            if (heroVideo.muted) {
-                heroVideo.muted = false;
-                muteBtn.textContent = "🔊";
-            } else {
-                heroVideo.muted = true;
-                muteBtn.textContent = "🔇";
-            }
-        }
-
-        // Otwieranie głównego zwiastuna (pauzuje tło, odpala pełny odtwarzacz z dźwiękiem)
-        function openTrailer() {
-            heroVideo.pause();
-            trailerModal.classList.add('active');
-            modalVideo.currentTime = 0;
-            modalVideo.play().catch(() => {});
-        }
-
-        // Zamykanie głównego zwiastuna (zatrzymuje film, wznawia tło)
-        function closeTrailer() {
-            trailerModal.classList.remove('active');
-            modalVideo.pause();
+        function startHeroPreview() {
+            previewFinished = false;
+            heroVideo.currentTime = 0;
+            heroVideo.classList.add('playing');
+            updateHeroBtnIcon();
             heroVideo.play().catch(() => {});
         }
 
-        // Okno "Więcej informacji"
+        function stopHeroPreview(finished = true) {
+            heroVideo.pause();
+            heroVideo.classList.remove('playing');
+            if (finished) {
+                previewFinished = true;
+                heroActionBtn.textContent = "↻";
+                heroActionBtn.title = "Odtwórz podgląd ponownie";
+            }
+        }
+
+        function updateHeroBtnIcon() {
+            if (previewFinished) {
+                heroActionBtn.textContent = "↻";
+                heroActionBtn.title = "Odtwórz podgląd ponownie";
+            } else {
+                heroActionBtn.textContent = heroVideo.muted ? "🔇" : "🔊";
+                heroActionBtn.title = "Włącz/Wyłącz dźwięk";
+            }
+        }
+
+        function handleHeroAction() {
+            if (previewFinished) {
+                startHeroPreview();
+            } else {
+                heroVideo.muted = !heroVideo.muted;
+                updateHeroBtnIcon();
+            }
+        }
+
+        heroVideo.addEventListener('timeupdate', () => {
+            if (!previewFinished && heroVideo.currentTime >= PREVIEW_DURATION) {
+                stopHeroPreview(true);
+            }
+        });
+
+        heroVideo.addEventListener('ended', () => {
+            stopHeroPreview(true);
+        });
+
+        function openTrailer() {
+            clearTimeout(previewStartTimeout);
+            stopHeroPreview(true);
+
+            nfPlayer.classList.add('active');
+            document.body.classList.add('no-scroll');
+
+            nfVideo.currentTime = 0;
+            nfVideo.play().catch(() => {});
+            updateNfPlayState();
+            resetUiTimer();
+        }
+
+        function closeTrailer() {
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+            nfVideo.pause();
+            nfPlayer.classList.remove('active', 'hide-ui');
+            document.body.classList.remove('no-scroll');
+            clearTimeout(uiHideTimer);
+        }
+
+        function toggleNfPlay() {
+            if (nfVideo.paused) {
+                nfVideo.play().catch(() => {});
+            } else {
+                nfVideo.pause();
+            }
+            updateNfPlayState();
+            resetUiTimer();
+        }
+
+        function updateNfPlayState() {
+            if (nfVideo.paused) {
+                nfPlayBtn.innerHTML = ICON_PLAY;
+                nfCenterIndicator.classList.add('visible');
+                nfPlayer.classList.remove('hide-ui');
+                clearTimeout(uiHideTimer);
+            } else {
+                nfPlayBtn.innerHTML = ICON_PAUSE;
+                nfCenterIndicator.classList.remove('visible');
+                resetUiTimer();
+            }
+        }
+
+        function skipNf(seconds) {
+            nfVideo.currentTime = Math.max(0, Math.min(nfVideo.duration || 0, nfVideo.currentTime + seconds));
+            resetUiTimer();
+        }
+
+        function toggleNfMute() {
+            nfVideo.muted = !nfVideo.muted;
+            if (!nfVideo.muted && nfVideo.volume === 0) {
+                nfVideo.volume = 0.5;
+            }
+            updateNfVolumeUI();
+            resetUiTimer();
+        }
+
+        function updateNfVolumeUI() {
+            const isMuted = nfVideo.muted || nfVideo.volume === 0;
+            nfMuteBtn.innerHTML = isMuted ? ICON_VOL_OFF : ICON_VOL_ON;
+            nfVolumeSlider.value = isMuted ? 0 : nfVideo.volume;
+        }
+
+        nfVolumeSlider.addEventListener('input', (e) => {
+            nfVideo.volume = parseFloat(e.target.value);
+            nfVideo.muted = nfVideo.volume === 0;
+            updateNfVolumeUI();
+            resetUiTimer();
+        });
+
+        function cycleNfSpeed() {
+            currentSpeedIdx = (currentSpeedIdx + 1) % speeds.length;
+            const speed = speeds[currentSpeedIdx];
+            nfVideo.playbackRate = speed;
+            nfSpeedBtn.textContent = speed + 'x';
+            resetUiTimer();
+        }
+
+        function toggleNfFullscreen() {
+            if (!document.fullscreenElement) {
+                if (nfPlayer.requestFullscreen) nfPlayer.requestFullscreen();
+                else if (nfPlayer.webkitRequestFullscreen) nfPlayer.webkitRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+            resetUiTimer();
+        }
+
+        function formatTime(sec) {
+            if (!sec || isNaN(sec)) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        nfVideo.addEventListener('timeupdate', () => {
+            if (!nfVideo.duration) return;
+            const pct = (nfVideo.currentTime / nfVideo.duration) * 100;
+            nfProgressFill.style.width = pct + '%';
+            nfProgressThumb.style.left = pct + '%';
+            nfSeekInput.value = pct;
+            nfTime.textContent = `${formatTime(nfVideo.currentTime)} / ${formatTime(nfVideo.duration)}`;
+        });
+
+        nfVideo.addEventListener('loadedmetadata', () => {
+            nfTime.textContent = `0:00 / ${formatTime(nfVideo.duration)}`;
+        });
+
+        nfVideo.addEventListener('ended', () => {
+            updateNfPlayState();
+        });
+
+        nfSeekInput.addEventListener('input', (e) => {
+            if (!nfVideo.duration) return;
+            const pct = parseFloat(e.target.value);
+            nfVideo.currentTime = (pct / 100) * nfVideo.duration;
+            nfProgressFill.style.width = pct + '%';
+            nfProgressThumb.style.left = pct + '%';
+            resetUiTimer();
+        });
+
+        function resetUiTimer() {
+            nfPlayer.classList.remove('hide-ui');
+            clearTimeout(uiHideTimer);
+            if (!nfVideo.paused) {
+                uiHideTimer = setTimeout(() => {
+                    nfPlayer.classList.add('hide-ui');
+                }, 2800);
+            }
+        }
+
+        nfPlayer.addEventListener('mousemove', resetUiTimer);
+        nfPlayer.addEventListener('touchstart', resetUiTimer);
+
+        document.addEventListener('keydown', (e) => {
+            if (!nfPlayer.classList.contains('active')) return;
+            if (e.code === 'Space' || e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                toggleNfPlay();
+            } else if (e.code === 'ArrowLeft') {
+                skipNf(-10);
+            } else if (e.code === 'ArrowRight') {
+                skipNf(10);
+            } else if (e.key.toLowerCase() === 'm') {
+                toggleNfMute();
+            } else if (e.key.toLowerCase() === 'f') {
+                toggleNfFullscreen();
+            } else if (e.code === 'Escape' && !document.fullscreenElement) {
+                closeTrailer();
+            }
+        });
+
         function openInfo() {
             infoModal.classList.add('active');
         }
@@ -805,13 +1417,11 @@
         }
 
         function closeModalOnBg(event, modalId) {
-            if (event.target.id === modalId) {
-                if (modalId === 'trailerModal') closeTrailer();
-                if (modalId === 'infoModal') closeInfo();
+            if (event.target.id === modalId && modalId === 'infoModal') {
+                closeInfo();
             }
         }
 
-        // Ciemnienie nawigacji przy przewijaniu
         window.addEventListener('scroll', () => {
             if (window.scrollY > 50) {
                 navbar.classList.add('scrolled');
