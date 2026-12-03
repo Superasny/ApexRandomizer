@@ -3,89 +3,823 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gaming Squad Hub - Wybór Gry</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Szoplix — Oglądaj zwiastuny i filmy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700;800;900&family=Inter:wght@400;600;700;800&display=swap');
-        body { background-color: #030508; color: #e2e8f0; font-family: 'Inter', sans-serif; }
-        .font-apex { font-family: 'Rajdhani', sans-serif; }
+        /* PODSTAWOWE STYLE */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #141414;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        body.no-scroll {
+            overflow: hidden;
+        }
+
+        /* ==========================================
+           EKRAN "KTO OGLĄDA?"
+        ========================================== */
+        .profile-screen {
+            position: fixed;
+            inset: 0;
+            background-color: #141414;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.45s ease, visibility 0.45s ease, transform 0.45s ease;
+        }
+
+        .profile-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: scale(1.05);
+        }
+
+        .profile-screen-logo {
+            position: absolute;
+            top: 20px;
+            left: 4%;
+            font-family: 'Bebas Neue', sans-serif;
+            color: #E50914;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+        }
+
+        .profile-heading {
+            font-size: 3.2rem;
+            font-weight: 400;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .profiles-grid {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 900px;
+        }
+
+        .profile-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            width: 150px;
+            user-select: none;
+        }
+
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4.5rem;
+            border: 3px solid transparent;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        .profile-name {
+            margin-top: 14px;
+            color: #808080;
+            font-size: 1.15rem;
+            transition: color 0.2s ease;
+            text-align: center;
+        }
+
+        .profile-card:hover .profile-avatar {
+            border-color: #ffffff;
+            transform: scale(1.05);
+        }
+
+        .profile-card:hover .profile-name {
+            color: #ffffff;
+        }
+
+        .manage-profiles-btn {
+            margin-top: 55px;
+            background: transparent;
+            border: 1px solid #808080;
+            color: #808080;
+            padding: 10px 28px;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .manage-profiles-btn:hover {
+            border-color: #ffffff;
+            color: #ffffff;
+        }
+
+        /* ==========================================
+           PASEK NAWIGACJI
+        ========================================== */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
+            transition: background-color 0.4s ease;
+        }
+
+        header.scrolled {
+            background-color: #141414;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            color: #E50914;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            text-decoration: none;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #e5e5e5;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .profile-icon {
+            width: 38px;
+            height: 38px;
+            background-color: #E50914;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: transform 0.2s;
+        }
+
+        .nav-right:hover .profile-icon {
+            transform: scale(1.08);
+            border-color: #fff;
+        }
+
+        .profile-switch-hint {
+            font-size: 0.75rem;
+            color: #ccc;
+        }
+
+        /* ==========================================
+           SEKCJA GŁÓWNA Z WIDEO W TLE
+        ========================================== */
+        .hero {
+            position: relative;
+            height: 92vh;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 0 4%;
+            background-color: #000;
+        }
+
+        .hero-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(to top, #141414 4%, rgba(20,20,20,0.3) 45%, rgba(20,20,20,0.6) 100%),
+                        linear-gradient(to right, rgba(20,20,20,0.85) 0%, rgba(20,20,20,0.3) 50%, rgba(20,20,20,0) 100%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            max-width: 600px;
+            margin-top: 40px;
+        }
+
+        .szoplix-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            font-size: 0.85rem;
+            color: #ccc;
+            margin-bottom: 10px;
+        }
+
+        .szoplix-tag span {
+            color: #E50914;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+        }
+
+        .movie-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4.5rem;
+            line-height: 1;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+        }
+
+        .movie-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+
+        .match {
+            color: #46d369;
+            font-weight: 700;
+        }
+
+        .age-badge {
+            border: 1px solid #888;
+            padding: 1px 6px;
+            font-size: 0.8rem;
+        }
+
+        .movie-desc {
+            font-size: 1.05rem;
+            line-height: 1.5;
+            color: #e5e5e5;
+            margin-bottom: 25px;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-play {
+            background-color: #ffffff;
+            color: #000000;
+        }
+
+        .btn-play:hover {
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .btn-info {
+            background-color: rgba(109, 109, 110, 0.7);
+            color: #ffffff;
+        }
+
+        .btn-info:hover {
+            background-color: rgba(109, 109, 110, 0.4);
+        }
+
+        .hero-controls {
+            position: absolute;
+            right: 0;
+            bottom: 28%;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .mute-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            background-color: rgba(20, 20, 20, 0.5);
+            color: #fff;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .mute-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.08);
+        }
+
+        .hero-age-bar {
+            background-color: rgba(51, 51, 51, 0.65);
+            border-left: 3px solid #dcdcdc;
+            padding: 8px 35px 8px 14px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* ==========================================
+           SEKCJA Z KAFELKAMI
+        ========================================== */
+        .row {
+            padding: 20px 4% 60px;
+            position: relative;
+            z-index: 20;
+            margin-top: -90px;
+        }
+
+        .row-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .cards-container {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            width: 280px;
+            height: 160px;
+            background-color: #222;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: scale(1.08);
+            z-index: 30;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 60%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 15px;
+        }
+
+        .card-title {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .card-sub {
+            font-size: 0.75rem;
+            color: #46d369;
+            margin-top: 4px;
+        }
+
+        .card.coming-soon {
+            cursor: default;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            border: 1px dashed #444;
+            color: #777;
+        }
+
+        .card.coming-soon:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ==========================================
+           OKNA MODALNE
+        ========================================== */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: #181818;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 900px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0,0,0,0.9);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(24, 24, 24, 0.8);
+            color: #fff;
+            border: 1px solid #444;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: #333;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .video-wrapper video {
+            width: 100%;
+            max-height: 80vh;
+            outline: none;
+        }
+
+        .info-body {
+            padding: 35px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .info-details p {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            color: #aaa;
+        }
+
+        .info-details span {
+            color: #fff;
+        }
+
+        /* RESPONSYWNOŚĆ (TELEFONY) */
+        @media (max-width: 768px) {
+            .profile-heading { font-size: 2.2rem; margin-bottom: 25px; }
+            .profiles-grid { gap: 18px; }
+            .profile-card { width: 110px; }
+            .profile-avatar { width: 110px; height: 110px; font-size: 3.2rem; }
+            .nav-links, .profile-switch-hint { display: none; }
+            .movie-title { font-size: 3rem; }
+            .hero-controls { bottom: 10%; }
+            .row { margin-top: 0; }
+            .card { width: 100%; height: 180px; }
+            .info-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
-<body class="p-6 md:p-12 min-h-screen flex items-center justify-center">
+<body class="no-scroll">
 
-    <div class="max-w-6xl w-full space-y-10">
+    <!-- EKRAN STARTOWY: KTO OGLĄDA? -->
+    <div class="profile-screen" id="profileScreen">
+        <div class="profile-screen-logo">SZOPLIX</div>
         
-        <div class="text-center space-y-3">
-            <h1 class="font-apex text-5xl md:text-7xl font-black uppercase tracking-wider text-white">
-                <i class="fa-solid fa-gamepad text-red-500 mr-2"></i> GAMING HUB
-            </h1>
-            <p class="text-slate-400 text-sm md:text-base uppercase tracking-widest">
-                Wybierz tytuł, aby przejść do panelu losowania i statystyk
-            </p>
+        <h1 class="profile-heading">Kto ogląda?</h1>
+
+        <div class="profiles-grid">
+            <div class="profile-card" onclick="selectProfile('🦝', '#E50914', 'Szop')">
+                <div class="profile-avatar" style="background: linear-gradient(135deg, #E50914, #8b0000);">🦝</div>
+                <span class="profile-name">Szop</span>
+            </div>
+
+            <div class="profile-card" onclick="selectProfile('🍿', '#0071eb', 'Kinoman')">
+                <div class="profile-avatar" style="background: linear-gradient(135deg, #0071eb, #003d80);">🍿</div>
+                <span class="profile-name">Kinoman</span>
+            </div>
+
+            <div class="profile-card" onclick="selectProfile('🦉', '#f5c518', 'Nocny Marek')">
+                <div class="profile-avatar" style="background: linear-gradient(135deg, #f5c518, #b8860b);">🦉</div>
+                <span class="profile-name">Nocny Marek</span>
+            </div>
+
+            <div class="profile-card" onclick="selectProfile('👀', '#2ea043', 'Gość')">
+                <div class="profile-avatar" style="background: linear-gradient(135deg, #2ea043, #175c24);">👀</div>
+                <span class="profile-name">Gość</span>
+            </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <button class="manage-profiles-btn" onclick="alert('Tylko Główny Szop może zarządzać profilami! 🦝')">
+            Zarządzaj profilami
+        </button>
+    </div>
+
+    <!-- NAWIGACJA -->
+    <header id="navbar">
+        <div class="nav-left">
+            <a href="#" class="logo">SZOPLIX</a>
+            <ul class="nav-links">
+                <li><a href="#" class="active">Strona główna</a></li>
+                <li><a href="#filmy">Filmy</a></li>
+                <li><a href="#" onclick="openInfo()">O produkcji</a></li>
+            </ul>
+        </div>
+        <div class="nav-right" onclick="showProfiles()" title="Kliknij, aby zmienić profil">
+            <span class="profile-switch-hint" id="navProfileName">Szop</span>
+            <div class="profile-icon" id="navProfileIcon">🦝</div>
+        </div>
+    </header>
+
+    <!-- GŁÓWNY BANER Z TWOIM WIDEO W TLE -->
+    <section class="hero">
+        <video 
+            id="heroVideo" 
+            class="hero-video" 
+            muted 
+            loop 
+            playsinline>
+            <!-- TWÓJ FILM Z GITHUBA (WERSJA RAW) -->
+            <source src="https://raw.githubusercontent.com/Superasny/ApexRandomizer/main/signal-2026-12-03-20-35-07-654_002.mp4" type="video/mp4">
+        </video>
+
+        <div class="hero-content">
+            <div class="szoplix-tag">
+                <span>S</span> ORIGINAL
+            </div>
+            <h1 class="movie-title">NOCNY ŁOWCA</h1>
             
-            <!-- KARTA APEX LEGENDS -->
-            <a href="apex.html" class="group relative bg-slate-900/90 border-2 border-slate-800 hover:border-red-600 rounded-3xl overflow-hidden shadow-2xl transition duration-300 transform hover:-translate-y-2 flex flex-col justify-between">
-                <div class="h-56 overflow-hidden relative">
-                    <img src="https://images.alphacoders.com/100/1003445.png" alt="Apex Legends" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
-                    <span class="absolute top-4 right-4 bg-red-600 text-white font-apex text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
-                        Aktywne
-                    </span>
-                </div>
-                <div class="p-6 space-y-3">
-                    <h3 class="font-apex text-3xl font-black uppercase text-white tracking-wide group-hover:text-red-500 transition">Apex Legends</h3>
-                    <p class="text-slate-400 text-xs">Losowanie składów Duos/Trios, animowane karty 3D, ranking RP i pomeczowy raport.</p>
-                    <div class="pt-4 flex items-center justify-between border-t border-slate-800 text-red-500 font-apex font-bold uppercase text-sm">
-                        <span>Otwórz Hub</span>
-                        <i class="fa-solid fa-arrow-right group-hover:translate-x-2 transition"></i>
-                    </div>
-                </div>
-            </a>
+            <div class="movie-meta">
+                <span class="match">99% trafności</span>
+                <span>2026</span>
+                <span class="age-badge">16+</span>
+                <span>Zwiastun</span>
+            </div>
 
-            <!-- KARTA COUNTER-STRIKE 2 -->
-            <a href="cs2.html" class="group relative bg-slate-900/90 border-2 border-slate-800 hover:border-amber-500 rounded-3xl overflow-hidden shadow-2xl transition duration-300 transform hover:-translate-y-2 flex flex-col justify-between">
-                <div class="h-56 overflow-hidden relative">
-                    <img src="https://images.alphacoders.com/130/1309199.jpeg" alt="Counter-Strike 2" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
-                    <span class="absolute top-4 right-4 bg-amber-500 text-black font-apex text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full">
-                        Dostępne
-                    </span>
-                </div>
-                <div class="p-6 space-y-3">
-                    <h3 class="font-apex text-3xl font-black uppercase text-white tracking-wide group-hover:text-amber-400 transition">Counter-Strike 2</h3>
-                    <p class="text-slate-400 text-xs">Losowanie składów 5v5, role (AWPer, IGL, Entry), losowanie map i statystyki ADR/Rating.</p>
-                    <div class="pt-4 flex items-center justify-between border-t border-slate-800 text-amber-400 font-apex font-bold uppercase text-sm">
-                        <span>Otwórz Hub CS2</span>
-                        <i class="fa-solid fa-arrow-right group-hover:translate-x-2 transition"></i>
-                    </div>
-                </div>
-            </a>
+            <p class="movie-desc">
+                Zobacz oficjalny zwiastun pierwszej oryginalnej produkcji Szoplix. Premiera pełnego filmu już wkrótce.
+            </p>
 
-            <!-- KARTA FORTNITE -->
-            <a href="fortnite.html" class="group relative bg-slate-900/90 border-2 border-slate-800 hover:border-cyan-400 rounded-3xl overflow-hidden shadow-2xl transition duration-300 transform hover:-translate-y-2 flex flex-col justify-between">
-                <div class="h-56 overflow-hidden relative">
-                    <img src="https://images.alphacoders.com/906/906361.jpg" alt="Fortnite" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
-                    <span class="absolute top-4 right-4 bg-cyan-400 text-black font-apex text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full">
-                        Dostępne
-                    </span>
-                </div>
-                <div class="p-6 space-y-3">
-                    <h3 class="font-apex text-3xl font-black uppercase text-white tracking-wide group-hover:text-cyan-400 transition">Fortnite</h3>
-                    <p class="text-slate-400 text-xs">Squads, Trios, Duos Battle Royale, ruletka lądowań (Drops) i śledzenie Koron Zwycięstwa.</p>
-                    <div class="pt-4 flex items-center justify-between border-t border-slate-800 text-cyan-400 font-apex font-bold uppercase text-sm">
-                        <span>Otwórz Hub Fortnite</span>
-                        <i class="fa-solid fa-arrow-right group-hover:translate-x-2 transition"></i>
-                    </div>
-                </div>
-            </a>
+            <div class="hero-buttons">
+                <button class="btn btn-play" onclick="openTrailer()">
+                    ▶ Odtwórz zwiastun
+                </button>
+                <button class="btn btn-info" onclick="openInfo()">
+                    ⓘ Więcej informacji
+                </button>
+            </div>
+        </div>
 
+        <div class="hero-controls">
+            <button class="mute-btn" id="muteBtn" onclick="toggleMute()" title="Włącz/Wyłącz dźwięk">
+                🔇
+            </button>
+            <div class="hero-age-bar">16+</div>
+        </div>
+    </section>
+
+    <!-- RZĄD Z FILMAMI -->
+    <section class="row" id="filmy">
+        <h2 class="row-title">Dostępne na Szoplix</h2>
+        <div class="cards-container">
+            
+            <div class="card" onclick="openTrailer()">
+                <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20223230.png?raw=true" alt="Miniaturka filmu">
+                <div class="card-overlay">
+                    <div class="card-title">Nocny Łowca (Zwiastun)</div>
+                    <div class="card-sub">▶ Oglądaj teraz</div>
+                </div>
+            </div>
+
+            <div class="card coming-soon">
+                <div style="font-size: 1.5rem; margin-bottom: 5px;">🎬</div>
+                <strong>Pełny film</strong>
+                <span style="font-size: 0.8rem;">Premiera wkrótce</span>
+            </div>
+
+            <div class="card coming-soon">
+                <div style="font-size: 1.5rem; margin-bottom: 5px;">🦝</div>
+                <strong>Kolejne produkcje</strong>
+                <span style="font-size: 0.8rem;">W przygotowaniu...</span>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- OKNO ODTWARZACZA ZWIASTUNA (TWÓJ PLIK MP4) -->
+    <div class="modal" id="trailerModal" onclick="closeModalOnBg(event, 'trailerModal')">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeTrailer()">✕</button>
+            <div class="video-wrapper">
+                <video id="modalVideo" controls playsinline>
+                    <source src="https://raw.githubusercontent.com/Superasny/ApexRandomizer/main/signal-2026-12-03-20-35-07-654_002.mp4" type="video/mp4">
+                    Twoja przeglądarka nie obsługuje odtwarzacza wideo.
+                </video>
+            </div>
         </div>
     </div>
+
+    <!-- OKNO "WIĘCEJ INFORMACJI" -->
+    <div class="modal" id="infoModal" onclick="closeModalOnBg(event, 'infoModal')">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeInfo()">✕</button>
+            <div class="info-body">
+                <h2 style="font-family: 'Bebas Neue', sans-serif; font-size: 2.8rem; margin-bottom: 10px;">NOCNY ŁOWCA</h2>
+                <div class="movie-meta">
+                    <span class="match">99% trafności</span>
+                    <span>2026</span>
+                    <span class="age-badge">16+</span>
+                    <span>HD</span>
+                </div>
+                <div class="info-grid">
+                    <div>
+                        <p style="line-height: 1.6; color: #ddd;">
+                            Tutaj możesz wpisać dłuższy opis swojego filmu, kulisy powstawania projektu albo datę premiery pełnej wersji. Aktualnie na platformie Szoplix dostępny jest oficjalny zwiastun promujący produkcję.
+                        </p>
+                        <button class="btn btn-play" style="margin-top: 20px;" onclick="closeInfo(); openTrailer();">
+                            ▶ Oglądaj zwiastun
+                        </button>
+                    </div>
+                    <div class="info-details">
+                        <p>Obsada: <span>Jan Kowalski, Anna Nowak</span></p>
+                        <p>Reżyseria: <span>Twórca Szoplix</span></p>
+                        <p>Gatunek: <span>Akcja, Thriller, Niezależne</span></p>
+                        <p>Status: <span>Zwiastun dostępny</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const profileScreen = document.getElementById('profileScreen');
+        const navProfileIcon = document.getElementById('navProfileIcon');
+        const navProfileName = document.getElementById('navProfileName');
+        const heroVideo = document.getElementById('heroVideo');
+        const modalVideo = document.getElementById('modalVideo');
+        const muteBtn = document.getElementById('muteBtn');
+        const trailerModal = document.getElementById('trailerModal');
+        const infoModal = document.getElementById('infoModal');
+        const navbar = document.getElementById('navbar');
+
+        // Wybór profilu i wejście na Szoplix
+        function selectProfile(emoji, color, name) {
+            navProfileIcon.textContent = emoji;
+            navProfileIcon.style.backgroundColor = color;
+            navProfileName.textContent = name;
+
+            profileScreen.classList.add('hidden');
+            document.body.classList.remove('no-scroll');
+
+            // Start wideo w tle od początku
+            heroVideo.currentTime = 0;
+            heroVideo.play().catch(() => {});
+        }
+
+        // Powrót do ekranu "Kto ogląda?"
+        function showProfiles() {
+            heroVideo.pause();
+            profileScreen.classList.remove('hidden');
+            document.body.classList.add('no-scroll');
+        }
+
+        // Przełączanie dźwięku wideo w tle
+        function toggleMute() {
+            if (heroVideo.muted) {
+                heroVideo.muted = false;
+                muteBtn.textContent = "🔊";
+            } else {
+                heroVideo.muted = true;
+                muteBtn.textContent = "🔇";
+            }
+        }
+
+        // Otwieranie głównego zwiastuna (pauzuje tło, odpala pełny odtwarzacz z dźwiękiem)
+        function openTrailer() {
+            heroVideo.pause();
+            trailerModal.classList.add('active');
+            modalVideo.currentTime = 0;
+            modalVideo.play().catch(() => {});
+        }
+
+        // Zamykanie głównego zwiastuna (zatrzymuje film, wznawia tło)
+        function closeTrailer() {
+            trailerModal.classList.remove('active');
+            modalVideo.pause();
+            heroVideo.play().catch(() => {});
+        }
+
+        // Okno "Więcej informacji"
+        function openInfo() {
+            infoModal.classList.add('active');
+        }
+
+        function closeInfo() {
+            infoModal.classList.remove('active');
+        }
+
+        function closeModalOnBg(event, modalId) {
+            if (event.target.id === modalId) {
+                if (modalId === 'trailerModal') closeTrailer();
+                if (modalId === 'infoModal') closeInfo();
+            }
+        }
+
+        // Ciemnienie nawigacji przy przewijaniu
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    </script>
 
 </body>
 </html>
