@@ -54,12 +54,12 @@ function winterWrite(db,writes,g,seat,guard,args){
  .bind(...tasks.map(r=>info.tally[r.key]),info.account,...args))
 }
 function classicTargets(p,id,foe){
- if(id==='power')return foe.board;
+ if(id==='power')return foe.board.filter(canAimAt);
  let e=foe;
  if(id===12)return offensiveTargets(e);
- if(id===13)return [p,...p.board].filter(t=>t.hp<t.max);
- if([15,21,23].includes(id))return p.board;
- if(id===17)return e.board;
+ if(id===13)return [p,...p.board].filter(t=>canAimAt(t)&&t.hp<t.max);
+ if([15,21,23].includes(id))return p.board.filter(canAimAt);
+ if(id===17)return e.board.filter(canAimAt);
  let guards=e.board.filter(guardsHero);
  return guards.length?guards:[e,...e.board]
 }
@@ -67,9 +67,9 @@ function classicBlock(p,id,foe){
  let c=cards[id];
  if(c.cost>p.mana)return 'Brakuje energii.';
  if(c.atk&&p.board.length>=5)return 'Na stole jest już 5 postaci.';
- if(id===17&&!classicTargets(p,17,foe).length)return 'Na stole nie ma wrogich postaci.';
- if(id===13&&!classicTargets(p,id,foe).length)return 'Wszyscy mają pełne zdrowie.';
- if(id===15&&!p.board.length)return 'Najpierw wystaw postać.';
+ if(id===17&&!classicTargets(p,id,foe).length)return 'Brak wrogiej postaci, którą możesz wskazać.';
+ if(id===13&&!classicTargets(p,id,foe).length)return 'Brak rannego sojusznika, którego możesz wskazać.';
+ if([15,21,23].includes(id)&&!p.board.some(canAimAt))return 'Potrzebujesz własnego stronnika, którego można wskazać.';
  return expansionBlock(id,p,foe)
 }
 function best(a,score){return a.slice().sort((x,y)=>score(y)-score(x))[0]}
@@ -90,35 +90,40 @@ function classicChoice(p,foe){
  t=best(classicTargets(p,id,e),x=>x===e?(e.hp<=3?120:2):x.hp<=3?4+x.atk:x.atk*.5);
  score=t===e?(e.hp<=3?120:2.6):9
  }
- if(id===15){t=best(p.board,x=>(x.ready?5:0)+x.hp);score=t.ready?9:4}
+ if(id===15){t=best(classicTargets(p,id,e),x=>(x.ready?5:0)+x.hp);score=t.ready?9:4}
  if(id===13){t=best(classicTargets(p,id,e),x=>x.max-x.hp);score=t.max-t.hp+1}
  if(id===14){score=p.hand.length>4?1:4;if(p.deck.length<2)return}
- if(id===17){t=best(e.board,x=>x.id===16?100:x.atk);score=t.id===16?90:t.atk*.8}
+ if(id===17){t=best(classicTargets(p,id,e),x=>x.id===16?100:x.atk);score=t.id===16?90:t.atk*.8}
  if(id===18&&e.board.some(x=>x.id===16))score=80;
  if(id===16)score=10;
  if(id===10)score+=p.board.length;
  if(id===3&&!p.deck.length)return;
  if(id===20){if(!e.board.length)return;score=2+2*e.board.length}
- if(id===21){t=best(ready,x=>x.hp);if(!t)return;score=11}
+ if(id===21){t=best(ready.filter(canAimAt),x=>x.hp);if(!t)return;score=11}
  if(id===22){if(!p.board.length&&(!e.board.length||e.pendingDrink))return;score=4+p.board.length*2+ready.length}
- if(id===23){t=best(p.board,x=>x.id===16?100:x.atk+(guardsHero(x)?3:0));score=t.id===16?12:5}
+ if(id===23){t=best(classicTargets(p,id,e),x=>x.id===16?100:x.atk+(guardsHero(x)?3:0));score=t.id===16?12:5}
  if(id===24){score=eggValue(p,e);if(score<=0)return}
  choices.push({score,move:{op:'play',index:i,target:t?.key,choice:id===22?cheer(p,e):undefined}})
  });
  if(!powerBlock(p,e)&&!(p.hero===3&&p.hp<5)){
  const scoreFor=u=>u.hungry?100:p.hero===1?u.atk+u.hp+(guardsHero(u)?4:0):Math.max(0,u.atk-cards[u.id].atk)*2+Math.max(0,u.max-cards[u.id].hp)+(guardsHero(u)?7:0);
- const t=heroes[p.hero].targeted?best(e.board,scoreFor):null;
+ const t=heroes[p.hero].targeted?best(e.board.filter(canAimAt),scoreFor):null;
  if(!t||scoreFor(t)>0)choices.push({score:t?scoreFor(t):3,move:{op:'power',target:t?.key}})
  }
  return best(choices,a=>a.score)?.move||{op:'end'}
 }
 // Card 19 remains the non-collectible AI Slop token.
+const DRIVER=25,driveTime=3150;
+const legendary=id=>id===16||id===DRIVER;
+const cardLimit=id=>legendary(id)?1:2;
+const canAimAt=u=>!!u&&u.id!==DRIVER;
 const extraCards=[
  ['Stygnące frytki',3,0,0,'Na koniec tej i następnej twojej tury zadaj 1 obrażenie każdemu wrogiemu stronnikowi.'],
  ['Kong Strong',1,0,0,'Daj swojemu stronnikowi +2 ataku do końca tej tury.'],
  ['Snajper wiśniowy',3,0,0,'Daj swoim stronnikom +1/+1. Jako Kondzio dajesz +2/+2 i upijasz się. Przeciw Kondziowi możesz zamiast premii upić go.'],
  ['Żelazna dupa',1,0,0,'Daj swojemu stronnikowi +2 zdrowia. Kalgon dostaje +4.'],
- ['Deszcz jajek',2,0,0,'Zadaj 1 obrażenie wszystkim stronnikom po obu stronach stołu.']
+ ['Deszcz jajek',2,0,0,'Zadaj 1 obrażenie wszystkim stronnikom po obu stronach stołu.'],
+ ['Spuchlito',5,6,4,'Mam w dupie wszystko. Nie można wskazać go zaklęciem ani mocą bohatera.']
 ];
 const collectible=id=>Number.isInteger(id)&&id>=2&&id!==19&&id<20+extraCards.length;
 const collectionSize=17+extraCards.length;
@@ -130,7 +135,7 @@ function expansionBlock(id,p,e){
  return ''
 }
 function legalExpansion(id,p,e,t,choice){
- if(expansionBlock(id,p,e))return false;
+ if(expansionBlock(id,p,e)||isAimed(id)&&!canAimAt(t))return false;
  if(id===21||id===23)return p.board.includes(t);
  if(id!==22)return true;
  return cherryChoice(p,e)?choice==='drink'||(choice==='buff'&&p.board.length>0):choice==null
@@ -183,8 +188,8 @@ function actualTarget(p,e,chosen,roll){
  const others=(guards.length?guards:[e,...e.board]).filter(t=>t!==chosen);
  return others.length&&roll(2)===0?others[roll(others.length)]:chosen
 }
-function hasNewCard(id){return id>=20&&collectible(id)}
-function availableCopies(profile,id){return hasNewCard(id)?2:profile.copies[id]||0}
+function hasNewCard(id){return id>=20&&id<DRIVER&&collectible(id)}
+function availableCopies(profile,id){return id>=20&&collectible(id)?cardLimit(id):profile.copies[id]||0}
 function packRoom(p){
  return (p.opened===0?1:0)+Math.ceil((collectionSize-p.gold.length+(p.opened<2?2:0))/3)
 }
@@ -204,6 +209,7 @@ function powerBlock(p,e){
  const hero=heroes[p.hero];
  if(p.used)return 'Moc wykorzystana w tej turze.';
  if(p.mana<hero.cost)return 'Potrzebujesz '+hero.cost+' energii.';
+ if(hero.targeted&&e.board.length&&!e.board.some(canAimAt))return 'Nie możesz wskazać Spuchlito mocą bohatera.';
  if(hero.targeted&&!e.board.length)return 'Na stole nie ma wrogich jednostek.';
  if(p.hero===0&&p.board.length>=5)return 'Na stole brakuje miejsca.';
  if(p.hero===3&&(!p.deck.length||p.hand.length>=7))return 'Potrzebujesz karty w talii i miejsca w ręce.';
@@ -212,7 +218,7 @@ function powerBlock(p,e){
 function castPower(p,e,summon,drawCard,target){
  const hero=heroes[p.hero];
  if(!hero||powerBlock(p,e))return false;
- if(hero.targeted&&!e.board.includes(target))return false;
+ if(hero.targeted&&(!canAimAt(target)||!e.board.includes(target)))return false;
  p.mana-=hero.cost;p.used=true;p.casts=(p.casts||0)+1;
  p.lastTarget=hero.targeted?target.key:null;
  if(p.hero===0)p.board.push(summon());
@@ -233,7 +239,7 @@ function powerLog(p,t){
  return h.name+' • '+h.power+(h.targeted?' → '+cards[t.id].name+(p.hero===1?' → AI Slop 1/1':' (wyciszenie)'):'')
 }
 function offensiveTargets(enemy){
- return enemy.board.some(guardsHero)?enemy.board:[enemy,...enemy.board]
+ return (enemy.board.some(guardsHero)?enemy.board:[enemy,...enemy.board]).filter(canAimAt)
 }
 // Save only public information from before the spell resolves.
 function spellCue(id,p,e,t,choice){
@@ -244,7 +250,7 @@ function spellCue(id,p,e,t,choice){
 }
 // Lineups are identified by their sorted card ids, including duplicate copies.
 const lineup=list=>JSON.stringify([...list].sort((a,b)=>a-b));
-const trainingDeck=[2,2,5,5,17,7,18,11,12,3,4,6,8,16,9,20,21,22,23,24];
+const trainingDeck=[2,25,5,5,17,7,18,11,12,3,4,6,8,16,9,20,21,22,23,24];
 // Each row is a completed game from one seat's perspective. No player names or profile keys.
 const resultsSchema=`CREATE TABLE IF NOT EXISTS ks_results_07(
  receipt TEXT PRIMARY KEY, mode TEXT NOT NULL, hero INTEGER NOT NULL,
@@ -372,8 +378,7 @@ function evoPolicy(p,e,round,memory,last,previousEnemy){
  const c=cards[id];
  if(expansionBlock(id,p,e)||unique.has(id)||c.cost>p.mana||(c.atk&&own.length>=5))return;
  unique.add(id);
- const candidates=id===12?offensiveTargets(e):id===13?[p,...own].filter(t=>t.hp<t.max):
- [15,21,23].includes(id)?own:id===17?enemy:[null];
+ const candidates=isAimed(id)?classicTargets(p,id,e):[null];
  for(const t of candidates){
  const action={op:'play',index,target:t?.key};
  const keys=['card/'+id,'matchplay/'+e.hero+'/'+id];
@@ -429,7 +434,7 @@ function evoPolicy(p,e,round,memory,last,previousEnemy){
  });
  if(!powerBlock(p,e)){
  const h=heroes[p.hero];
- for(const t of h.targeted?enemy:[null]){
+ for(const t of h.targeted?enemy.filter(canAimAt):[null]){
  let score=3.5;
  if(p.hero===1){
  if(t.id===19)continue;
@@ -655,7 +660,7 @@ function entranceLength(players,first=0){
 }
 const OWNER_DIGEST='a380c614eb9842f80415b9ac3b33a63babdb982bdecdca8f642284e7f7badde1';
 const validAmount=(n,max)=>Number.isInteger(n)&&n>=1&&n<=max;
-const normalize=p=>{p.coins??=0;p.wins??=0;p.hero??=0;p.copies[19]=0;extraCards.forEach((_,i)=>p.copies[i+20]=2);return p};
+const normalize=p=>{p.coins??=0;p.wins??=0;p.hero??=0;p.copies[19]=0;extraCards.forEach((_,i)=>p.copies[i+20]=cardLimit(i+20));return p};
 function remaining(p){return packRoom(p)}
 async function digest(text){
  const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
@@ -702,7 +707,7 @@ async function coupons(db,key,m){
  if(!entry)return {error:'absent'};
  return {profile:normalize(JSON.parse(entry.data)),rev:entry.rev,...(claim?(claim.amount===0?{activated:true}:{added:claim.amount}):{error:'invalidCode'})}
 }
-// Kebabsztołn • alpha 0.10. Cloudflare Pages Function, D1 binding KEBAB_DB.
+// Kebabsztołn • alpha 0.11. Cloudflare Pages Function, D1 binding KEBAB_DB.
 const LIMIT=90000, QUEUE=14000, LIVE=900000, RESULT=120000;
 const init=[
  "CREATE TABLE IF NOT EXISTS kebab_v6(id INTEGER PRIMARY KEY, a TEXT UNIQUE NOT NULL, b TEXT UNIQUE, untilms INTEGER NOT NULL, v INTEGER DEFAULT 0, data TEXT, speech0 TEXT, speech1 TEXT)",
@@ -731,7 +736,6 @@ const cards=[
 ].map(([name,cost,atk,hp,desc,short],id)=>({name,cost,atk,hp,desc,short:short||name,id,guard:id===6||id===9,fast:id===5||id===8}))
 
 const isKebab=id=>id===4||id===6||id===9;
-const cardLimit=id=>id===16?1:2;
 function special(id,p,e,t,say){
  if(id===16){
  p.board.at(-1).hungry=true;
@@ -750,7 +754,7 @@ function special(id,p,e,t,say){
 const baseList=()=>[2,2,5,5,13,7,7,11,12,12,14,15,3,3,4,4,6,8,10,9];
 const day=()=>Math.floor(Date.now()/86400000);
 function newProfile(){
- return {hero:0,coins:0,wins:0,name:'Kucharz'+(1000+random(9000)),avatar:0,opened:0,packs:3,last:day(),copies:[0,0,...Array(14).fill(2),0,0,0,0,...extraCards.map(()=>2)],gold:[],book:{items:[{name:'Klasyk',list:baseList()}],index:0},lastPack:[]}
+ return {hero:0,coins:0,wins:0,name:'Kucharz'+(1000+random(9000)),avatar:0,opened:0,packs:3,last:day(),copies:[0,0,...Array(14).fill(2),0,0,0,0,...extraCards.map((_,i)=>cardLimit(i+20))],gold:[],book:{items:[{name:'Klasyk',list:baseList()}],index:0},lastPack:[]}
 }
 function validBook(b,p){
  return b&&Array.isArray(b.items)&&b.items.length>=1&&b.items.length<=100&&Number.isInteger(b.index)&&!!b.items[b.index]&&b.items.every(x=>typeof x?.name==='string'&&x.name.trim().length>0&&x.name.length<=24&&legalDeck(x.list,p))
@@ -917,10 +921,7 @@ function step(g,seat,m,now){
  if(!Number.isInteger(m.index))return false;
  const id=p.hand[m.index],c=cards[id];
  if(!c||p.mana<c.cost||(c.atk&&p.board.length>=5))return false;
- if(id===12&&!offensiveTargets(e).includes(target))return false;
- if(id===13&&(!own.includes(target)||target.hp>=target.max))return false;
- if(id===15&&!p.board.includes(target))return false;
- if(id===17&&!e.board.includes(target))return false;
+ if(isAimed(id)&&!classicTargets(p,id,e).includes(target))return false;
  if(!isAimed(id))target=null;
  const choice=id===22?m.choice:undefined;
  if(!legalExpansion(id,p,e,target,choice))return false;
@@ -934,6 +935,7 @@ function step(g,seat,m,now){
  p.mana-=c.cost;p.hand.splice(m.index,1);
  say(c.name+(target?' → '+cards[target.id].name:''));
  if(c.atk)p.board.push(spawn(g,id,seat,c.fast));
+ if(id===DRIVER)g.deadline+=driveTime;
  if(id===18)progress(g,seat,'kills',e.board.filter(u=>u.id===16).length);
  if(id===17&&(target.id===16||e.hand.length>=7))progress(g,seat,'kills');
  special(id,p,e,target,say);
@@ -1059,7 +1061,7 @@ async function handle(db,m,token,now){
 export async function onRequest({request,env}){
  const send=(obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'private, no-store'}});
  const db=[env.KEBAB_DB,env.kebab_db,env.kebabszton_alpha,env['kebabszton-alpha']].find(x=>typeof x?.prepare==='function'&&typeof x.batch==='function');
- if(request.method==='GET')return send({version:'0.10.0',d1:!!db});
+ if(request.method==='GET')return send({version:'0.11.0',d1:!!db});
  if(request.method!=='POST'||!request.headers.get('content-type')?.startsWith('application/json'))return send({error:'POST JSON'},405);
  if(!db)return send({error:'binding'},503);
  const raw=await request.text();if(raw.length>32768)return send({error:'size'},413);
