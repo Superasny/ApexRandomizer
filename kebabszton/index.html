@@ -718,14 +718,20 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 @media(max-height:500px){#sparring .pickLine button{max-width:105px}#sparring .art,#sparring .dice b{max-width:60px}}
 
 #sparring .botSwitch{display:flex;justify-content:center;gap:8px;width:min(100%,480px);margin:0 auto}
-#sparring .botSwitch button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;padding:10px 6px;border-radius:12px;border:1px solid #ba8348;background:#2e120a;color:#e3c9a8;font-size:clamp(14px,2.1vmin,18px)}
+#sparring .botSwitch button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:1;min-width:0;padding:8px 4px;border-radius:12px;border:1px solid #ba8348;background:#2e120a;color:#e3c9a8;font-size:clamp(14px,2.1vmin,18px)}
 #sparring .botSwitch i{font:normal 1.24em Georgia}
 #sparring .botSwitch [aria-pressed=true]{color:#fff7ce;background:linear-gradient(#a1581c,#62260d);border-color:#ffdf86;box-shadow:inset 0 0 0 1px #ffba51,0 0 12px #f290204d}
 #sparring .botSwitch [data-bot=evo][aria-pressed=true]{color:#d8fff8;background:linear-gradient(#176b65,#143736);border-color:#baffed;box-shadow:inset 0 0 0 1px #66d8bd,0 0 14px #41ffe341}
 #sparring #botNote{font-size:clamp(13px,1.8vmin,16px);text-wrap:balance;color:#ffe1b4;max-width:570px;margin:12px auto}
 #sparring #startTraining:disabled{opacity:.55}
 .result .learned{font-size:clamp(16px,2.5vmin,22px);color:#89efd3;padding:6px 0}
-@media(min-width:541px) and (max-height:850px){#sparring .pickLine button{max-width:12svh;min-width:76px}#sparring section{padding:7px 0}#sparring .pickLine span{font-size:12px}#sparring h3{margin-bottom:5px}}</style>
+@media(min-width:541px) and (max-height:850px){#sparring .pickLine button{max-width:12svh;min-width:76px}#sparring section{padding:7px 0}#sparring .pickLine span{font-size:12px}#sparring h3{margin-bottom:5px}}
+#sparring .botRate{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 9px;min-height:26px;font-size:13px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
+#sparring .botRate b{font-size:clamp(18px,2.7vmin,24px);color:#ffe28d}
+#sparring [data-bot=evo] .botRate b{color:#96f4d8}
+#sparring .botRate small{font-size:12px;color:#fff4db;overflow-wrap:anywhere}
+#sparring .rateCaption{font-size:12px;color:#f6cb9c;text-wrap:balance;margin:6px auto 0}
+@media(max-width:500px){#sparring .botRate{flex-direction:column;min-height:37px}#sparring .botSwitch button{padding:7px 3px}}</style>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
@@ -759,7 +765,7 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 <div id="hand"></div>
 <div id="notice" role="status"></div><div id="tip"></div>
 </main><section id="lobby" aria-label="Menu główne">
- <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.8</b></div>
+ <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.8.1</b></div>
  <div class="medals">
   <div class="med" id="leftChef"></div>
   <div class="versus">VS</div>
@@ -2701,7 +2707,7 @@ function chooseTraining(repeat){
  let learning=!!(repeat&&lastEvolution&&profile&&!localOnly);
  const choice=repeat&&lastChoice?[...lastChoice]:[profile?.hero??practiceHero,-1];
  sparring.innerHTML='<button class="dismiss" aria-label="Zamknij">×</button><small>Trening z komputerem</small><h2>Wybierz bohaterów</h2>'+ 
- '<div class="botSwitch" role="group" aria-label="Rodzaj treningu"><button data-bot="classic"><i aria-hidden="true">♟</i>Zwykły bot</button><button data-bot="evo"><i aria-hidden="true">✦</i>Ewolucja</button></div><p id="botNote" aria-live="polite"></p>'+
+ '<div class="botSwitch" role="group" aria-label="Rodzaj treningu"><button data-bot="classic"><span><i aria-hidden="true">♟</i> Zwykły bot</span><span class="botRate" aria-live="polite">Wczytywanie…</span></button><button data-bot="evo"><span><i aria-hidden="true">✦</i> Ewolucja</span><span class="botRate" aria-live="polite">Wczytywanie…</span></button></div><p class="rateCaption">Wygrane botów we wszystkich zarejestrowanych meczach</p><p id="botNote" aria-live="polite"></p>'+
  ['Twój bohater','Bohater komputera'].map((title,side)=>
  '<section><h3>'+title+'</h3><div class="pickLine" role="group" aria-label="'+title+'">'+heroes.map((h,i)=>
  '<button data-side="'+side+'" data-choice="'+i+'" style="--accent:'+h.color+'">'+heroArt(i)+'<span>'+h.name+'</span></button>').join('')+
@@ -2733,7 +2739,7 @@ function chooseTraining(repeat){
  if(learning){evolution=true;trainingResult=null;queue(false)}
  else start()
  };
- refresh();sparring.showModal();
+ refresh();sparring.showModal();loadBotRates();
  sparring.querySelector('[data-bot][aria-pressed=true]').focus({preventScroll:true})
 }
 function beginPracticeRecord(){
@@ -2766,5 +2772,27 @@ function showEvolutionResult(data,won,draw){
  '<p>Ta partia nie zmieniła strategii bota.</p>';
  show('<div class="result">'+heroArt(P[won?0:1].hero)+'<h2>'+label+'</h2>'+report+'<button class="cta" id="new">Zagraj jeszcze raz</button><button class="alt" id="home">Menu główne</button></div>'+historyHTML());
  if(progress.learned)sfx(won?'win':'loss')
+}
+async function loadBotRates(){
+ // Capture this dialog's nodes. A late response cannot overwrite a newly opened picker.
+ const fields=Array.from(sparring.querySelectorAll('[data-bot]'),button=>[button.dataset.bot,button.querySelector('.botRate')]);
+ const unavailable=label=>fields.forEach(([,el])=>el.textContent=label);
+ if(localOnly)return unavailable('Wynik tylko online');
+ try{
+ const res=await fetch('/kebabszton/api',{method:'POST',headers:{'content-type':'application/json'},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(6500),body:JSON.stringify({op:'botRates'})});
+ if(!res.ok)throw Error();
+ const data=await res.json();
+ const pct=new Intl.NumberFormat('pl-PL',{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1});
+ const num=new Intl.NumberFormat('pl-PL');
+ for(const [key,field] of fields){
+ const {wins,games}=data[key];
+ if(!Number.isInteger(games)||!Number.isInteger(wins)||wins<0||wins>games)throw Error();
+ if(!games){field.textContent='Brak danych';continue}
+ const score=document.createElement('b'),count=document.createElement('small');
+ score.textContent=pct.format(wins/games);
+ count.textContent=num.format(wins)+' z '+num.format(games)+' '+(games===1?'meczu':'meczów');
+ field.replaceChildren(score,count)
+ }
+ }catch{unavailable('Wynik niedostępny')}
 }
 boot()</script></body></html>

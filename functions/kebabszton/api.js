@@ -102,6 +102,20 @@ async function readStats(db,m){
  return {heroes:byHero.results,decks:byDeck.results,cards:inDeck.results,played:played.results,
  names:cards.slice(0,19).map(c=>c.name),characters:heroes.map(h=>h.name)}
 }
+// Public comparison is deliberately restricted to the two computer seats.
+async function botRates(db){
+ const [, , totals]=await db.batch([
+ db.prepare(resultsSchema),
+ db.prepare('CREATE INDEX IF NOT EXISTS ks_result_modes ON ks_results_07(mode,outcome)'),
+ db.prepare(`SELECT mode,COUNT(*) AS games,SUM(CASE WHEN outcome=1 THEN 1 ELSE 0 END) AS wins
+ FROM ks_results_07 WHERE mode IN ('bot','evoBot') GROUP BY mode`)
+ ]);
+ const forMode=mode=>{
+ const row=totals.results.find(row=>row.mode===mode);
+ return {games:row?.games??0,wins:row?.wins??0}
+ };
+ return {classic:forMode('bot'),evo:forMode('evoBot')}
+}
 // Contextual bandit. Each feature gets one vote per finished match, regardless of repeats.
 // A neutral prior keeps one lucky game from replacing the tactical evaluation.
 function preference(memory,key,prior=7){
@@ -790,11 +804,15 @@ async function handle(db,m,token,now){
 export async function onRequest({request,env}){
  const send=(obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'private, no-store'}});
  const db=[env.KEBAB_DB,env.kebab_db,env.kebabszton_alpha,env['kebabszton-alpha']].find(x=>typeof x?.prepare==='function'&&typeof x.batch==='function');
- if(request.method==='GET')return send({version:'0.8.0',d1:!!db});
+ if(request.method==='GET')return send({version:'0.8.1',d1:!!db});
  if(request.method!=='POST'||!request.headers.get('content-type')?.startsWith('application/json'))return send({error:'POST JSON'},405);
  if(!db)return send({error:'binding'},503);
  const raw=await request.text();if(raw.length>32768)return send({error:'size'},413);
  let m;try{m=JSON.parse(raw)}catch{return send({error:'json'},400)}
+ if(m?.op==='botRates'){
+ try{return send(await botRates(db))}
+ catch{return send({error:'storage'},503)}
+ }
  if(m?.op==='stats'){
  try{const data=await readStats(db,m);return send(data,data.error?403:200)}
  catch{return send({error:'storage'},503)}
