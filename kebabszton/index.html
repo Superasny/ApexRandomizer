@@ -715,7 +715,17 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 #sparring .sparFoot{font-size:13px;margin:9px 0 0;color:#f5ceab}
 #sparring .cta{font-size:clamp(17px,2.4vmin,22px);padding:11px 20px;width:min(100%,360px)}
 @media(max-width:540px){#sparring .pickLine{flex-wrap:wrap}#sparring .pickLine button{width:23%}#sparring .pickLine .dice{width:65%;flex-direction:row;margin:5px 0 0}#sparring .dice b{width:26px;font-size:19px}#sparring .pickLine span{font-size:clamp(10px,2.8vw,13px)}}
-@media(max-height:500px){#sparring .pickLine button{max-width:105px}#sparring .art,#sparring .dice b{max-width:60px}}</style>
+@media(max-height:500px){#sparring .pickLine button{max-width:105px}#sparring .art,#sparring .dice b{max-width:60px}}
+
+#sparring .botSwitch{display:flex;justify-content:center;gap:8px;width:min(100%,480px);margin:0 auto}
+#sparring .botSwitch button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;padding:10px 6px;border-radius:12px;border:1px solid #ba8348;background:#2e120a;color:#e3c9a8;font-size:clamp(14px,2.1vmin,18px)}
+#sparring .botSwitch i{font:normal 1.24em Georgia}
+#sparring .botSwitch [aria-pressed=true]{color:#fff7ce;background:linear-gradient(#a1581c,#62260d);border-color:#ffdf86;box-shadow:inset 0 0 0 1px #ffba51,0 0 12px #f290204d}
+#sparring .botSwitch [data-bot=evo][aria-pressed=true]{color:#d8fff8;background:linear-gradient(#176b65,#143736);border-color:#baffed;box-shadow:inset 0 0 0 1px #66d8bd,0 0 14px #41ffe341}
+#sparring #botNote{font-size:clamp(13px,1.8vmin,16px);text-wrap:balance;color:#ffe1b4;max-width:570px;margin:12px auto}
+#sparring #startTraining:disabled{opacity:.55}
+.result .learned{font-size:clamp(16px,2.5vmin,22px);color:#89efd3;padding:6px 0}
+@media(min-width:541px) and (max-height:850px){#sparring .pickLine button{max-width:12svh;min-width:76px}#sparring section{padding:7px 0}#sparring .pickLine span{font-size:12px}#sparring h3{margin-bottom:5px}}</style>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
@@ -749,7 +759,7 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 <div id="hand"></div>
 <div id="notice" role="status"></div><div id="tip"></div>
 </main><section id="lobby" aria-label="Menu główne">
- <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.7</b></div>
+ <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.8</b></div>
  <div class="medals">
   <div class="med" id="leftChef"></div>
   <div class="versus">VS</div>
@@ -761,7 +771,8 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 </section>
 <button id="clock" title="Czas na ruch"></button>
 <dialog id="box"><button id="close" aria-label="Zamknij">×</button><div id="content"></div></dialog>
-<template id="rules"><h2>Jak grać?</h2><h3>Trening z komputerem</h3><p>Przed treningiem wybierz swojego bohatera oraz bohatera komputera. Możesz też zostawić losowego rywala. Wybór dotyczy tylko treningu. Zakończone partie z profilem są uwzględniane w statystykach balansu gry.</p>
+<template id="rules"><h2>Jak grać?</h2><h3>Dwa rodzaje treningu</h3><p>Wybierz bohaterów obu stron lub zostaw losowego rywala. Wybór dotyczy tylko treningu. Zwykły bot ma stałą talię i strategię, działa też offline. Ewolucja wymaga profilu i połączenia z serwerem. W obu trybach grasz bez monet i bez limitu czasu na ruch.</p><h3>Ewolucja</h3><p>Wszyscy grają z jednym uczącym się botem. Po każdym ukończonym meczu Ewolucji serwer zapamiętuje, które karty, kombinacje i decyzje prowadziły do zwycięstw i porażek. Bot wykorzystuje wspólne doświadczenie do wyboru składu talii i kolejnych ruchów. Na planszy przy nazwie trybu widać liczbę jego wcześniejszych partii. Strategia w trakcie meczu jest stała. Bot nie zna kart w twojej ręce ani kolejności dobierania. Przerwane pojedynki nie są wliczane. Wrócisz do gry po odświeżeniu tej samej karty przeglądarki do 24 godzin od ostatniego ruchu.</p>
+
 <h3>Licznik uczty</h3><p>Każdy zjedzony kebab zwiększa wynik Kalgona o jeden. Pod sumą zobaczysz, ile zjadł ze stołu, z twojej ręki i z ręki rywala. Karty rywala wylatują z ręki zakryte. Wynik uczty znajdziesz też w historii ruchów po kliknięciu talii.</p>
 <h3>Podgląd kart i zaklęcia</h3><p>Najedź na odkrytą kartę, aby przeczytać jej opis. Na telefonie przytrzymaj kartę na stole. Przy zagraniu zaklęcia najpierw zobaczysz kartę i cel, a potem efekt.</p>
 <h3>Bohaterowie i moce</h3><p>Kliknij lewy portret w menu, aby wybrać bohatera. W trakcie pojedynku przy portrecie znajdziesz przycisk „Moc”. Raz na turę możesz użyć mocy za 2 energii, a w przypadku gAi Gracjanusza za 5. „Vibe Code” zmienia wybraną wrogą jednostkę w AI Slop 1/1 bez zdolności. Rafenkos usuwa zdolności i wzmocnienia wrogiej jednostki. Wyciszenie wyłącza obronę i ucztę Kalgona. Wybierz moc, potem podświetlony cel. Ponowne kliknięcie mocy anuluje wybór.</p><h3>Monety i kody</h3><p>Za zwycięstwo w szybkiej grze otrzymujesz 25 monet. W treningu nie zdobywasz monet. Nowy profil ma trzy darmowe paczki, kolejne kosztują 100 monet. W menu „Paczki” wpisz kod bonusowy od organizatora. Każdy profil może wykorzystać dany kod tylko raz. Po zebraniu kompletu 17 złotych kart nie trzeba już kupować paczek.</p>
@@ -1244,7 +1255,7 @@ function render(){
  let c=cards[id],cls=c.atk?'':' spell';
  return '<button class="card'+skin(id,P[0].gold?.includes(id))+cls+(sel?.idx===i?' chosen':'')+(valid(P[0],id)?' dim':'')+'" style="'+fan(i,hand.length)+';--step:'+Math.min(182,900/hand.length)+'rem" data-idx="'+i+'">'+art(id)+'<span class="desc">'+handText(c)+'</span><span class="tag">'+c.name+'</span>'+stat('gem',c.cost)+(c.atk?stat('hit',c.atk)+stat('heart',c.hp):'')+'</button>'
  }).join('');
- $('#turn small').textContent=(online?'1V1 • ':'')+'TURA '+round;
+ $('#turn small').textContent=(online&&!evolution?'1V1 • ':'')+'TURA '+round;
  let end=$('#end');end.disabled=!!turn||ended;end.textContent=ended?'Koniec gry':turn?'Ruch rywala':'Koniec tury';end.classList.toggle('go',!ended&&!turn&&!canMove(P[0]))
 }
 function best(a,score){return a.slice().sort((x,y)=>score(y)-score(x))[0]}
@@ -1537,7 +1548,7 @@ function hideHand(){hideDetails();choosing=false;picks.clear();opening.close()}
 opening.oncancel=e=>e.preventDefault();
 function openHand(confirmed,fresh){
  if(fresh||confirmed)picks.clear();choosing=true;
- opening.innerHTML=`<div class="introHead"><span>${turn?'Rywal zaczyna':'Zaczynasz pojedynek'}</span>${online?'<b id="leftTime"></b>':''}</div>
+ opening.innerHTML=`<div class="introHead"><span>${turn?'Rywal zaczyna':'Zaczynasz pojedynek'}</span>${evolution?'<b>Ewolucja</b>':online?'<b id="leftTime"></b>':''}</div>
  <h2>${confirmed?'Ręka gotowa':'Wybierz karty do wymiany'}</h2>
  <p>${confirmed?'Czekamy na decyzję rywala.':'Zaznacz dowolne karty lub zatrzymaj wszystkie. Zaczynasz z 1 energią.'}</p>
  <div id="openingCards">${P[0].hand.map((id,i)=>{
@@ -1614,7 +1625,9 @@ async function boot(){
  }
  }
  menu();
- if(/^[a-f0-9]{48}$/.test(previous)){saveTicket(previous);previous='';queue(true)}else if(location.hash==='#admin'&&profile)adminPage()
+ if(/^(?:e:)?[a-f0-9]{48}$/.test(previous)){
+ evolution=previous.startsWith('e:');saveTicket(previous.replace(/^e:/,''));previous='';queue(true)
+ }else if(location.hash==='#admin'&&profile)adminPage()
 }
 function lobbyTools(){
  $('#lobbyExtras')?.remove();heroMenu();
@@ -1706,10 +1719,11 @@ function showLoot(animate){
 }
 const stage=$('#stage'),lobby=$('#lobby'),panel=$('#panel'),clock=$('#clock');
 let online=false,ticket='',version=-1,deadline=0,searchTime=0,pollTimer,blocking=false,network=false,mode='menu',matchNumber=0,stopped=false,serial=0;
+let evolution=false,experience=0;
 const storageKey='kebab-online-v6';
 function saveTicket(id){
  ticket=id;
- try{if(id)sessionStorage.setItem(storageKey,id);else sessionStorage.removeItem(storageKey)}catch{}
+ try{if(id)sessionStorage.setItem(storageKey,(evolution?'e:':'')+id);else sessionStorage.removeItem(storageKey)}catch{}
 }
 function chefs(id=profile?.hero??practiceHero,rival=(id+1)%4){$('#leftChef').innerHTML=heroArt(id);$('#rightChef').innerHTML=heroArt(rival)}
 function screen(which){
@@ -1722,7 +1736,7 @@ function screen(which){
 }
 function menu(problem=''){
  stopKalgonExit();resetDialog();
- hideHand();serial++;epoch++;clearTimeout(pollTimer);saveTicket('');online=false;blocking=false;network=false;stopped=false;
+ hideHand();serial++;epoch++;clearTimeout(pollTimer);saveTicket('');evolution=false;experience=0;online=false;blocking=false;network=false;stopped=false;
  version=-1;ended=false;matchNumber=0;sel=null;preview=null;box.close();tell();screen('menu');chefs();
  panel.innerHTML='<button id="quick" class="cta">Szybka gra</button><button id="practice" class="alt">Trening z komputerem</button><button class="alt" id="builder">Moje talie</button>'+(problem?'<p id="problem"></p>':'');
  lobbyTools();if(problem)$('#problem').textContent=problem;
@@ -1735,14 +1749,20 @@ function queue(resume){
  if(location.protocol==='file:')return menu('Do gry online otwórz stronę na serwerze. W tym pliku działa trening.');
  if(!resume)saveTicket(Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString(16).padStart(2,'0')).join(''));
  online=true;screen('searching');searchTime=Date.now();network=false;stopped=false;
- panel.innerHTML='<strong>'+(resume?'Wznawianie gry…':'Szukanie rywala…')+'</strong><p id="searchStatus">Pojedynek online 1 na 1 &nbsp; · &nbsp; <b id="elapsed">0:00</b></p><button class="alt" id="cancel">Anuluj</button>';
- $('#cancel').onclick=()=>{stopped=true;$('#cancel').disabled=true;$('#cancel').textContent='Anulowanie…';if(!blocking)send('cancel')};
+ panel.innerHTML='<strong>'+(resume?'Wznawianie gry…':evolution?'Ewolucja • dobieram talię…':'Szukanie rywala…')+'</strong><p id="searchStatus">Pojedynek online 1 na 1 &nbsp; · &nbsp; <b id="elapsed">0:00</b></p><button class="alt" id="cancel">Anuluj</button>';
+ if(evolution)$('#searchStatus').firstChild.textContent='Wspólny bot · ';
+ $('#cancel').onclick=()=>{if(evolution)return menu();stopped=true;$('#cancel').disabled=true;$('#cancel').textContent='Anulowanie…';if(!blocking)send('cancel')};
  chefs();if(!resume)tone(520);send(resume?'poll':'join')
 }
 function timeLabel(seconds){return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
 function tick(){
  if(mode==='searching'&&$('#elapsed'))$('#elapsed').textContent=timeLabel(Math.floor((Date.now()-searchTime)/1000));
  if(mode==='online'){
+ clock.title=evolution?'Liczba ukończonych partii bota przed tym meczem':'Czas na ruch';
+ if(evolution){
+ clock.classList.remove('last');clock.textContent=network?'Łączenie…':'EWOLUCJA · '+experience;
+ return
+ }
  if($('#leftTime'))$('#leftTime').textContent=Math.min(45,Math.max(0,Math.ceil((deadline-Date.now())/1000)))+' s';
  let left=Math.min(90,Math.max(0,Math.ceil((deadline-Date.now())/1000)));
  clock.textContent=network?'Łączenie…':timeLabel(left);clock.classList.toggle('last',left<=15)
@@ -1750,12 +1770,16 @@ function tick(){
 setInterval(tick,250);
 function schedule(ms){
  clearTimeout(pollTimer);if(!ticket)return;
- pollTimer=setTimeout(()=>send('poll'),ms)
+ pollTimer=setTimeout(()=>{
+ if(evolution&&box.open&&!ended){schedule(550);return}
+ send('poll')
+ },ms)
 }
 async function send(op,extra={}){
  if(!ticket||blocking)return;
- const generation=serial,body=JSON.stringify({op,v:version,token:ticket,protocol:6,profileKey:op==="join"?userKey:undefined,number:matchNumber,deck:op==="join"?activeCards():undefined,...extra});
- const lock=op!=='poll';if(lock)blocking=true;
+ const generation=serial,body=JSON.stringify({op:evolution?'evolution':op,action:evolution?op:undefined,v:version,token:ticket,protocol:evolution?8:6,
+ playerHero:evolution&&op==='join'?trainingPair[0]:undefined,botHero:evolution&&op==='join'?trainingPair[1]:undefined,profileKey:op==="join"?userKey:undefined,number:matchNumber,deck:op==="join"?activeCards():undefined,...extra});
+ const lock=evolution||op!=='poll';if(lock)blocking=true;
  clearTimeout(pollTimer);
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),7500);
  let data;
@@ -1768,6 +1792,7 @@ async function send(op,extra={}){
  if(generation!==serial)return;
  if(lock)blocking=false;
  if(stopped)return menu();
+ if(evolution&&version===-1&&['db','binding','missing'].includes(err.message))return menu('Serwer Ewolucji jest niedostępny. Możesz wybrać zwykłego bota.');
  if(version===-1&&['missing','binding','db'].includes(err.message))return menu(err.message==='binding'?'Brakuje połączenia z bazą KEBAB_DB.':'Serwer gry jest niedostępny. Sprawdź wdrożenie funkcji i bazy.');
  network=true;
  if(mode==='searching')$('#panel strong').textContent='Ponawianie połączenia…';
@@ -1781,6 +1806,7 @@ async function send(op,extra={}){
  network=false;
  if(data.status==='invalid')return menu('Wybierz prawidłową talię.');
  if(data.status==='gone'){
+ if(evolution)return menu('Sesja Ewolucji wygasła. Wybierz nowy trening.');
  if(ended){clearTimeout(pollTimer);if($('#rematch')){$('#rematch').disabled=true;$('#rematch').textContent='Rewanż wygasł'}return}
  if(mode==='searching'&&!stopped&&op==='poll'&&version<0&&Date.now()-searchTime>8000)return send('join');
  return menu(stopped?'':'Sesja wygasła. Wyszukaj nowego rywala.')
@@ -1793,6 +1819,11 @@ async function send(op,extra={}){
  if(data.status==='match'&&data.v>version){
  stopped=false;
  const fresh=data.number!==matchNumber||version<0;
+ if(evolution){
+ if(!data.evo)return menu('Ewolucja jest niedostępna. Wybierz zwykłego bota.');
+ experience=data.evo.games;
+ lastChoice=lastChoice||[data.evo.player,data.evo.bot];lastEvolution=true
+ }
  const intro=data.number!==matchNumber&&!data.finished;
  const events=[...(data.spells||[]),...(data.strikes||[]),...(data.kalgonExits||[])].sort((a,b)=>a.seq-b.seq);
  const queued=fresh?[]:events.filter(x=>x.seq>seenCombat);
@@ -1826,6 +1857,11 @@ async function send(op,extra={}){
  }else if(data.status==='same'&&!ended)deadline=Date.now()+data.left;
  if(!resuming&&!ended&&!choosing&&data.speech)receiveCue(data.speech);
  if(mode==='found')return;
+ if(evolution){
+ if(!ended&&!choosing&&turn===1)schedule(680);
+ if(ended)saveTicket('');
+ return
+ }
  schedule(ended?2500:choosing?1000:turn?1150:Math.min(1800,Math.max(500,deadline-Date.now()+120)))
 }
 function present(data,intro,queued=[],meal=null){
@@ -1854,6 +1890,10 @@ function present(data,intro,queued=[],meal=null){
  if(!intro&&oldPlayers&&!wasEnded)onlineEffects(oldPlayers,P,queued.length>0);
  if(ended){
  resetDialog();const won=P[0].hp>0,draw=!won&&P[1].hp<=0;
+ if(evolution){
+ showEvolutionResult(data,won,draw);
+ return
+ }
  show('<div class="result">'+heroArt(P[won?0:1].hero)+'<h2>'+(draw?'Remis!':won?'Wygrana!':'Przegrana')+'</h2>'+(data.reward?'<div class="prize">+25 '+money(25,false)+' monet</div>':'')+'<p>'+data.reason+' Liczba rund — '+round+'</p><button class="cta" id="rematch">'+(data.voted?'Czekam na rywala…':data.invited?'Przyjmij rewanż':'Rewanż')+'</button><button class="alt" id="home">Menu główne</button></div>'+historyHTML());
  $('#rematch').disabled=data.voted;$('#rematch').onclick=()=>send('again');$('#home').onclick=()=>menu();if(!wasEnded){
  sfx(won?'win':'loss');
@@ -1872,6 +1912,12 @@ function present(data,intro,queued=[],meal=null){
 }
 function gameMenu(){
  if(casting)return;
+ if(evolution){
+ if(blocking)return tell('Poczekaj na zakończenie ruchu.');
+ show('<h2>Przerwać Ewolucję?</h2><p>Bot nie będzie się uczyć z przerwanej partii.</p><button class="cta" id="quit">Przerwij trening</button>');
+ $('#quit').onclick=()=>{if(blocking)return;box.close();send('quit')};
+ return
+ }
  if(online){
  show('<h2>Opuścić pojedynek?</h2><p>Poddanie oznacza przegraną.</p><button class="cta" id="quit">Poddaj się</button>');
  $('#quit').onclick=()=>{box.close();send('quit')};
@@ -2019,7 +2065,7 @@ function versus(duo,first){
  if(unlock())decodeClip('kalgon-out');
  const cues=openingLines(duo,first);
  screen('found');clash.hidden=false;
- clash.innerHTML=`<div class="vortex"></div><div class="clashTop"><span>${online?'Pojedynek online':'Trening'}</span><button id="introSound">${soundCaption()}</button></div>
+ clash.innerHTML=`<div class="vortex"></div><div class="clashTop"><span>${evolution?'Ewolucja · ukończone mecze '+experience:online?'Pojedynek online':'Trening'}</span><button id="introSound">${soundCaption()}</button></div>
  <div class="lineup">${duo.map((p,i)=>{
  const hero=heroes[p.hero];
  return '<div class="rival side'+i+'" style="--shine:'+hero.color+'"><div class="crest">'+heroArt(p.hero)+'</div><div class="ribbon"><strong>'+hero.name+'</strong><small></small></div></div>'
@@ -2090,7 +2136,7 @@ async function sendGesture(key){
  if(!P||stage.hidden||choosing||ended||Date.now()<nextGesture||!lines[P[0].hero][key])return;
  nextGesture=Date.now()+speechGap;
  deliver(0,key);
- if(!online)return;
+ if(!online||evolution)return;
  const stamp=dialogEpoch;
  try{
  const response=await fetch('/kebabszton/api',{method:'POST',headers:{'content-type':'application/json'},cache:'no-store',signal:AbortSignal.timeout(5500),body:JSON.stringify({op:'emote',line:key,token:ticket,protocol:6,number:matchNumber})});
@@ -2648,23 +2694,34 @@ async function animateStrike(hit,speed=1){
  }
 }
 const sparring=dialogNode('sparring');
+let lastEvolution=false;
 let trainingPair=[0,1],lastChoice=null,trainingResult=null;
 function chooseTraining(repeat){
  if(sparring.open)return;
+ let learning=!!(repeat&&lastEvolution&&profile&&!localOnly);
  const choice=repeat&&lastChoice?[...lastChoice]:[profile?.hero??practiceHero,-1];
- sparring.innerHTML='<button class="dismiss" aria-label="Zamknij">×</button><small>Trening z komputerem</small><h2>Wybierz bohaterów</h2>'+
+ sparring.innerHTML='<button class="dismiss" aria-label="Zamknij">×</button><small>Trening z komputerem</small><h2>Wybierz bohaterów</h2>'+ 
+ '<div class="botSwitch" role="group" aria-label="Rodzaj treningu"><button data-bot="classic"><i aria-hidden="true">♟</i>Zwykły bot</button><button data-bot="evo"><i aria-hidden="true">✦</i>Ewolucja</button></div><p id="botNote" aria-live="polite"></p>'+
  ['Twój bohater','Bohater komputera'].map((title,side)=>
  '<section><h3>'+title+'</h3><div class="pickLine" role="group" aria-label="'+title+'">'+heroes.map((h,i)=>
  '<button data-side="'+side+'" data-choice="'+i+'" style="--accent:'+h.color+'">'+heroArt(i)+'<span>'+h.name+'</span></button>').join('')+
  (side?'<button data-side="1" data-choice="-1" class="dice"><b>?</b><span>Losowy</span></button>':'')+'</div><p class="skillNote"></p></section>').join('')+
  '<button class="cta" id="startTraining">Rozpocznij trening</button><p class="sparFoot">Ten wybór nie zmienia bohatera w grze online.</p>';
  function refresh(){
+ for(const b of sparring.querySelectorAll('[data-bot]'))b.setAttribute('aria-pressed',String((b.dataset.bot==='evo')===learning));
+ $('#botNote').textContent=learning?'Jeden bot dla wszystkich graczy. Po każdej ukończonej partii uczy się dobierać karty i planować zagrania. Wymaga połączenia z serwerem.':'Stała talia i strategia. Zwykły bot nie uczy się z wyniku i działa również offline.';
+ if(learning&&(localOnly||!profile))$('#botNote').textContent='Ewolucja wymaga profilu i połączenia z serwerem. Możesz zagrać ze zwykłym botem.';
+ $('#startTraining').disabled=learning&&(localOnly||!profile);
+ $('#startTraining').textContent=learning?'Zagraj w Ewolucję':'Rozpocznij trening';
  for(const b of sparring.querySelectorAll('[data-choice]'))b.setAttribute('aria-pressed',String(choice[+b.dataset.side]===+b.dataset.choice));
  sparring.querySelectorAll('.skillNote').forEach((el,i)=>{
  const hero=heroes[choice[i]];
  el.textContent=hero?hero.power+' · '+hero.cost+' energii — '+hero.text:'Bohatera rywala wylosujemy na początku pojedynku.'
  })
  }
+ sparring.querySelectorAll('[data-bot]').forEach(b=>b.onclick=()=>{
+ learning=b.dataset.bot==='evo';refresh();sfx('click')
+ });
  sparring.querySelector('.dismiss').onclick=()=>sparring.close();
  sparring.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{
  choice[+b.dataset.side]=+b.dataset.choice;refresh();sfx('click')
@@ -2672,10 +2729,12 @@ function chooseTraining(repeat){
  $('#startTraining').onclick=()=>{
  lastChoice=[...choice];
  trainingPair=[choice[0],choice[1]===-1?Math.floor(Math.random()*heroes.length):choice[1]];
- sparring.close();start()
+ lastEvolution=learning;sparring.close();
+ if(learning){evolution=true;trainingResult=null;queue(false)}
+ else start()
  };
  refresh();sparring.showModal();
- sparring.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+ sparring.querySelector('[data-bot][aria-pressed=true]').focus({preventScroll:true})
 }
 function beginPracticeRecord(){
  trainingResult=localOnly||!profile||!userKey?null:{
@@ -2696,5 +2755,16 @@ async function finishPracticeRecord(){
  }catch{}
  if(!i)await sleep(1100)
  }
+}
+function showEvolutionResult(data,won,draw){
+ const progress=data.evo;
+ const label=progress.learned?(draw?'Remis!':won?'Wygrana!':'Przegrana'):'Trening przerwany';
+ const report=progress.learned?
+ '<div class="learned">✦ Zapisano doświadczenie</div><p>Decyzje bota w tej partii · '+progress.decisions+'<br>Rozegrane rundy · '+data.round+'</p>'+
+ (progress.updated!=null?'<p>Ukończone partie wspólnego bota · <b>'+progress.updated+'</b></p>':'')+
+ '<p>Nowe doświadczenie jest dostępne w kolejnych meczach wszystkich graczy.</p>':
+ '<p>Ta partia nie zmieniła strategii bota.</p>';
+ show('<div class="result">'+heroArt(P[won?0:1].hero)+'<h2>'+label+'</h2>'+report+'<button class="cta" id="new">Zagraj jeszcze raz</button><button class="alt" id="home">Menu główne</button></div>'+historyHTML());
+ if(progress.learned)sfx(won?'win':'loss')
 }
 boot()</script></body></html>

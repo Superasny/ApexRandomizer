@@ -80,7 +80,7 @@ footer p+p{margin-top:8px}
 </form>
 <section id="report" hidden>
 <div class="flex"><div><p class="kicker">Kebabsztołn · od wersji 0.7</p><h1>Statystyki gry</h1></div>
-<select id="mode" aria-label="Tryb rozgrywki"><option value="online">Online · obaj gracze</option><option value="practice">Trening · gracze</option><option value="bot">Trening · bot</option></select></div>
+<select id="mode" aria-label="Tryb rozgrywki"><option value="online">Online · obaj gracze</option><option value="practice">Zwykły bot · gracze</option><option value="bot">Zwykły bot · komputer</option><option value="evoPlayer">Ewolucja · gracze</option><option value="evoBot">Ewolucja · komputer</option></select></div>
 <div id="cards"></div>
 <div class="board sheet">
 <div id="categories" role="group" aria-label="Rodzaj statystyki"><button data-type="cards">Karty</button><button data-type="heroes">Bohaterowie</button><button data-type="decks">Talie</button></div>
@@ -116,7 +116,7 @@ function render(){
  for(const btn of document.querySelectorAll('[data-type]'))btn.setAttribute('aria-pressed',String(btn.dataset.type===(btn.parentElement.id==='categories'&&card?'cards':kind)));
  q('#kind').textContent=card?'Karta':kind==='heroes'?'Bohater':'Talia';
  q('#context').textContent=({cards:'Jeden występ na talię zawierającą kartę, nawet przy dwóch kopiach.',played:'Tylko mecze, w których gracz zagrał kartę co najmniej raz. Samo dobranie się nie liczy.',heroes:'Wyniki bohatera ze wszystkimi składami talii.',decks:'Identyczne składy liczą się razem, niezależnie od nazwy i kolejności kart. Kliknij nazwę, żeby zobaczyć wszystkie 20 kart.'})[kind];
- q('#source').textContent=online?'Wyniki online zapisuje serwer. Każdy mecz ma dwie strony. Jeżeli obie używają tej samej karty, bohatera lub talii, oba występy są liczone.':'Wyniki przesyłają przeglądarki graczy po ukończeniu treningu z profilem. Są oddzielone od wyników online. Widok pokazuje tylko '+(mode==='bot'?'stronę bota.':'stronę gracza.');
+ q('#source').textContent=mode.startsWith('evo')?'Wyniki Ewolucji zapisuje serwer od wersji 0.8. Uwzględniamy wyłącznie ukończone pojedynki. Widok pokazuje '+(mode==='evoBot'?'stronę wspólnego bota.':'stronę gracza.'):online?'Wyniki online zapisuje serwer. Każdy mecz ma dwie strony. Jeżeli obie używają tej samej karty, bohatera lub talii, oba występy są liczone.':'Wyniki przesyłają przeglądarki graczy po ukończeniu treningu z profilem. Są oddzielone od wyników online. Widok pokazuje tylko '+(mode==='bot'?'stronę bota.':'stronę gracza.');
  const raw=here(kind);
  let rows;
  if(kind==='decks'){

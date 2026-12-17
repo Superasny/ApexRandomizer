@@ -102,6 +102,232 @@ async function readStats(db,m){
  return {heroes:byHero.results,decks:byDeck.results,cards:inDeck.results,played:played.results,
  names:cards.slice(0,19).map(c=>c.name),characters:heroes.map(h=>h.name)}
 }
+// Contextual bandit. Each feature gets one vote per finished match, regardless of repeats.
+// A neutral prior keeps one lucky game from replacing the tactical evaluation.
+function preference(memory,key,prior=7){
+ const row=memory[key];
+ return row?row[1]/(row[0]+prior):0
+}
+function evoChance(){return random(10000)/10000}
+function evoDeck(memory,opponent){
+ // Keep early plays, a guard, removal and one legendary. Learn the remaining slots.
+ const deck=[2,5,5,7,11,4,6,12,15,16,17,18];
+ const used=id=>deck.filter(k=>k===id).length;
+ const options=cards.slice(2,19).map(c=>c.id);
+ while(deck.length<20){
+ const available=options.filter(id=>used(id)<cardLimit(id)&&
+ (cards[id].atk||deck.filter(k=>!cards[k].atk).length<7)&&
+ (cards[id].cost<4||deck.filter(k=>cards[k].cost>=4).length<7));
+ const score=id=>2*preference(memory,'deck/'+id)+1.4*preference(memory,'match/'+opponent+'/'+id)+
+ 1.15*preference(memory,'card/'+id)+.55*preference(memory,'pair/15/'+id)+
+ (used(id)?-.17:.18)+(id===12 ? .32 : 0)+(id===3 ? .2 : 0)+evoChance()*.9;
+ const pool=available.map(id=>({id,s:score(id)})).sort((a,b)=>b.s-a.s);
+ const pick=evoChance()<.12?pool[random(pool.length)]:pool[0];
+ deck.push(pick.id)
+ }
+ return mix(deck)
+}
+function rememberChoices(g,keys){
+ for(const key of keys)g.evo.trace[key]=true
+}
+function evoPolicy(p,e,round,memory,last,previousEnemy){
+ // e is a public view. Never give the policy the rival hand, deck or upcoming draws.
+ const moves=[],own=p.board,enemy=e.board;
+ const guards=enemy.filter(guardsHero),legal=guards.length?guards:[e,...enemy];
+ const ready=own.filter(x=>x.ready),swing=ready.reduce((n,x)=>n+x.atk,0);
+ const danger=enemy.reduce((n,u)=>n+u.atk,0);
+ const phase=round<=3?'early':round<=6?'mid':'late';
+ const state=danger>=p.hp?'danger':own.length<enemy.length?'behind':e.hp<=8?'finish':'level';
+ const history=memory['opponent/'+e.hero]?.[0]||0;
+ const chance=id=>((memory['faced/'+e.hero+'/'+id]?.[0]||0)+1)/(history+4);
+ const risk=p.hp<=danger+3&&!own.some(guardsHero);
+ const threat=u=>u.atk+.33*u.hp+(u.hungry?24:0)+(guardsHero(u)?3:0);
+ function add(move,base,tag,context=[],winning=false){
+ const keys=['move/'+tag,'phase/'+phase+'/'+tag,'state/'+state+'/'+tag,'versus/'+e.hero+'/'+tag,...context];
+ if(previousEnemy!=null)keys.push('reply/'+previousEnemy+'/'+tag);
+ const bias=keys.reduce((total,k)=>total+preference(memory,k),0);
+ const exploration=1/Math.sqrt(1+(memory[keys[0]]?.[0]||0));
+ const score=base+Math.max(-3.3,Math.min(3.3,bias*1.35))+exploration*.44+evoChance()*.27;
+ moves.push({move,keys,score:winning?10000+base:score})
+ }
+ for(const u of ready)for(const t of legal){
+ const face=t===e,kill=!face&&u.atk>=t.hp,die=!face&&u.hp<=t.atk;
+ const tag=face?'face':kill?(die?'trade':'clean'):'chip';
+ const base=face?3.1+u.atk*.55+(e.hp<=9?2:0):
+ (kill?5+threat(t):2+.46*threat(t))-(die ? .81*u.atk:0)-Math.max(0,u.atk-t.hp)*.38;
+ add({op:'attack',unit:u.key,target:t.key},base,tag,
+ ['attack/'+u.id+'/'+tag],face&&swing>=e.hp)
+ }
+ const unique=new Set();
+ p.hand.forEach((id,index)=>{
+ const c=cards[id];
+ if(unique.has(id)||c.cost>p.mana||(c.atk&&own.length>=5))return;
+ unique.add(id);
+ const candidates=id===12?offensiveTargets(e):id===13?[p,...own].filter(t=>t.hp<t.max):
+ id===15?own:id===17?enemy:[null];
+ for(const t of candidates){
+ const action={op:'play',index,target:t?.key};
+ const keys=['card/'+id,'matchplay/'+e.hero+'/'+id];
+ if(last!=null)keys.push('pair/'+last+'/'+id);
+ if(t)keys.push('target/'+id+'/'+(t===p||t===e?'hero':t.id));
+ let score=4+c.cost*.75,win=false;
+ switch(id){
+ case 12:
+ win=t===e&&t.hp<=3;
+ score=t===e?(t.hp<=swing+3?22:t.hp<=8?5:1.6):t.hp<=3?6+threat(t):1+.46*threat(t);
+ break;
+ case 13:
+ score=Math.min(5,t.max-t.hp)+(t===p&&risk?13:0)+(t!==p&&guardsHero(t)?2:0);break;
+ case 14:
+ if(p.hand.length>6||p.deck.length<2)continue;
+ score=p.hand.length<=3?8:3;break;
+ case 15:
+ win=t.ready&&!guards.length&&swing+2>=e.hp;
+ score=t.ready?10+t.atk*.24:3+(guardsHero(t)?4:0);break;
+ case 17:
+ score=t.id===16?80:t.id===19 ? .25 : threat(t)*.77+(guardsHero(t)&&swing>=e.hp?22:0)+
+ (e.handCount===7?4:0);break;
+ case 18:score=enemy.some(u=>u.id===16)?82:3.6-2*chance(16);break;
+ case 16:score=10+enemy.filter(u=>isKebab(u.id)).length*1.8-own.filter(u=>isKebab(u.id)).length*1.5-2*chance(17)-2*chance(18);break;
+ case 10:score=4+own.length+ready.length*1.6;win=!guards.length&&ready.length>0&&swing+ready.length>=e.hp;break;
+ case 7:score=p.hp<=19?(risk?16:7):3;break;
+ case 3:if(!p.deck.length)continue;score=p.hand.length<=3?8:5;break;
+ default:
+ if(c.fast){score+=1.3;win=!guards.length&&swing+c.atk>=e.hp}
+ if(c.guard)score+=risk?12:chance(8)*1.6
+ }
+ add(action,score,'play'+id,keys,win)
+ }
+ });
+ if(!powerBlock(p,e)){
+ const h=heroes[p.hero];
+ for(const t of h.targeted?enemy:[null]){
+ let score=3.5;
+ if(p.hero===1){
+ if(t.id===19)continue;
+ score=threat(t)-1+(guardsHero(t)&&swing>=e.hp?30:0)
+ }
+ if(p.hero===2){
+ score=t.hungry?45:(guardsHero(t)?(swing>=e.hp?30:4):0)+Math.max(0,t.atk-cards[t.id].atk)*2+Math.max(0,t.max-cards[t.id].hp);
+ if(!score)continue
+ }
+ if(p.hero===3){if(p.hp<=3||risk)continue;score=p.hand.length<3?6:1.5}
+ add({op:'power',target:t?.key},score,'power'+p.hero,t?['powerTarget/'+p.hero+'/'+t.id]:[])
+ }
+ }
+ const best=moves.sort((a,b)=>b.score-a.score)[0];
+ if(!best||best.score<=0)return {move:{op:'end'},keys:[]};
+ // Occasionally explore another competitive move, never pass up a known finishing blow.
+ if(best.score<10000&&moves.length>1&&evoChance()<.08){
+ const pool=moves.filter(m=>m.score>=best.score-1.6&&m.score>0);
+ return pool[random(pool.length)]
+ }
+ return best
+}
+// One persistent model, separate server-authoritative practice sessions. A frozen snapshot
+// keeps a running game's strategy consistent while other matches update the shared model.
+const EVO_TTL=86400000;
+const evoModel='CREATE TABLE IF NOT EXISTS ks_evo_model_v1(feature TEXT PRIMARY KEY, n INTEGER NOT NULL, net INTEGER NOT NULL)';
+const evoSessions='CREATE TABLE IF NOT EXISTS ks_evo_games_v1(id TEXT PRIMARY KEY, v INTEGER NOT NULL, expires INTEGER NOT NULL, state TEXT NOT NULL, memory TEXT NOT NULL)';
+function evoView(g,v,now){
+ return {...view(g,0,v,now),evo:{games:g.evo.games,learned:!!g.evo.learned,
+ player:g.p[0].hero,bot:g.p[1].hero,decisions:g.evo.decisions}}
+}
+async function evolutionStart(db,m,id,now){
+ const key=await profileHash(m.profileKey);
+ if(!key||![m.playerHero,m.botHero].every(k=>Number.isInteger(k)&&heroes[k]))return {status:'invalid'};
+ const profileRow=await db.prepare('SELECT data FROM kebab_profiles_v1 WHERE id=?').bind(key).first();
+ if(!profileRow)return {status:'invalid'};
+ const profile=JSON.parse(profileRow.data);
+ if(!legalDeck(m.deck,profile))return {status:'invalid'};
+ const res=await db.batch([db.prepare(evoSessions),db.prepare(evoModel),db.prepare(resultsSchema),
+ db.prepare('CREATE INDEX IF NOT EXISTS ks_evo_expiry ON ks_evo_games_v1(expires)'),
+ db.prepare('DELETE FROM ks_evo_games_v1 WHERE expires<=?').bind(now),
+ db.prepare('SELECT feature,n,net FROM ks_evo_model_v1')]);
+ const memory=Object.fromEntries(res.at(-1).results.map(row=>[row.feature,[row.n,row.net]]));
+ const botList=evoDeck(memory,m.playerHero);
+ const g=start(now,[
+ {hero:m.playerHero,name:profile.name,portrait:profile.avatar,gold:profile.gold,label:lineupName(profile,m.deck),list:mix([...m.deck])},
+ {hero:m.botHero,name:'Ewolucja',portrait:1,gold:[],list:botList}],0);
+ g.evo={games:memory.total?.[0]||0,trace:{},decisions:0};
+ const bot=g.p[1];
+ replaceHand(g,bot,{op:'choose',indices:bot.hand.flatMap((id,i)=>cards[id].cost>=4||id===13?[i]:[])},now);
+ g.deadline=now+EVO_TTL;
+ const added=await db.prepare('INSERT OR IGNORE INTO ks_evo_games_v1(id,v,expires,state,memory) VALUES (?,1,?,?,?)')
+ .bind(id,g.deadline,JSON.stringify(g),JSON.stringify(memory)).run();
+ if(added.meta.changes)return evoView(g,1,now);
+ return null
+}
+function evoBotTurn(g,memory,now){
+ const [human,bot]=g.p;
+ const publicFoe={key:human.key,hp:human.hp,hero:human.hero,board:human.board,handCount:human.hand.length};
+ const {move,keys}=evoPolicy(bot,publicFoe,g.round,memory,g.evo.last,g.evo.enemy);
+ const played=move.op==='play'?bot.hand[move.index]:null;
+ if(!step(g,1,move,now))return step(g,1,{op:'end'},now);
+ if(move.op==='end')g.evo.last=null;
+ else{
+ rememberChoices(g,keys);g.evo.decisions++;
+ if(played!==null)g.evo.last=played
+ }
+ return true
+}
+function evolutionWrites(db,g,id,v){
+ const [human,bot]=g.p;
+ const result=human.hp>0?1:bot.hp>0?-1:0;
+ const hero=human.hero;
+ rememberChoices(g,['total','opponent/'+hero,'hero/'+bot.hero,
+ ...g.played[0].map(k=>'faced/'+hero+'/'+k)]);
+ for(const k of g.lists[1].list)rememberChoices(g,['deck/'+k,'match/'+hero+'/'+k]);
+ const guard='WHERE EXISTS (SELECT 1 FROM ks_evo_games_v1 WHERE id=? AND v=?)';
+ const keys=Object.keys(g.evo.trace);
+ g.evo.learned=true;
+ // Add all deltas within the same revision-guarded batch as the game result.
+ // Simultaneous games add their evidence instead of overwriting one another.
+ return [
+ db.prepare(`INSERT INTO ks_evo_model_v1(feature,n,net)
+ SELECT value,1,? FROM json_each(?) ${guard}
+ ON CONFLICT(feature) DO UPDATE SET n=n+1,net=net+excluded.net`).bind(-result,JSON.stringify(keys),id,v),
+ record(db,id+'/evo-player','evoPlayer',human.hero,g.lists[0].list,g.lists[0].label,g.played[0],result,guard,[id,v]),
+ record(db,id+'/evo-bot','evoBot',bot.hero,g.lists[1].list,'Ewolucja',g.played[1],-result,guard,[id,v])
+ ]
+}
+async function evolutionGame(db,m,id,now){
+ if(m.op==='join'){
+ const created=await evolutionStart(db,m,id,now);
+ if(created)return created
+ }
+ const read=()=>db.prepare('SELECT v,state,memory FROM ks_evo_games_v1 WHERE id=? AND expires>?').bind(id,now).first();
+ const row=await read();
+ if(!row)return {status:'gone'};
+ const g=JSON.parse(row.state),v=row.v;
+ if(g.finished||m.v!==v)return evoView(g,v,now);
+ if(m.op==='poll'&&(g.turn!==1||g.opening))return {status:'same',left:g.deadline-now};
+ let changed=false;
+ if(m.op==='quit'||m.op==='cancel'){
+ g.finished=true;g.opening=false;g.reason='Trening przerwany.';g.p[0].hp=0;changed=true
+ }else if(g.turn===1&&!g.opening&&m.op==='poll'){
+ changed=evoBotTurn(g,JSON.parse(row.memory),now)
+ }else if(g.turn===0&&['choose','play','attack','power','end'].includes(m.op)){
+ const card=m.op==='play'?g.p[0].hand[m.index]:null;
+ changed=step(g,0,m,now);
+ if(changed&&card!=null)g.evo.enemy=card
+ }
+ if(!changed)return evoView(g,v,now);
+ g.deadline=now+EVO_TTL;
+ const learn=g.finished&&m.op!=='quit'&&m.op!=='cancel';
+ const writes=learn?evolutionWrites(db,g,id,v):[];
+ if(g.finished)delete g.evo.trace;
+ writes.push(db.prepare('UPDATE ks_evo_games_v1 SET state=?,v=v+1,expires=? WHERE id=? AND v=? RETURNING v')
+ .bind(JSON.stringify(g),now+(g.finished?RESULT:EVO_TTL),id,v));
+ if(learn)writes.push(db.prepare("SELECT n FROM ks_evo_model_v1 WHERE feature='total'"));
+ const res=await db.batch(writes);
+ if(!res[learn?res.length-2:res.length-1].results.length){
+ const latest=await read();return latest?evoView(JSON.parse(latest.state),latest.v,now):{status:'gone'}
+ }
+ const reply=evoView(g,v+1,now);
+ if(learn)reply.evo.updated=res.at(-1).results[0]?.n;
+ return reply
+}
 // Resolve once, before the turn draw. Keep the pre-draw slots for the animation.
 function feast(p,e,say){
  const chef=p.board.find(u=>u.id===16&&u.hungry&&u.hp>0);
@@ -233,7 +459,7 @@ async function coupons(db,key,m){
  if(!entry)return {error:'absent'};
  return {profile:normalize(JSON.parse(entry.data)),rev:entry.rev,...(claim?{added:claim.amount}:{error:'invalidCode'})}
 }
-// Kebabsztołn • alpha 0.7. Cloudflare Pages Function, D1 binding KEBAB_DB.
+// Kebabsztołn • alpha 0.8. Cloudflare Pages Function, D1 binding KEBAB_DB.
 const LIMIT=90000, QUEUE=14000, LIVE=900000, RESULT=120000;
 const init=[
  "CREATE TABLE IF NOT EXISTS kebab_v6(id INTEGER PRIMARY KEY, a TEXT UNIQUE NOT NULL, b TEXT UNIQUE, untilms INTEGER NOT NULL, v INTEGER DEFAULT 0, data TEXT, speech0 TEXT, speech1 TEXT)",
@@ -564,7 +790,7 @@ async function handle(db,m,token,now){
 export async function onRequest({request,env}){
  const send=(obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'private, no-store'}});
  const db=[env.KEBAB_DB,env.kebab_db,env.kebabszton_alpha,env['kebabszton-alpha']].find(x=>typeof x?.prepare==='function'&&typeof x.batch==='function');
- if(request.method==='GET')return send({version:'0.7.0',d1:!!db});
+ if(request.method==='GET')return send({version:'0.8.0',d1:!!db});
  if(request.method!=='POST'||!request.headers.get('content-type')?.startsWith('application/json'))return send({error:'POST JSON'},405);
  if(!db)return send({error:'binding'},503);
  const raw=await request.text();if(raw.length>32768)return send({error:'size'},413);
@@ -574,6 +800,11 @@ export async function onRequest({request,env}){
  catch{return send({error:'storage'},503)}
  }
  if(typeof m?.token!=='string'||!/^[a-f0-9]{48}$/.test(m.token))return send({error:'session'},400);
+ if(m.op==='evolution'&&m.protocol===8){
+ if(!['join','poll','choose','play','power','attack','end','quit','cancel'].includes(m.action))return send({error:'action'},400);
+ try{return send(await evolutionGame(db,{...m,op:m.action},await digest('ks-evolution/'+m.token),Date.now()))}
+ catch(e){console.error('evolution',e.message?.slice(0,160));return send({error:'db'},503)}
+ }
  if(m.op==='practiceResult'&&m.protocol===6){
  try{return send(await recordPractice(db,m))}
  catch{return send({error:'storage'},503)}
