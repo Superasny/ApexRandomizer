@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Statystyki • Kebabsztołn</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#30251f;--cream:#fffaf0;--accent:#0f695a;--line:#e4d7c2;--muted:#735f51;--sun:#ffca66}
+body{margin:0;color:var(--ink);font:16px/1.45 system-ui,sans-serif;background:radial-gradient(ellipse at 60% 0,#fff9e9,transparent 58%),#f4ecdc;min-height:100svh}
+button,input,select{font:inherit;color:inherit;border:1px solid #d6c6af;background:#fffdf7;border-radius:10px;padding:10px 13px;min-width:0}
+button,select,summary{cursor:pointer}button{font-weight:680}button:disabled{opacity:.6;cursor:progress}button:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid #dd862c;outline-offset:3px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#281a15;color:var(--cream);padding:16px max(16px,calc((100vw - 1060px)/2));border-bottom:3px solid #cc863e}
+nav a{display:flex;align-items:center;gap:9px;color:var(--sun);text-decoration:none;font:bold 22px Georgia}
+nav button{background:#45312a;border-color:#785948;padding:7px 14px;font-size:14px}
+svg{width:32px;height:40px}
+main{width:min(1060px,94%);margin:clamp(25px,6vh,70px) auto}
+h1,h2,p{margin:0}h1,h2{font-family:Georgia,serif;line-height:1.13}
+h1{font-size:clamp(32px,5.2vw,52px);letter-spacing:-.03em}h2{font-size:clamp(26px,4vw,36px)}
+.kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:#995122;margin-bottom:8px}
+.sheet{background:var(--cream);border-radius:20px;box-shadow:0 10px 35px #5838180c,0 2px 3px #5838180a;border:1px solid #e4d6be}
+form{width:min(100%,470px);padding:clamp(22px,5vw,40px);margin:14svh auto 0}
+form label{display:block;font-weight:650;font-size:15px;margin-top:22px}
+form input,form button{display:block;width:100%;margin-top:9px;padding:13px}
+form button,button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+#error{color:#a6361f;font-size:14px;margin-top:10px}
+.flex{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+#mode{font-weight:700;max-width:100%}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0;gap:14px}
+.metric{padding:20px 24px}.metric:first-child{color:#fff4dc;background:#30211b;border-color:#30211b}
+.metric:first-child b{color:var(--sun)}.metric small{font-weight:650;font-size:14px}
+.metric b{display:block;font-size:clamp(27px,4vw,40px);line-height:1.25;font-variant-numeric:tabular-nums}
+#scope,#categories{display:flex;gap:5px;flex-wrap:wrap}
+#scope{margin-top:14px}#scope button{font-size:14px;padding:7px 12px}
+#categories button{flex:1;padding:13px 10px}
+#categories button:not([aria-pressed=true]){background:none;border-color:transparent;color:var(--muted)}
+#categories button:hover{border-color:#a59579}
+.board{padding:clamp(12px,2.4vw,24px)}
+.tools{margin-top:19px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.tools>*{font-size:14px}
+.note{color:var(--muted);font-size:14px;margin:12px 0 16px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-top:1px solid var(--line);padding:13px 9px}
+th{font-size:13px;color:var(--muted)}td{font-size:15px}
+td:first-child,th:first-child{text-align:left;width:36%;font-weight:700;overflow-wrap:anywhere}
+td:last-child{width:28%;font-weight:800;color:var(--accent)}
+.meter{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.meter strong{min-width:66px}
+.track{background:#e8dfcc;flex:1;max-width:185px;border-radius:12px;height:9px;overflow:hidden}
+.track i{display:block;background:var(--accent);border-radius:12px;height:100%}
+.little{display:block;font-weight:500;color:var(--muted);font-size:12px}
+tr:hover td{background:#f7efdf}
+details ul{font-size:13px;list-style:none;padding:0 0 0 6px;font-weight:500}
+details li{margin:3px 0}summary{color:#773713}
+#empty{text-align:center;padding:32px 0;color:var(--muted)}
+footer{margin-top:24px;color:var(--muted);font-size:14px}
+footer p+p{margin-top:8px}
+@media(max-width:680px){
+ #cards{gap:5px;margin:14px 0}.metric{padding:12px 9px;border-radius:12px}.metric small{font-size:12px;line-height:1.1}.metric b{font-size:22px}
+ .tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}
+ th,td{font-size:13px;padding:10px 4px}td:first-child{width:37%}
+ th:nth-child(4),td:nth-child(4),th:nth-child(5),td:nth-child(5){display:none}
+ .meter{flex-direction:column-reverse;gap:3px;align-items:end}.track{flex:none;width:84%;height:5px}
+ #categories button{font-size:14px;padding:10px 5px}
+ #scope button{font-size:13px;padding:6px 9px}.desktop{display:none}
+}
+@media(min-width:681px){.compact{display:none}}
+</style></head>
+<body>
+<nav><a href="/kebabszton/" aria-label="Kebabsztołn — wróć do gry"><svg viewBox="0 0 40 48" fill="none" aria-hidden="true"><path d="M20 3v42" stroke="#ffe0a2" stroke-width="4" stroke-linecap="round"/><path d="M4 9Q19 3 36 9L25 37H15Z" fill="#d87935"/><path d="M7 15l26-4M10 22l20-4M13 29l14-3M16 35l8-2" stroke="#ffdc84" stroke-width="4" stroke-linecap="round"/></svg>Kebabsztołn</a><button id="leave" hidden>Zablokuj</button></nav>
+<main>
+<form id="lock" class="sheet" autocomplete="off">
+<p class="kicker">Panel właściciela</p><h2>Statystyki gry</h2>
+<label>Klucz właściciela<input type="password" id="secret" required minlength="64" maxlength="64" autocomplete="off" spellcheck="false"></label>
+<button id="enter">Pokaż wyniki</button><p id="error" role="alert"></p>
+</form>
+<section id="report" hidden>
+<div class="flex"><div><p class="kicker">Kebabsztołn · od wersji 0.7</p><h1>Statystyki gry</h1></div>
+<select id="mode" aria-label="Tryb rozgrywki"><option value="online">Online · obaj gracze</option><option value="practice">Trening · gracze</option><option value="bot">Trening · bot</option></select></div>
+<div id="cards"></div>
+<div class="board sheet">
+<div id="categories" role="group" aria-label="Rodzaj statystyki"><button data-type="cards">Karty</button><button data-type="heroes">Bohaterowie</button><button data-type="decks">Talie</button></div>
+<div id="scope" role="group" aria-label="Jak liczyć karty"><button data-type="cards">W składzie talii</button><button data-type="played">Zagrane w meczu</button></div>
+<div class="tools"><input type="search" id="search" aria-label="Szukaj po nazwie" placeholder="Szukaj po nazwie…">
+<select id="limit" aria-label="Minimalna liczba występów"><option value="0">Bez minimum</option><option value="5">Od 5 występów</option><option value="20">Od 20 występów</option><option value="100">Od 100 występów</option></select>
+<select id="sort" aria-label="Sortowanie"><option value="rate">Najwyższy % zwycięstw</option><option value="n">Najwięcej występów</option><option value="name">Alfabetycznie</option></select></div>
+<p class="note" id="context"></p>
+<table><thead><tr><th id="kind">Karta</th><th>Występy</th><th>Wygrane</th><th>Porażki</th><th>Remisy</th><th>Wygrane %</th></tr></thead><tbody id="results"></tbody></table>
+<p id="empty" role="status" hidden></p>
+</div>
+<footer><p id="source"></p><p>Procent zwycięstw to liczba wygranych podzielona przez wszystkie występy, w tym remisy. Kreska oznacza brak wyników. Małe próby mogą dawać przypadkowe przewagi.</p></footer>
+</section>
+</main>
+<script>
+'use strict';
+const q=s=>document.querySelector(s),fmt=new Intl.NumberFormat('pl-PL'),percent=new Intl.NumberFormat('pl-PL',{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1});
+let data=null,kind='cards';
+function node(tag,text,css){
+ const el=document.createElement(tag);if(text!=null)el.textContent=text;if(css)el.className=css;return el
+}
+const rate=r=>r.n?r.wins/r.n:-1;
+function render(){
+ if(!data)return;
+ const mode=q('#mode').value,online=mode==='online',card=kind==='cards'||kind==='played';
+ const here=key=>data[key].filter(x=>x.mode===mode);
+ const total=here('heroes').reduce((n,r)=>n+r.n,0)/(online?2:1);
+ const draws=here('heroes').reduce((n,r)=>n+r.draws,0)/(online?2:1);
+ q('#cards').replaceChildren(...[['Mecze',total],['Remisy',draws],['Różne talie',here('decks').length]].map(([label,n])=>{
+ const el=node('div',null,'sheet metric');el.append(node('small',label),node('b',fmt.format(n)));return el
+ }));
+ q('#scope').hidden=!card;
+ for(const btn of document.querySelectorAll('[data-type]'))btn.setAttribute('aria-pressed',String(btn.dataset.type===(btn.parentElement.id==='categories'&&card?'cards':kind)));
+ q('#kind').textContent=card?'Karta':kind==='heroes'?'Bohater':'Talia';
+ q('#context').textContent=({cards:'Jeden występ na talię zawierającą kartę, nawet przy dwóch kopiach.',played:'Tylko mecze, w których gracz zagrał kartę co najmniej raz. Samo dobranie się nie liczy.',heroes:'Wyniki bohatera ze wszystkimi składami talii.',decks:'Identyczne składy liczą się razem, niezależnie od nazwy i kolejności kart. Kliknij nazwę, żeby zobaczyć wszystkie 20 kart.'})[kind];
+ q('#source').textContent=online?'Wyniki online zapisuje serwer. Każdy mecz ma dwie strony. Jeżeli obie używają tej samej karty, bohatera lub talii, oba występy są liczone.':'Wyniki przesyłają przeglądarki graczy po ukończeniu treningu z profilem. Są oddzielone od wyników online. Widok pokazuje tylko '+(mode==='bot'?'stronę bota.':'stronę gracza.');
+ const raw=here(kind);
+ let rows;
+ if(kind==='decks'){
+ const counts=new Map();
+ for(const r of raw)counts.set(r.label,(counts.get(r.label)||0)+1);
+ rows=raw.map(r=>{
+ const deck=JSON.parse(r.item);
+ const code=deck.reduce((m,id)=>m+3**(id-2),0).toString(36).toUpperCase();
+ return {...r,name:r.label+(counts.get(r.label)>1?' · '+code:''),deck}
+ })
+ }else{
+ const names=card?data.names:data.characters;
+ rows=names.map((name,i)=>({name,n:0,wins:0,draws:0,...raw.find(r=>r.item===i)})).slice(card?2:0)
+ }
+ const term=q('#search').value.trim().toLocaleLowerCase('pl'),order=q('#sort').value;
+ rows=rows.filter(r=>r.n>=+q('#limit').value&&r.name.toLocaleLowerCase('pl').includes(term));
+ rows.sort((a,b)=>(order==='rate'?rate(b)-rate(a):0)||(order==='name'?0:b.n-a.n)||a.name.localeCompare(b.name,'pl'));
+ const body=q('#results');body.replaceChildren();
+ for(const r of rows){
+ const tr=node('tr'),title=node('td');
+ if(r.deck){
+ const details=node('details'),list=node('ul');
+ for(const id of new Set(r.deck))list.append(node('li',r.deck.filter(k=>k===id).length+' × '+data.names[id]));
+ details.append(node('summary',r.name),list);title.append(details)
+ }else title.textContent=r.name;
+ const losses=r.n-r.wins-r.draws;
+ title.append(node('span',losses+' por. · '+r.draws+' rem.','little compact'));
+ const meter=node('div',null,'meter'),track=node('span',null,'track'),fill=node('i');
+ fill.style.width=(r.n?100*rate(r):0)+'%';track.append(fill);
+ meter.append(track,node('strong',r.n?percent.format(rate(r)):'—'));
+ const last=node('td');last.append(meter);
+ tr.append(title,...[r.n,r.wins,losses,r.draws].map(value=>node('td',fmt.format(value))),last);
+ body.append(tr)
+ }
+ q('#empty').hidden=!!rows.length&&!!total;
+ q('#empty').textContent=total?'Brak wyników dla tych filtrów.':'Dla tego trybu nie zapisano jeszcze żadnego meczu.'
+}
+for(const button of document.querySelectorAll('[data-type]'))button.onclick=()=>{kind=button.dataset.type;q('#search').value='';render()};
+for(const el of document.querySelectorAll('select,#search'))el.oninput=render;
+function lock(){
+ data=null;q('#secret').value='';q('#results').replaceChildren();q('#cards').replaceChildren();
+ q('#report').hidden=true;q('#leave').hidden=true;q('#lock').hidden=false
+}
+window.addEventListener('pagehide',lock);
+q('#leave').onclick=lock;
+q('#lock').onsubmit=async e=>{
+ e.preventDefault();const button=q('#enter'),field=q('#secret'),error=q('#error');
+ if(button.disabled)return;
+ const body=JSON.stringify({op:'stats',secret:field.value.trim()});field.value='';error.textContent='';button.disabled=true;
+ try{
+ const res=await fetch('/kebabszton/api',{method:'POST',headers:{'content-type':'application/json'},cache:'no-store',redirect:'error',body,signal:AbortSignal.timeout(16000)});
+ if(res.status===403){error.textContent='Nieprawidłowy klucz właściciela.';return}
+ if(!res.ok)throw Error();
+ data=await res.json();render();q('#lock').hidden=true;q('#report').hidden=false;q('#leave').hidden=false
+ }catch{lock();error.textContent='Nie udało się pobrać wyników. Spróbuj ponownie.'}
+ finally{button.disabled=false}
+};
+</script></body></html>

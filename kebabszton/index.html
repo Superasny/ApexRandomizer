@@ -12,7 +12,7 @@ button:focus-visible{outline:3rem solid #fff}
 button:disabled{cursor:default}
 svg{width:100%;height:100%;display:block;overflow:visible}
 #stage{position:relative;width:min(100vw,1740rem);height:min(100svh,1050rem);isolation:isolate}
-header,nav,#foehand,.divider,#turn,.chef,.deck,.row,#hand,#notice,#tip,.energy,.heat{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
+header,nav,#foehand,.divider,#turn,.chef,.deck,.row,#hand,#notice,#tip,.energy{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
 header{left:34rem;top:24rem;transform:rotate(-5deg);filter:drop-shadow(0 5rem 1rem #170605);pointer-events:none}
 header svg{width:63rem;height:86rem;transform:rotate(-11deg);margin-right:-3rem}
 h1{font:52rem/.95 var(--bold);text-transform:uppercase;margin:0;color:#ffdd73;-webkit-text-stroke:9rem #3b1305;paint-order:stroke fill;letter-spacing:1rem;text-shadow:0 4rem #ae4608}
@@ -52,14 +52,14 @@ nav button:hover,#close:hover,.deck:hover{filter:brightness(1.3)}
 .stat span{margin-bottom:2rem}
 .heart{right:-13rem}.hit,.gem{left:-13rem}
 .chef .heart{width:68rem;height:68rem;right:-28rem;bottom:17rem;font-size:33rem}
-.energy,.heat{top:calc(56% + 129rem);background:linear-gradient(#240d08,#401907);padding:6rem 12rem;border-radius:24rem;gap:4rem;box-shadow:inset 0 2rem 4rem #180504,0 1rem 2rem #f9ad58a8;white-space:nowrap}
-.energy.enemy,.heat.enemy{top:calc(24% - 122rem)}
+.energy{top:calc(56% + 129rem);background:linear-gradient(#240d08,#401907);padding:6rem 12rem;border-radius:24rem;gap:4rem;box-shadow:inset 0 2rem 4rem #180504,0 1rem 2rem #f9ad58a8;white-space:nowrap}
+.energy.enemy{top:calc(24% - 122rem)}
 .energy svg{width:26rem;height:26rem;margin-right:-4rem}
 .energy b{margin-left:9rem;color:#aeebff}
 .empty{filter:brightness(.46) grayscale(.85)}
-.heat,.deck{left:83%}
-.heat{font-size:16rem;color:#ffdda1}
-.heat svg{width:31rem;height:31rem;margin-left:-4rem}
+.deck{left:83%}
+
+
 .deck{width:94rem;height:124rem;transform:translate(-50%,-50%) rotate(9deg)}
 .deck.enemy{top:22%}.deck.own{top:57%}
 .deck .back{width:100%;height:100%;--i:0;--sq:0;box-shadow:0 0 0 3rem #301000,0 5rem 0 #f3c477,0 7rem 0 #4f1f0a,0 10rem 0 #d09851,0 13rem 0 #461c08,0 16rem 0 #db984c,0 19rem 0 #361408,0 23rem 12rem 3rem #1a0305ba}
@@ -129,8 +129,8 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 .chef,.energy{left:19%}.chef.enemy{top:13%}.chef.own{top:69%}
 .energy,.energy.enemy{top:69%;left:44%;font-size:30rem}.energy.enemy{top:13%}
 .energy svg{width:36rem;height:36rem}
-.heat,.heat.enemy{top:69%;left:68%;font-size:26rem}.heat.enemy{top:13%}
-.heat svg{width:47rem;height:47rem}
+
+
 .deck{left:87%}.deck.own{top:69%}.deck.enemy{top:13%}
 #turn{left:81%;scale:1.4;transform-origin:top left;top:41%}
 .divider,#notice{top:41%}.divider{width:90%}
@@ -158,12 +158,12 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 .energy svg{width:24rem}
 @media(min-aspect-ratio:1001/1000){
  header{top:9rem;left:25rem;scale:.84;transform-origin:top left;transform:rotate(-3deg)}
- .energy.enemy,.heat.enemy{top:calc(24% - 112rem)}
- .energy.own,.heat.own{top:calc(56% + 123rem)}
+ .energy.enemy{top:calc(24% - 112rem)}
+ .energy.own{top:calc(56% + 123rem)}
  .chef,.energy{left:15.6%}
- .heat,.deck,#turn{left:84.4%}
+ .deck,#turn{left:84.4%}
  nav{top:41rem}
- .energy,.heat{padding:3rem 10rem}
+ .energy{padding:3rem 10rem}
  .energy.enemy{top:calc(24% - 113rem)}
  .card.dim{filter:brightness(.77) saturate(.72)}
  #hand:has(.card:nth-child(6)){bottom:53rem;scale:.94;transform-origin:left bottom}
@@ -174,10 +174,10 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
  .row{scale:1.4}
  .energy{left:42%}
  .energy svg{width:28rem}
- .heat{left:70%}
+ 
  .energy.enemy{left:42%}
- .heat.enemy{left:70%}
- .energy,.heat{font-size:23rem}
+ 
+ .energy{font-size:23rem}
  #stage{height:min(100svh,2230rem)}
  .back svg{width:65%;height:74%}
 }
@@ -194,7 +194,7 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
  #hand .card.chosen{transform:translate(calc(var(--i)*var(--step)),-20rem);z-index:11}
  #hand:has(.card:nth-child(6)){bottom:5%}
  .energy,.energy.enemy{font-size:23rem;left:43%}
- .heat,.heat.enemy{left:69%}
+ 
 }
 @media(min-aspect-ratio:3/4) and (max-aspect-ratio:1/1){
  .row{scale:1.13}
@@ -697,7 +697,25 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 .hitNumber:after{scale:.87;background:radial-gradient(#eb4320,#831312 85%)}
 .hitNumber.impact2:after{background:radial-gradient(#ff922e,#b41409 70%)}
 .hitNumber.riposte{font-size:clamp(23px,3.8svh,44px)}
-.hitNumber.riposte:after{background:radial-gradient(#8b472c,#54131d 80%)}</style>
+.hitNumber.riposte:after{background:radial-gradient(#8b472c,#54131d 80%)}
+#sparring{width:min(94vw,800px);max-height:94svh;overflow:auto;text-align:center;padding:clamp(14px,3vmin,30px);background:radial-gradient(ellipse at 50% 0,#824023,#351506 60%,#200905);color:#fff3ce;font:700 clamp(14px,2vmin,18px)/1.25 var(--body)}
+#sparring>small{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#ffcf80}
+#sparring h2{color:#ffe49e;font:bold clamp(23px,4vmin,36px) Georgia;margin:5px auto 13px;text-shadow:0 3px #201005}
+#sparring h3{margin:0 0 9px;color:#95dcff;font:bold 18px Georgia}
+#sparring section+section h3{color:#ffb38b}
+#sparring section{padding:10px 0;border-top:1px solid #ffc97249}
+#sparring .pickLine{display:flex;align-items:stretch;justify-content:center;gap:clamp(4px,1vw,12px)}
+#sparring .pickLine button{display:flex;flex-direction:column;align-items:center;width:18%;max-width:16svh;border:2px solid #a36337;border-radius:12px;overflow:hidden;background:#260e07;box-shadow:0 3px #160502;opacity:.8}
+#sparring .art,#sparring .dice b{display:grid;place-items:center;width:100%;aspect-ratio:1}
+#sparring .dice b{background:radial-gradient(#9b5b2b,#321509);color:#ffdf8d;font:bold clamp(26px,7vmin,62px) Georgia}
+#sparring .pickLine span{padding:6px 1px;line-height:1.04;font-size:clamp(11px,1.9vw,15px);margin:auto;overflow-wrap:anywhere;width:100%}
+#sparring .pickLine button:is(:hover,[aria-pressed=true]){border-color:var(--accent,#ffd26d);box-shadow:0 0 0 1px #ffc55d,0 0 13px #ffa72e80;opacity:1}
+#sparring .pickLine [aria-pressed=true]:before{content:'✓';position:absolute;right:3px;top:3px;background:#15634a;color:white;border:1px solid #ffe595;border-radius:50%;width:1.4em;font-size:14px;line-height:1.4em}
+#sparring .skillNote{font-size:clamp(13px,1.75vmin,16px);text-wrap:balance;color:#ffdfaa;margin:10px 0 0}
+#sparring .sparFoot{font-size:13px;margin:9px 0 0;color:#f5ceab}
+#sparring .cta{font-size:clamp(17px,2.4vmin,22px);padding:11px 20px;width:min(100%,360px)}
+@media(max-width:540px){#sparring .pickLine{flex-wrap:wrap}#sparring .pickLine button{width:23%}#sparring .pickLine .dice{width:65%;flex-direction:row;margin:5px 0 0}#sparring .dice b{width:26px;font-size:19px}#sparring .pickLine span{font-size:clamp(10px,2.8vw,13px)}}
+@media(max-height:500px){#sparring .pickLine button{max-width:105px}#sparring .art,#sparring .dice b{max-width:60px}}</style>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
@@ -731,7 +749,7 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 <div id="hand"></div>
 <div id="notice" role="status"></div><div id="tip"></div>
 </main><section id="lobby" aria-label="Menu główne">
- <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.6.5</b></div>
+ <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.7</b></div>
  <div class="medals">
   <div class="med" id="leftChef"></div>
   <div class="versus">VS</div>
@@ -743,9 +761,10 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 </section>
 <button id="clock" title="Czas na ruch"></button>
 <dialog id="box"><button id="close" aria-label="Zamknij">×</button><div id="content"></div></dialog>
-<template id="rules"><h2>Jak grać?</h2><h3>Licznik uczty</h3><p>Każdy zjedzony kebab zwiększa wynik Kalgona o jeden. Pod sumą zobaczysz, ile zjadł ze stołu, z twojej ręki i z ręki rywala. Karty rywala wylatują z ręki zakryte. Wynik uczty znajdziesz też w historii ruchów po kliknięciu talii.</p>
-<h3>Podgląd kart i zaklęcia</h3><p>Najedź na odkrytą kartę, aby przeczytać jej opis. Na telefonie przytrzymaj kartę na stole. Przy zagraniu zaklęcia najpierw zobaczysz kartę i cel, a potem efekt. „Na ostro” to osobna premia za trzecią kartę i działa także przy Obrońcy.</p>
-<h3>Bohaterowie i moce</h3><p>Kliknij lewy portret w menu, aby wybrać bohatera. W trakcie pojedynku przy portrecie znajdziesz przycisk „Moc”. Raz na turę możesz użyć mocy za 2 energii, a w przypadku gAi Gracjanusza za 5. „Vibe Code” zmienia wybraną wrogą jednostkę w AI Slop 1/1 bez zdolności. Rafenkos usuwa zdolności i wzmocnienia wrogiej jednostki. Wyciszenie wyłącza obronę i ucztę Kalgona. Wybierz moc, potem podświetlony cel. Ponowne kliknięcie mocy anuluje wybór. Moc nie zwiększa licznika „Na ostro”.</p><h3>Monety i kody</h3><p>Za zwycięstwo w szybkiej grze otrzymujesz 25 monet. W treningu nie zdobywasz monet. Nowy profil ma trzy darmowe paczki, kolejne kosztują 100 monet. W menu „Paczki” wpisz kod bonusowy od organizatora. Każdy profil może wykorzystać dany kod tylko raz. Po zebraniu kompletu 17 złotych kart nie trzeba już kupować paczek.</p>
+<template id="rules"><h2>Jak grać?</h2><h3>Trening z komputerem</h3><p>Przed treningiem wybierz swojego bohatera oraz bohatera komputera. Możesz też zostawić losowego rywala. Wybór dotyczy tylko treningu. Zakończone partie z profilem są uwzględniane w statystykach balansu gry.</p>
+<h3>Licznik uczty</h3><p>Każdy zjedzony kebab zwiększa wynik Kalgona o jeden. Pod sumą zobaczysz, ile zjadł ze stołu, z twojej ręki i z ręki rywala. Karty rywala wylatują z ręki zakryte. Wynik uczty znajdziesz też w historii ruchów po kliknięciu talii.</p>
+<h3>Podgląd kart i zaklęcia</h3><p>Najedź na odkrytą kartę, aby przeczytać jej opis. Na telefonie przytrzymaj kartę na stole. Przy zagraniu zaklęcia najpierw zobaczysz kartę i cel, a potem efekt.</p>
+<h3>Bohaterowie i moce</h3><p>Kliknij lewy portret w menu, aby wybrać bohatera. W trakcie pojedynku przy portrecie znajdziesz przycisk „Moc”. Raz na turę możesz użyć mocy za 2 energii, a w przypadku gAi Gracjanusza za 5. „Vibe Code” zmienia wybraną wrogą jednostkę w AI Slop 1/1 bez zdolności. Rafenkos usuwa zdolności i wzmocnienia wrogiej jednostki. Wyciszenie wyłącza obronę i ucztę Kalgona. Wybierz moc, potem podświetlony cel. Ponowne kliknięcie mocy anuluje wybór.</p><h3>Monety i kody</h3><p>Za zwycięstwo w szybkiej grze otrzymujesz 25 monet. W treningu nie zdobywasz monet. Nowy profil ma trzy darmowe paczki, kolejne kosztują 100 monet. W menu „Paczki” wpisz kod bonusowy od organizatora. Każdy profil może wykorzystać dany kod tylko raz. Po zebraniu kompletu 17 złotych kart nie trzeba już kupować paczek.</p>
 <h3>Dialogi</h3><p>Przed wymianą kart zobaczysz, kto z kim gra. Możesz pominąć animację. W pojedynku kliknij swój portret, by otworzyć dymki. Witaj, Groźba, Dziękuję i Pochwała działają także podczas tury rywala. Kolejną kwestię możesz wysłać po 4 sekundach. Gdy wybierasz cel karty, kliknięcie portretu nadal służy do gry. W tej wersji nagrania ma gAi Gracjanusz. Część kwestii zawiera wulgaryzmy. Po wyciszeniu dźwięku zostają napisy.</p><p>„Szybka gra” dobiera drugiego gracza online. Macie po 90 sekund na turę. Po odświeżeniu tej samej karty przeglądarki wrócisz do gry. W treningu grasz bez limitu czasu z komputerem.</p><h3>Uczta Kalgona</h3><p>Kalgon jest legendarny. Do talii możesz włożyć jedną kopię. Na początku twojej następnej tury, przed dobraniem karty, zjada wszystkie kebaby ze stołu i z rąk obu graczy. To Rollo, Pancerny Pita i Golem Döner. Karty w obu taliach są bezpieczne. Uczta odbywa się tylko raz, jeśli Kalgon przeżyje. Rywal może go pokonać, zagrać Natalkę lub użyć zaklęcia „Spierdalanie na schodach”.</p>
 <p>Zbij zdrowie wrogiego kucharza do zera. Obaj zaczynacie z 22 punktami zdrowia i pustym stołem. W menu „Talie” możesz zapisać własne zestawy po 20 kart. Przed grą wybierz karty do wymiany. Po dobraniu zamienników odłożone karty wrócą do talii. Online masz 45 sekund na decyzję. Jeśli nie zatwierdzisz wyboru na czas, zachowasz wszystkie karty.</p>
 <h3>Zagraj kartę</h3>
@@ -753,8 +772,7 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 <h3>Profil i paczki</h3><p>Otwórz pierwszą paczkę, żeby zdobyć Kalgona i dwie kontry. W menu „Talie” dodaj je do zestawu, a potem wybierz „Zapisz i wybierz”. Złote karty różnią się tylko wyglądem. W profilu możesz zmienić pseudonim oraz awatar i znaleźć prywatny kod dostępu do kolekcji na innych urządzeniach. Zachowaj go dla siebie.</p><h3>Atakuj</h3>
 <p>Wybierz swoją postać z zieloną obwódką, a potem wroga lub jego kucharza. Dopóki rywal ma aktywnego Obrońcę, twoje postacie mogą atakować tylko Obrońców. W tym czasie Sos Ostry możesz rzucić na dowolną wrogą jednostkę, ale nie na bohatera. Wyciszenie wyłącza ochronę.</p>
 <p>Żółta gwiazda oznacza atak, serce to zdrowie. Postacie zadają sobie obrażenia jednocześnie. Kucharz nie odpowiada na atak. Każda postać może atakować raz na turę, począwszy od następnej tury po zagraniu. Szybkie postacie atakują od razu.</p>
-<h3>Na ostro</h3>
-<p>Co trzecia zagrana karta automatycznie zadaje 3 obrażenia wrogiemu kucharzowi. Papryczki zostają między turami. Obaj macie osobne liczniki.</p>
+
 <h3>Koniec tury</h3>
 <p>Po twoim ruchu gra rywal. Od drugiej rundy na początku tury dobierasz kartę i odnawiasz energię. Jej limit rośnie co rundę od 1 do 9. Na stole masz 5 miejsc, w ręce 7. Nadmiarowe karty przepadają. Gdy zabraknie kart w talii, każda próba dobrania kosztuje coraz więcej zdrowia.</p>
 <p>Kliknij stos kart, by sprawdzić talię i historię ruchów.</p><details><summary>Ilustracje i polecenia</summary><p>Wbudowane narzędzie imagegen. Obrazy są osadzone w tym pliku HTML.</p><p>Use case: stylized-concept. A square game sprite atlas, exactly 4 columns by 4 rows (16 square full-bleed paintings, each cell identical size), precise grid edge to edge, no gutters, no outlines between panels, no borders, absolutely NO TEXT or UI. Each square is an independent professional trading card illustration. Original humorous fantasy street food monsters, charismatic expressive faces, spectacular dynamic poses, very high end hand-painted cartoon fantasy concept art, painterly energetic brushwork, strong dark contours and deep rich shadows, brilliant colorful atmospheric magic backlighting, detailed and readable bold silhouettes. Each face centered in its own tile, close up busts, fills 80%, strong color contrast, crisp. The characters below are in reading order.  Top row: 1. big friendly grinning heroic muscular male kebab chef, short dark beard white chef hat teal vest on cyan burst background. 2. evil rival kebab chef, fierce scowl, bushy curled black moustache, red fez hat, red outfit, orange flames behind. 3. cute angry little round fried brown falafel ball monster with leafy eyebrows and fists charging through green magic. 4. an anthropomorphic purple onion wizard with long white beard, fierce glowing eyes summoning violet lightning against dark purple sky. Second row: 1. fierce anthropomorphic grilled kebab wrap warrior, tortilla face filled with roasted meat salad, red headband blowing, forest green background. 2. laughing cartoon red box of french fries with sunglasses, high speed yellow streaks on red. 3. a huge round anthropomorphic golden toasted pita bread knight in heavy blue steel armor and helmet with round shield, blue magic background. 4. mischievous ivory garlic bulb healer with green sprout hat, magical turquoise glow. Third row: 1. ferocious muscular red chili pepper demon with horns and grin surrounded by inferno. 2. towering massive brown stacked doner kebab meat golem with glowing orange cracks and blazing eyes against volcanic smoke. 3. regal crowned golden crispy roast chicken king with purple cape, rich purple and gold. 4. sneaky green pickle rogue with hood, green swirling magic. Bottom row: 1. magical splash of fiery orange red hot sauce bursting out of tilted red sauce squeeze bottle, brilliant orange sparks. 2. delicious white garlic sauce swirling over a blue bowl with garlic cloves, luminous blue magic ribbons. 3. an arcane open magical recipe book glowing gold floating surrounded with radiant sparks on purple. 4. A giant glowing cheese wedge melting with golden magic stars against teal. Keep exact 4x4 grid. No typography.</p><p>Use case: stylized-concept. A wide 16:9 horizontal video game background, edge-to-edge orthographic flat lay looking directly DOWN on a rustic DARK warm brown plank tabletop in a fantasy kebab shop. Premium digital hand-painted fantasy cartoon game environment, chunky carved forms, deep aubergine dark occlusion shadows, glowing warm directional amber rim light, tactile painterly bevels and brush strokes, enticing saturated food, finely crafted, beautiful. Entire image filled by wood table with broad HORIZONTAL reddish walnut planks, deep grain and worn nicks in subtle contrast softly lit by warm light, dark enough to show game pieces later. The entire middle 74% of the width MUST be blank clean uninterrupted dark wood from top to bottom. Props cluster tightly ONLY at extreme far left and far right margins, partially cropped out by sides. Top left corner a red and ivory checkered cloth folded diagonally behind a delicious half unwrapped doner kebab wrap with sliced browned meat red tomato green lettuce and white garlic sauce, at the edge cut off. Bottom left a few sliced purple onion rings, fresh parsley, crispy fries spilling out of a tilted red paper carton; top right corner a metal bowl of glowing red chili dip, a bowl of white garlic sauce, two curled red chili peppers and parsley leaves; bottom right edge stack of grilled round pita flatbreads with toast marks, ripe tomatoes, red checkered cloth under them. Just a few crumbs and peppercorns at edges. Props limited to OUTERMOST left and right 13% of canvas, fully empty middle. No characters, no faces, no writing or letters, no watermark, no UI elements, no cards, no symbols, no lines or markings except wood planks. Full bleed landscape.</p><p></p><p>Use case: stylized-concept. A square game sprite atlas, exactly 2 columns by 2 rows (4 square full-bleed paintings, each cell identical size), precise grid edge to edge, no gutters, no outlines between panels, no borders, absolutely NO TEXT or UI. Each square is an independent professional trading card illustration. Original humorous fantasy street food battles, charismatic expressive faces, spectacular dynamic poses, very high end hand-painted cartoon fantasy concept art, painterly energetic brushwork, strong dark contours and deep rich shadows, brilliant colorful atmospheric magic backlighting, detailed and readable bold silhouettes.  Top left: Legendary hero Kalgon. Use the attached photo for likeness of the adult man's face here only: same short wavy brown hair, stubble, rounded features, narrowed eyes and exact self-assured mischievous closed smile, cartoon fantasy painted bust, blue shirt with tiny hot dogs under gilded pauldrons. Gold crown levitating over hair. Holding two huge delicious kebab wraps on either side of his face, red and gold magic vortex of spicy sparks, heroic low angle portrait. Face large and central and instantly identifiable. Top right: Action spell illustration of a frantic anthropomorphic kebab wrap warrior wearing a red bandana and sneakers frantically sprinting down a very prominent long twisting stone staircase, panic, motion streaks, turquoise lighting, dramatic steep perspective, visible steps. Bottom left: Natalka, original imposing adult female Polish sorceress with long auburn hair in a ponytail wearing purple and golden wizard armor giving a stern disapproving look raising one palm to cast a radiant pink magic stop barrier, deep violet glowing sky. Bottom right: single unopened vertical collectible card foil booster pack, center front view, fills 88% of height, metallic crimped seals, rich burgundy and gold with a vivid icon illustration of a rotating golden doner meat spit crowned with flame, ornate gilded filigree. Warm sparkling light and dark background. No text.  All four panels even, exact 2x2 grid. No typography or lettering.</p><p>Use case: stylized-concept. Create a square sprite sheet of FOUR independent portraits of the FOUR different people in the reference photos, matching one per panel IN ORDER, recognizable precise facial likenesses and hairstyles are vital. Perfectly equal 2 by 2 square grid at 50% x 50%, edge to edge, NO dividing lines, no borders, no text or lettering. Original humorous fantasy kebab card battler. Brilliant premium painterly fantasy trading card art, stylized brushwork, vivid detailed faces with warm key lighting, deep shadows, bright magical rim light, glowing embers. Tight busts, LARGE FACES CENTERED in each square to work with circular crop, no hats, all face shapes, hair and facial hair faithful to their own reference. TOP LEFT: first reference ONLY, Chrzanito, very broad round face with full dark beard & moustache and chunky messy short spiked dark hair with closely shaved sides, red hoodie under brass cook's pauldrons, looking down seriously at a miniature cute glowing golden falafel golem he summons, hot amber magic sparks and orange background. TOP RIGHT: second reference ONLY, Kondzio, tousled light brown blond hair, slim face, round wire glasses, thin moustache, short goatee and white wired earbuds, sly smile, purple wizard cloak, magical violet illuminated open recipe book at bottom, dramatic violet atmosphere. BOTTOM LEFT: third reference ONLY, gAi Gracjanusz, stern eccentric tech alchemist, young face with rectangular black glasses, short spiky brown hair and very long silky white beard, crimson cloak, holding up the glass flask with a glowing cyan microchip in a blue potion, turquoise magical digital pixel storm, electric cobalt blue sky. BOTTOM RIGHT: fourth reference ONLY, Rafenkos, young man with short dark hair, faint moustache, black wireless ear buds, subtle smug grin, gray hoodie with small panda emblem, emerald artificer armor. Amused as he holds a little broken old computer graphics card with smoking fans in one corner, green magic sound waves and luminous emerald sparks. Maintain distinctive facial proportions and their different expressions. No captions, no typography, no extra people.</p></details></template>
@@ -807,6 +825,9 @@ function spellCue(id,p,e,t){
   killed:id===12&&t.hp<=3,banished:id===17&&(t.id===16||e.hand.length>=7),
   drawn:id===14?Math.min(2,p.deck.length,7-p.hand.length+1):0}
 }
+// Lineups are identified by their sorted card ids, including duplicate copies.
+const lineup=list=>JSON.stringify([...list].sort((a,b)=>a-b));
+const trainingDeck=[2,2,5,5,17,7,18,11,12,12,14,15,3,3,4,4,6,8,16,9];
 // Resolve once, before the turn draw. Keep the pre-draw slots for the animation.
 function feast(p,e,say){
  const chef=p.board.find(u=>u.id===16&&u.hungry&&u.hp>0);
@@ -1094,10 +1115,10 @@ function log(p,msg){
 const unit=(id,owner,ready=true)=>({id,owner,key:'u'+(++uid),hp:cards[id].hp,max:cards[id].hp,atk:cards[id].atk,ready});
 
 function player(id){
- const deck=shuffle(id?[2,2,5,5,17,7,18,11,12,12,14,15,3,3,4,4,6,8,16,9]:activeCards());
+ const deck=shuffle(id?[...trainingDeck]:activeCards());
  const hand=deck.splice(0,5);
- const p={id,owner:id,key:'h'+id,hp:22,max:22,board:[],hand,deck,heat:0,mana:1,fatigue:0};
- p.hero=id?Math.floor(Math.random()*heroes.length):(profile?.hero??practiceHero);p.used=false;p.casts=0;
+ const p={id,owner:id,key:'h'+id,hp:22,max:22,board:[],hand,deck,mana:1,fatigue:0};
+ p.hero=trainingPair[id];p.used=false;p.casts=0;
  if(id)p.name=heroes[p.hero].name;
  if(!id&&profile){p.name=profile.name;p.portrait=profile.avatar;p.gold=profile.gold}
  if(id)exchange(p,hand.flatMap((k,i)=>cards[k].cost>=4||k===13?[i]:[]));
@@ -1106,6 +1127,7 @@ function player(id){
 let trainingKalgons=[];
 async function start(){
  trainingKalgons=[];
+ beginPracticeRecord();
  epoch++;P=[player(0),player(1)];first=false;round=1;turn=0;sel=null;ended=false;historyLog=[];tell();tip.innerHTML='';
  const current=epoch;await versus(P,0);if(current!==epoch)return;
  screen('bot');render();openHand(false,true)
@@ -1152,7 +1174,7 @@ function finish(){
  trainingKalgons=remaining;
  sel=null;ended=P.some(p=>p.hp<=0);render();
  if(ended){
- resetDialog();let win=P[0].hp>0,draw=P[0].hp<=0&&P[1].hp<=0;
+ finishPracticeRecord();resetDialog();let win=P[0].hp>0,draw=P[0].hp<=0&&P[1].hp<=0;
  tell();tone(win?880:160,.6);
  show('<div class="result">'+heroArt(P[win?0:1].hero)+'<h2>'+(draw?'Remis!':win?'Wygrana!':'Przegrana')+'</h2><p>'+(draw?'Obie budki zamknięte.':win?'Rywal zamyka budkę. Dziś kolejka stoi u Ciebie!':'Rywal przejął kolejkę. Czas na rewanż!')+'</p><p>Liczba rund — '+round+'</p><button class="cta" id="new">Zagraj jeszcze raz</button><button class="alt" id="home">Menu główne</button></div>'+historyHTML())
  }
@@ -1166,6 +1188,7 @@ async function play(p,index,t){
  await animateSpells([spellCue(id,p,e,t)]);
  if(token!==epoch||ended)return
  }
+ if(trainingResult&&!trainingResult.played[p.id].includes(id))trainingResult.played[p.id].push(id);
  p.mana-=c.cost;p.hand.splice(index,1);
  let msg=c.name+(t?' → '+cards[t.id].name:'');
  log(p,msg);tell(p.id?'Rywal gra „'+c.name+'”':'',1100);
@@ -1179,9 +1202,6 @@ async function play(p,index,t){
  if(id===13)t.hp=Math.min(t.max,t.hp+5);
  if(id===15){t.atk+=2;t.max+=2;t.hp+=2}
  if(id!==16&&c.atk)sfx('drop');
- if(++p.heat===3){
- p.heat=0;change(e,-3);log(p,'Na ostro! −3 dla kucharza.');tell('Na ostro!  −3  •  '+cards[e.id].name,1350);tone(180,.32)
- }
  finish();
  if(id===16&&!ended)summonLegend($('[data-key="'+p.board.at(-1).key+'"]'));
  else if(!ended&&c.atk){let el=$('[data-key="'+p.board.at(-1).key+'"]');el?.animate([{opacity:0,transform:'scale(1.4) translateY(15%)'},{opacity:1,transform:'none'}],{duration:285})}
@@ -1216,8 +1236,7 @@ function render(){
  let hero='<button class="chef '+side+extra(p)+'" '+(!p.id?'aria-controls="replies" aria-expanded="'+(!replies.hidden)+'" aria-label="Twoje kwestie • '+heroes[p.hero].name+' • zdrowie '+p.hp+'"':'')+' data-key="'+p.key+'">'+heroArt(p.hero)+'<span class="tag">'+(p.name||cards[p.avatar??p.id].name)+'</span>'+stat('heart',p.hp)+(!p.id&&gestures.some(k=>lines[p.hero][k])?'<i class="talkMark" aria-hidden="true">•••</i>':'')+'</button>';
  let energy='<div class="energy '+side+'" data-info="mana">'+Array.from({length:maxMana()},(_,i)=>'<span class="'+(i<p.mana?'':'empty')+'">'+icon('gem')+'</span>').join('')+'<b>'+p.mana+'/'+maxMana()+'</b></div>';
  let deck='<button aria-label="'+(p.id?'Talia rywala':'Twoja talia')+' i historia ruchów" class="deck '+side+'" data-deck="'+p.id+'">'+back+'<b>'+p.deck.length+'</b></button>';
- let heat='<button data-info="heat" class="heat '+side+'">Na ostro '+[0,1,2].map(i=>'<span class="'+(i<p.heat?'':'empty')+'">'+icon('pepper')+'</span>').join('')+'</button>';
- return row+hero+powerButton(p,side)+energy+deck+heat
+ return row+hero+powerButton(p,side)+energy+deck
  }).join('');
  $('#foehand').innerHTML=P[1].hand.map((id,i)=>back.replace('class="back"','class="back" style="'+fan(i,P[1].hand.length)+'"')).join('');
  let hand=P[0].hand;
@@ -1296,7 +1315,7 @@ function show(html){
  if(preview)cancel();
  tip.innerHTML='';$('#content').innerHTML=html;$('#content').scrollTop=0;$('#close').hidden=ended;$('#close').style.display=ended?'none':'';if(!box.open)box.showModal();
  if($('#home'))$('#home').onclick=()=>menu();
- if($('#new'))$('#new').onclick=()=>{box.close();start()}
+ if($('#new'))$('#new').onclick=()=>{box.close();menu();chooseTraining(true)}
 }
 function deckView(id){
  let p=P[id];
@@ -1309,7 +1328,6 @@ function cancel(){if(preview){preview.classList.remove('preview');preview=null;t
 function hints(el){
  if(el.dataset.power!==undefined)return powerHint(P[+el.dataset.power]);
  if(el.dataset.info==='mana')return ['Energia','Wydajesz ją na karty i moc bohatera. Odnawia się na początku tury.'];
- if(el.dataset.info==='heat')return ['Na ostro','Co trzecia karta zadaje 3 obrażenia wrogiemu kucharzowi.'];
  if(el.dataset.deck)return ['Talia i historia','Kliknij, aby sprawdzić szczegóły.'];
  if(el.dataset.key){
  let t=find(el.dataset.key);if(!t)return;
@@ -1709,7 +1727,7 @@ function menu(problem=''){
  panel.innerHTML='<button id="quick" class="cta">Szybka gra</button><button id="practice" class="alt">Trening z komputerem</button><button class="alt" id="builder">Moje talie</button>'+(problem?'<p id="problem"></p>':'');
  lobbyTools();if(problem)$('#problem').textContent=problem;
  $('#builder').onclick=editDecks;$('#builder').textContent='Talie · '+active().name;
- $('#practice').onclick=()=>{start()};
+ $('#practice').onclick=()=>chooseTraining(false);
  $('#quick').onclick=()=>profile?queue(false):boot();
 }
 function queue(resume){
@@ -2627,6 +2645,56 @@ async function animateStrike(hit,speed=1){
  finally{
  for(const anim of animations)anim.cancel();
  layer.remove();casting=false
+ }
+}
+const sparring=dialogNode('sparring');
+let trainingPair=[0,1],lastChoice=null,trainingResult=null;
+function chooseTraining(repeat){
+ if(sparring.open)return;
+ const choice=repeat&&lastChoice?[...lastChoice]:[profile?.hero??practiceHero,-1];
+ sparring.innerHTML='<button class="dismiss" aria-label="Zamknij">×</button><small>Trening z komputerem</small><h2>Wybierz bohaterów</h2>'+
+ ['Twój bohater','Bohater komputera'].map((title,side)=>
+ '<section><h3>'+title+'</h3><div class="pickLine" role="group" aria-label="'+title+'">'+heroes.map((h,i)=>
+ '<button data-side="'+side+'" data-choice="'+i+'" style="--accent:'+h.color+'">'+heroArt(i)+'<span>'+h.name+'</span></button>').join('')+
+ (side?'<button data-side="1" data-choice="-1" class="dice"><b>?</b><span>Losowy</span></button>':'')+'</div><p class="skillNote"></p></section>').join('')+
+ '<button class="cta" id="startTraining">Rozpocznij trening</button><p class="sparFoot">Ten wybór nie zmienia bohatera w grze online.</p>';
+ function refresh(){
+ for(const b of sparring.querySelectorAll('[data-choice]'))b.setAttribute('aria-pressed',String(choice[+b.dataset.side]===+b.dataset.choice));
+ sparring.querySelectorAll('.skillNote').forEach((el,i)=>{
+ const hero=heroes[choice[i]];
+ el.textContent=hero?hero.power+' · '+hero.cost+' energii — '+hero.text:'Bohatera rywala wylosujemy na początku pojedynku.'
+ })
+ }
+ sparring.querySelector('.dismiss').onclick=()=>sparring.close();
+ sparring.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{
+ choice[+b.dataset.side]=+b.dataset.choice;refresh();sfx('click')
+ });
+ $('#startTraining').onclick=()=>{
+ lastChoice=[...choice];
+ trainingPair=[choice[0],choice[1]===-1?Math.floor(Math.random()*heroes.length):choice[1]];
+ sparring.close();start()
+ };
+ refresh();sparring.showModal();
+ sparring.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+}
+function beginPracticeRecord(){
+ trainingResult=localOnly||!profile||!userKey?null:{
+ protocol:6,op:'practiceResult',token:userKey,run:freshKey(),player:trainingPair[0],bot:trainingPair[1],
+ deck:activeCards(),played:[[],[]]
+ }
+}
+async function finishPracticeRecord(){
+ if(!trainingResult||online)return;
+ const entry=trainingResult;trainingResult=null;
+ entry.outcome=P[0].hp>0?1:P[1].hp>0?-1:0;
+ const body=JSON.stringify(entry);
+ // A retry reuses this match's receipt. The statistics request cannot change a profile.
+ for(let i=0;i<2;i++){
+ try{
+ const response=await fetch('/kebabszton/api',{method:'POST',headers:{'content-type':'application/json'},cache:'no-store',redirect:'error',keepalive:true,body,signal:AbortSignal.timeout(8500)});
+ if(response.ok||response.status<500)return
+ }catch{}
+ if(!i)await sleep(1100)
  }
 }
 boot()</script></body></html>
