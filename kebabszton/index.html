@@ -636,7 +636,33 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 @media(prefers-reduced-motion:reduce){.spellImpact{animation:none}}
 .spellShow .spellBolt{display:grid;place-items:center;color:hsl(var(--h) 95% 27%);font:900 25px/1 Georgia,serif}
 .spellDraw{position:fixed;left:-24px;top:-34px;display:grid;place-items:center;width:48px;height:68px;border:2px solid #ffdc84;border-radius:7px;background:radial-gradient(#9c341e,#411609);box-shadow:0 2px 6px #170305,0 0 15px #65cffa;pointer-events:none;z-index:907}
-.spellDraw svg{width:33px;height:43px}</style>
+.spellDraw svg{width:33px;height:43px}
+#feastScene{position:fixed;inset:0;z-index:940;isolation:isolate;display:grid;place-items:center;overflow:hidden;touch-action:none;background:radial-gradient(ellipse at 50% 44%,#7d300a55,#1506069e 56%,#100301b0);font:700 16px/1.2 var(--body);text-align:center;--dish:min(29svh,48vw,248px);color:#fff3ce}
+#feastScene *{box-sizing:border-box}
+.feastPlate{display:grid;justify-items:center;position:relative;filter:drop-shadow(0 10px 12px #100200a3);width:min(96vw,450px)}
+.feastRing{isolation:isolate;width:var(--dish);height:var(--dish);border-radius:50%;position:relative;background:var(--brass);box-shadow:0 0 0 3px #4e1b06,0 0 0 5px #ffcd67,0 0 15px 7px #ff921cb8,0 0 65px 16px #fc632576;display:grid;place-items:center}
+.feastRing:before,.feastRing:after{content:'';position:absolute;pointer-events:none;border-radius:50%}
+.feastRing:before{inset:-56%;z-index:-1;background:repeating-conic-gradient(#ffbd484f 0deg,transparent 6deg 15deg);mask-image:radial-gradient(circle,#0000 32%,#000 34%,transparent 69%);animation:feastSpin 13s linear infinite}
+.feastRing:after{inset:2%;border:2px dashed #ffe799}
+.feastRing .art{position:absolute;inset:4%;border:3px solid #5b2106;border-radius:50%;box-shadow:inset 0 -18px 22px #21090280}
+.feastLabel{position:relative;z-index:1;margin-top:calc(var(--dish)*-.15);padding:7px 25px;border:2px solid #ffe79a;border-radius:7px 7px 18px 18px;background:linear-gradient(#a33515,#641804 55%,#491107);box-shadow:0 0 0 3px #381101,0 5px 13px #200501c7,inset 0 0 0 2px #feb5445e;font:bold clamp(18px,3.2svh,32px)/1.1 Georgia,serif;color:#fff4bb;text-shadow:0 2px 3px #330d01}
+.feastScore{display:flex;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,#421d0b,#210c04);border:1px solid #da8e33;border-radius:0 0 17px 17px;padding:8px 19px 4px;box-shadow:inset 0 -2px 2px #903305,0 3px 4px #180401}
+.feastScore span{text-transform:uppercase;letter-spacing:1.3px;font-size:clamp(11px,1.8svh,15px)}
+.feastScore strong{min-width:1.12em;color:#ffd56e;text-shadow:0 0 16px #ff790399;font:900 clamp(32px,6svh,56px)/1 var(--bold);font-variant-numeric:tabular-nums}
+.feastStats{display:flex;align-items:stretch;justify-content:center;gap:5px;margin-top:12px;width:100%}
+.feastStats span{display:grid;place-items:center;padding:6px clamp(4px,2.1vw,15px);border:1px solid #b57331;min-width:20%;border-radius:10px;background:#240e06ed;font-size:clamp(11px,3.3vw,15px);white-space:nowrap;box-shadow:inset 0 -2px #ffb13a4a}
+.feastStats span:nth-child(2){border-color:#68c9ec;background:#10273bf5}
+.feastStats span:nth-child(3){border-color:#ec765c;background:#3c120cf5}
+.feastStats b{font-size:clamp(17px,2.8svh,26px);color:#ffdc84}
+.feastTile,.feastCrumb{position:absolute;left:0;top:0;pointer-events:none}
+.feastTile{width:min(13vw,10svh,87px);aspect-ratio:4/5;padding:3px;border:2px solid #ffeb9e;background:var(--brass);border-radius:12%;box-shadow:0 0 2px 2px #3a1704,0 0 20px 4px #ffb52e,0 7px 20px #4c1400;will-change:transform;display:grid;place-items:center}
+.feastTile .art{width:100%;height:100%;border-radius:10%;box-shadow:inset 0 0 0 2px #47210d}
+.feastTile.covered{background:repeating-linear-gradient(45deg,transparent 0 8px,#ffe1a44a 8px 9px),repeating-linear-gradient(-45deg,transparent 0 8px,#ffe1a44a 8px 9px),radial-gradient(#d43f22,#6a0d10)}
+.feastTile svg{width:80%;height:80%}
+.feastCrumb{width:7px;height:5px;border-radius:3px;box-shadow:0 0 6px #ff8e27}
+@keyframes feastSpin{to{transform:rotate(360deg)}}
+@media(max-height:440px){.feastStats{margin-top:5px}.feastStats span{display:flex;gap:8px;padding:3px 9px}.feastScore{padding:5px 10px 1px}.feastLabel{padding:4px 13px}.feastRing{width:min(32svh,135px);height:min(32svh,135px)}}
+@media(prefers-reduced-motion:reduce){.feastRing:before{animation:none}}</style>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
@@ -670,7 +696,7 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 <div id="hand"></div>
 <div id="notice" role="status"></div><div id="tip"></div>
 </main><section id="lobby" aria-label="Menu główne">
- <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.6.2</b></div>
+ <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.6.3</b></div>
  <div class="medals">
   <div class="med" id="leftChef"></div>
   <div class="versus">VS</div>
@@ -682,7 +708,8 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 </section>
 <button id="clock" title="Czas na ruch"></button>
 <dialog id="box"><button id="close" aria-label="Zamknij">×</button><div id="content"></div></dialog>
-<template id="rules"><h2>Jak grać?</h2><h3>Podgląd kart i zaklęcia</h3><p>Najedź na odkrytą kartę, aby przeczytać jej opis. Na telefonie przytrzymaj kartę na stole. Przy zagraniu zaklęcia najpierw zobaczysz kartę i cel, a potem efekt. „Na ostro” to osobna premia za trzecią kartę i działa także przy Obrońcy.</p>
+<template id="rules"><h2>Jak grać?</h2><h3>Licznik uczty</h3><p>Każdy zjedzony kebab zwiększa wynik Kalgona o jeden. Pod sumą zobaczysz, ile zjadł ze stołu, z twojej ręki i z ręki rywala. Karty rywala wylatują z ręki zakryte. Wynik uczty znajdziesz też w historii ruchów po kliknięciu talii.</p>
+<h3>Podgląd kart i zaklęcia</h3><p>Najedź na odkrytą kartę, aby przeczytać jej opis. Na telefonie przytrzymaj kartę na stole. Przy zagraniu zaklęcia najpierw zobaczysz kartę i cel, a potem efekt. „Na ostro” to osobna premia za trzecią kartę i działa także przy Obrońcy.</p>
 <h3>Bohaterowie i moce</h3><p>Kliknij lewy portret w menu, aby wybrać bohatera. W trakcie pojedynku przy portrecie znajdziesz przycisk „Moc”. Raz na turę możesz użyć mocy za 2 energii, a w przypadku gAi Gracjanusza za 5. „Vibe Code” zmienia wybraną wrogą jednostkę w AI Slop 1/1 bez zdolności. Rafenkos usuwa zdolności i wzmocnienia wrogiej jednostki. Wyciszenie wyłącza obronę i ucztę Kalgona. Wybierz moc, potem podświetlony cel. Ponowne kliknięcie mocy anuluje wybór. Moc nie zwiększa licznika „Na ostro”.</p><h3>Monety i kody</h3><p>Za zwycięstwo w szybkiej grze otrzymujesz 25 monet. W treningu nie zdobywasz monet. Nowy profil ma trzy darmowe paczki, kolejne kosztują 100 monet. W menu „Paczki” wpisz kod bonusowy od organizatora. Każdy profil może wykorzystać dany kod tylko raz. Po zebraniu kompletu 17 złotych kart nie trzeba już kupować paczek.</p>
 <h3>Dialogi</h3><p>Przed wymianą kart zobaczysz, kto z kim gra. Możesz pominąć animację. W pojedynku kliknij swój portret, by otworzyć dymki. Witaj, Groźba, Dziękuję i Pochwała działają także podczas tury rywala. Kolejną kwestię możesz wysłać po 4 sekundach. Gdy wybierasz cel karty, kliknięcie portretu nadal służy do gry. W tej wersji nagrania ma gAi Gracjanusz. Część kwestii zawiera wulgaryzmy. Po wyciszeniu dźwięku zostają napisy.</p><p>„Szybka gra” dobiera drugiego gracza online. Macie po 90 sekund na turę. Po odświeżeniu tej samej karty przeglądarki wrócisz do gry. W treningu grasz bez limitu czasu z komputerem.</p><h3>Uczta Kalgona</h3><p>Kalgon jest legendarny. Do talii możesz włożyć jedną kopię. Na początku twojej następnej tury, przed dobraniem karty, zjada wszystkie kebaby ze stołu i z rąk obu graczy. To Rollo, Pancerny Pita i Golem Döner. Karty w obu taliach są bezpieczne. Uczta odbywa się tylko raz, jeśli Kalgon przeżyje. Rywal może go pokonać, zagrać Natalkę lub użyć zaklęcia „Spierdalanie na schodach”.</p>
 <p>Zbij zdrowie wrogiego kucharza do zera. Obaj zaczynacie z 22 punktami zdrowia i pustym stołem. W menu „Talie” możesz zapisać własne zestawy po 20 kart. Przed grą wybierz karty do wymiany. Po dobraniu zamienników odłożone karty wrócą do talii. Online masz 45 sekund na decyzję. Jeśli nie zatwierdzisz wyboru na czas, zachowasz wszystkie karty.</p>
@@ -745,6 +772,37 @@ function spellCue(id,p,e,t){
   killed:id===12&&t.hp<=3,banished:id===17&&(t.id===16||e.hand.length>=7),
   drawn:id===14?Math.min(2,p.deck.length,7-p.hand.length+1):0}
 }
+// Resolve once, before the turn draw. Keep the pre-draw slots for the animation.
+function feast(p,e,say){
+ const chef=p.board.find(u=>u.id===16&&u.hungry&&u.hp>0);
+ if(!chef)return null;
+ chef.hungry=false;
+ const event={chef:chef.key,owner:p.id,table:[],hands:[[],[]],total:0};
+ for(const side of [p,e]){
+ side.board=side.board.filter(u=>{
+ if(!isKebab(u.id))return true;
+ event.table.push({key:u.key,id:u.id,owner:side.id});
+ return false
+ });
+ side.hand=side.hand.filter((id,index)=>{
+ if(!isKebab(id))return true;
+ event.hands[side.id].push({id,index});
+ return false
+ })
+ }
+ event.total=event.table.length+event.hands[0].length+event.hands[1].length;
+ say('Uczta Kalgona! Zjedzone kebaby – '+event.total+' (stół '+event.table.length+', ręce '+(event.total-event.table.length)+')');
+ return event
+}
+// Never include the opponent's hand identities or positions, even after removal.
+function feastView(event,seat){
+ if(!event)return null;
+ return {chef:event.chef,owner:event.owner^seat,total:event.total,afterSpell:event.afterSpell||0,
+ table:event.table.map(u=>({...u,owner:u.owner^seat})),
+ mine:event.hands[seat],theirs:event.hands[1-seat].length}
+}
+function biteGap(n){return Math.min(290,Math.floor(1760/Math.max(1,n-1)))}
+function feastDuration(n){return n?1860+(n-1)*biteGap(n):1250}
 // Hero indices stay identical to the saved profiles. Empty slots are intentional.
 // Record: [audio file stem under voice/, subtitle, milliseconds].
 const gestures=['hi','threat','thanks','well'];
@@ -1153,22 +1211,28 @@ async function think(){
  if(action)await action.go();
  return !!action
 }
-function begin(n){
+async function begin(n){
  turn=n;sel=null;let p=P[n];p.used=false;p.mana=maxMana();p.board.forEach(u=>u.ready=true);
- feast(p,P[1-n],msg=>{log(p,msg);tell(msg,2000)});
+ const meal=feast(p,P[1-n],msg=>log(p,msg));
+ if(meal){
+ const current=epoch;
+ await animateFeast(feastView(meal,0));
+ if(current!==epoch)return;
+ tell('Uczta Kalgona! Zjedzone kebaby – '+meal.total,1800)
+ }
  if(round>1)draw(p);finish()
 }
 async function next(){
  if(turn||ended||box.open||blocking||casting)return;
  if(online)return send('end');
- let token=epoch;tone(460);tell('Ruch rywala',900);begin(1);
+ let token=epoch;tone(460);tell('Ruch rywala',900);await begin(1);
  while(!ended){
  await sleep(900);if(token!==epoch||ended)return;
  if(box.open)continue;
  if(!(await think()))break
  }
  if(token!==epoch||ended)return;
- round++;tell('Twoja tura',1050);tone(720,.23);begin(0)
+ round++;tell('Twoja tura',1050);tone(720,.23);await begin(0)
 }
 function historyHTML(){
  return '<h3>Historia ruchów</h3>'+(historyLog.length?historyLog.map(s=>'<p>'+s+'</p>').join(''):'<p>Jeszcze nie było żadnego ruchu.</p>')
@@ -1291,19 +1355,6 @@ function special(id,p,e,t,say){
  if(id===18&&e.board.some(u=>u.id===16)){
  e.board=e.board.filter(u=>u.id!==16);say('Natalka przegania Kalgona!')
  }
-}
-function feast(p,e,say){
- const k=p.board.find(u=>u.id===16&&u.hungry&&u.hp>0);
- if(!k)return;
- k.hungry=false;
- let eaten=0;
- for(const side of [p,e]){
- const before=side.board.length+side.hand.length;
- side.board=side.board.filter(u=>!isKebab(u.id));
- side.hand=side.hand.filter(id=>!isKebab(id));
- eaten+=before-side.board.length-side.hand.length
- }
- say('Uczta Kalgona! Zjedzone kebaby – '+eaten)
 }
 const deckKey='kebabsztoln.decks.2';
 function starter(){return [2,2,5,5,13,7,7,11,12,12,14,15,3,3,4,4,6,8,10,9]}
@@ -1622,7 +1673,7 @@ function tick(){
  if(mode==='searching'&&$('#elapsed'))$('#elapsed').textContent=timeLabel(Math.floor((Date.now()-searchTime)/1000));
  if(mode==='online'){
  if($('#leftTime'))$('#leftTime').textContent=Math.min(45,Math.max(0,Math.ceil((deadline-Date.now())/1000)))+' s';
- let left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+ let left=Math.min(90,Math.max(0,Math.ceil((deadline-Date.now())/1000)));
  clock.textContent=network?'Łączenie…':timeLabel(left);clock.classList.toggle('last',left<=15)
  }}
 setInterval(tick,250);
@@ -1683,18 +1734,30 @@ async function send(op,extra={}){
  if(resuming&&data.speech)lastRemote=data.speech.at;
  resuming=false;blocking=false;
  }
- if(queued.length){
+ const meal=!fresh&&data.banquet&&data.banquet.chef!==seenChef?data.banquet:null;
+ seenChef=data.banquet?.chef??null;
+ if(queued.length||meal){
  blocking=true;
- try{await animateSpells(queued)}finally{if(generation===serial)blocking=false}
+ try{
+ const prior=meal?queued.filter(x=>x.seq<=meal.afterSpell):queued;
+ if(prior.length)await animateSpells(prior);
+ if(generation!==serial)return;
+ if(meal){
+ await animateFeast(meal);
+ if(generation!==serial)return;
+ const later=queued.slice(prior.length);
+ if(later.length)await animateSpells(later)
+ }
+ }finally{if(generation===serial)blocking=false}
  if(generation!==serial)return
  }
- present(data,intro,queued)
+ present(data,intro,queued,meal)
  }else if(data.status==='same'&&!ended)deadline=Date.now()+data.left;
  if(!resuming&&!ended&&!choosing&&data.speech)receiveCue(data.speech);
  if(mode==='found')return;
  schedule(ended?2500:choosing?1000:turn?1150:Math.min(1800,Math.max(500,deadline-Date.now()+120)))
 }
-function present(data,intro,queued=[]){
+function present(data,intro,queued=[],meal=null){
  const before=turn,oldPlayers=P,wasEnded=ended;
  if(!intro&&P){
  // The spell impact already showed its own numbers. Only display other changes.
@@ -1703,7 +1766,7 @@ function present(data,intro,queued=[]){
  for(const p of data.players)for(const t of all(p)){
  const old=find(t.key);if(old)float(old,t.hp-old.hp-(accounted.get(t.key)||0))
  }
- for(const p of P)for(const t of p.board)if(!data.players[p.id].board.some(u=>u.key===t.key)&&!queued.some(x=>x.key===t.key&&(x.id===17||x.killed)))float(t,-t.hp)
+ for(const p of P)for(const t of p.board)if(!meal?.table.some(u=>u.key===t.key)&&!data.players[p.id].board.some(u=>u.key===t.key)&&!queued.some(x=>x.key===t.key&&(x.id===17||x.killed)))float(t,-t.hp)
  }
  P=data.players;historyLog=data.log;round=data.round;turn=data.turn;sel=null;ended=data.finished;
  screen('online');tick();tell();render();
@@ -2153,5 +2216,111 @@ async function animateSpells(events){
  }
  }catch(err){console.warn('Animacja zaklęcia',err)}
  finally{casting=false}
+}
+let seenChef=null;
+function crunchBite(i){
+ if(!unlock())return;
+ const speed=1+(i%4)*.085;
+ voice(2100*speed,.085,.24,0,'noise',430);
+ voice(1450*speed,.12,.17,.038,'noise',200);
+ voice(248*speed,.15,.28,0,'triangle',72);
+ voice(420*Math.pow(2,Math.min(i,12)/12),.20,.12,.055,'sine')
+}
+function mealSources(meal){
+ const backs=Array.from(document.querySelectorAll('#foehand .back'));
+ const tiles=meal.table.map(u=>({zone:0,id:u.id,owner:u.owner,el:$('[data-key="'+u.key+'"]')}));
+ for(const card of meal.mine){
+ tiles.push({zone:1,id:card.id,owner:0,el:$('#hand [data-idx="'+card.index+'"]')})
+ }
+ // Fly anonymous backs from the edge of the fan. Real enemy hand slots stay private.
+ for(let i=0;i<meal.theirs;i++)tiles.push({zone:2,owner:1,el:backs[backs.length-1-i]});
+ return tiles
+}
+function mealFlight(layer,item,to,delay){
+ const [x,y]=to;
+ const anchor=item.el||$(item.zone?(item.owner?'#foehand':'#hand'):'.row.'+(item.owner?'enemy':'own'));
+ let [sx,sy]=anchor?centerPoint(anchor):[innerWidth/2,item.owner?0:innerHeight];
+ const side=sx<x?-1:1;
+ sy=Math.min(innerHeight-24,Math.max(24,sy));
+ const lift=Math.min(105,innerWidth*.15);
+ const fx=document.createElement('span');
+ fx.className='feastTile'+(item.zone===2?' covered':'');
+ fx.innerHTML=item.zone===2?icon('doner'):art(item.id);
+ layer.append(fx);
+ const pose=(cx,cy,k,r)=>'translate('+cx+'px,'+cy+'px) translate(-50%,-50%) rotate('+r+'deg) scale('+k+')';
+ fx.animate([
+ {transform:pose(sx,sy,.55,-side*10),opacity:0},
+ {transform:pose(sx,sy,1.08,-side*9),opacity:1,offset:.17},
+ {transform:pose((sx+x)/2+side*lift,(sy+y)/2-36,.97,side*17),opacity:1,offset:.58},
+ {transform:pose(x,y,.23,side*32),opacity:.92,offset:.95},
+ {transform:pose(x,y,.04,side*40),opacity:0}
+ ],{duration:500,delay,fill:'both',easing:'ease-in'});
+ if(item.el)item.fade=item.el.animate([{opacity:1},{opacity:0}],{duration:120,delay,fill:'forwards'})
+}
+function biteSparks(layer,[x,y]){
+ for(let i=0;i<9;i++){
+ const a=(i+Math.random()*.75)*Math.PI*2/9;
+ const distance=32+Math.random()*56;
+ const crumb=document.createElement('i');
+ crumb.className='feastCrumb';crumb.style.left=x+'px';crumb.style.top=y+'px';
+ crumb.style.background=['#ffc63d','#ff6834','#fff4ba','#abdf54'][i%4];
+ layer.append(crumb);
+ crumb.animate([{opacity:1,transform:'scale(1.3)'},{opacity:0,transform:'translate('+Math.cos(a)*distance+'px,'+(Math.sin(a)*distance+28)+'px) rotate(310deg) scale(.5)'}],{duration:380,easing:'ease-out',fill:'forwards'})
+ }
+}
+async function animateFeast(meal){
+ if(document.hidden||stage.hidden||box.open)return;
+ casting=true;hideDetails();hideReplies();tell();tip.innerHTML='';
+ const layer=document.createElement('div'),timeouts=[];
+ const motion=!still(),gap=biteGap(meal.total);
+ const wait=Math.min(feastDuration(meal.total),motion?Infinity:1550);
+ let items=[];
+ const later=(fn,ms)=>timeouts.push(setTimeout(fn,ms));
+ try{
+ items=mealSources(meal);
+ layer.id='feastScene';
+ layer.setAttribute('role','status');
+ layer.setAttribute('aria-label','Uczta Kalgona. Zjedzone kebaby – '+meal.total+'. Stół – '+meal.table.length+'. Twoja ręka – '+meal.mine.length+'. Ręka rywala – '+meal.theirs+'.');
+ layer.innerHTML='<div class="feastPlate" aria-hidden="true"><div class="feastRing">'+art(16)+'</div><div class="feastLabel">Uczta Kalgona</div><div class="feastScore"><span>Zjedzone kebaby</span><strong>0</strong></div><div class="feastStats"><span>Stół <b>0</b></span><span>Twoja ręka <b>0</b></span><span>Ręka rywala <b>0</b></span></div></div>';
+ document.body.append(layer);
+ const ring=layer.querySelector('.feastRing'),score=layer.querySelector('strong');
+ const counts=layer.querySelectorAll('.feastStats b');
+ const source=$('[data-key="'+meal.chef+'"]');
+ const [x,y]=centerPoint(ring),to=[x,y+ring.offsetHeight*.19];
+ if(motion){
+ const [sx,sy]=source?centerPoint(source):[x,meal.owner?0:innerHeight];
+ ring.animate([{transform:'translate('+(sx-x)+'px,'+(sy-y)+'px) scale(.35)',opacity:.3},{transform:'scale(1.1)',opacity:1,offset:.8},{transform:'scale(1)'}],{duration:340,easing:'ease-out'});
+ }
+ if(unlock()){voice(120,.42,.3,0,'sine',52);voice(340,.44,.17,0,'noise',1420)}
+ const totals=[0,0,0];
+ function tally(item,i){
+ totals[item.zone]++;
+ counts[item.zone].textContent=totals[item.zone];
+ score.textContent=i+1;
+ if(!motion)return;
+ const duration=Math.min(240,gap);
+ ring.animate([{scale:'1'},{scale:'1.12',offset:.33,filter:'brightness(1.35)'},{scale:'.96',offset:.64},{scale:'1'}],{duration});
+ score.animate([{scale:'1.6',color:'#fff'},{scale:'1',color:'#ffd56e'}],{duration});
+ counts[item.zone].animate([{scale:'1.55',color:'#fff'},{scale:'1'}],{duration});
+ biteSparks(layer,to);crunchBite(i)
+ }
+ items.forEach((item,i)=>{
+ if(!motion){tally(item,i);return}
+ const delay=320+i*gap;
+ mealFlight(layer,item,to,delay);
+ later(()=>tally(item,i),delay+500)
+ });
+ if(meal.total&&motion)later(()=>{
+ fireworks(ring,39,42);
+ if(unlock()){voice(659,.34,.11);voice(988,.42,.1,.095)}
+ },865+(meal.total-1)*gap);
+ if(motion)layer.animate([{opacity:1},{opacity:0}],{delay:wait-180,duration:180,fill:'forwards'});
+ await sleep(wait)
+ }catch(err){console.warn('Uczta Kalgona',err)}
+ finally{
+ timeouts.forEach(clearTimeout);
+ for(const item of items)item.fade?.cancel();
+ layer.remove();casting=false
+ }
 }
 boot()</script></body></html>

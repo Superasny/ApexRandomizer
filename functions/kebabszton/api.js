@@ -47,6 +47,37 @@ function spellCue(id,p,e,t){
   killed:id===12&&t.hp<=3,banished:id===17&&(t.id===16||e.hand.length>=7),
   drawn:id===14?Math.min(2,p.deck.length,7-p.hand.length+1):0}
 }
+// Resolve once, before the turn draw. Keep the pre-draw slots for the animation.
+function feast(p,e,say){
+ const chef=p.board.find(u=>u.id===16&&u.hungry&&u.hp>0);
+ if(!chef)return null;
+ chef.hungry=false;
+ const event={chef:chef.key,owner:p.id,table:[],hands:[[],[]],total:0};
+ for(const side of [p,e]){
+ side.board=side.board.filter(u=>{
+ if(!isKebab(u.id))return true;
+ event.table.push({key:u.key,id:u.id,owner:side.id});
+ return false
+ });
+ side.hand=side.hand.filter((id,index)=>{
+ if(!isKebab(id))return true;
+ event.hands[side.id].push({id,index});
+ return false
+ })
+ }
+ event.total=event.table.length+event.hands[0].length+event.hands[1].length;
+ say('Uczta Kalgona! Zjedzone kebaby – '+event.total+' (stół '+event.table.length+', ręce '+(event.total-event.table.length)+')');
+ return event
+}
+// Never include the opponent's hand identities or positions, even after removal.
+function feastView(event,seat){
+ if(!event)return null;
+ return {chef:event.chef,owner:event.owner^seat,total:event.total,afterSpell:event.afterSpell||0,
+ table:event.table.map(u=>({...u,owner:u.owner^seat})),
+ mine:event.hands[seat],theirs:event.hands[1-seat].length}
+}
+function biteGap(n){return Math.min(290,Math.floor(1760/Math.max(1,n-1)))}
+function feastDuration(n){return n?1860+(n-1)*biteGap(n):1250}
 // Hero indices stay identical to the saved profiles. Empty slots are intentional.
 // Record: [audio file stem under voice/, subtitle, milliseconds].
 const gestures=['hi','threat','thanks','well'];
@@ -173,19 +204,6 @@ function special(id,p,e,t,say){
  if(id===18&&e.board.some(u=>u.id===16)){
  e.board=e.board.filter(u=>u.id!==16);say('Natalka przegania Kalgona!')
  }
-}
-function feast(p,e,say){
- const k=p.board.find(u=>u.id===16&&u.hungry&&u.hp>0);
- if(!k)return;
- k.hungry=false;
- let eaten=0;
- for(const side of [p,e]){
- const before=side.board.length+side.hand.length;
- side.board=side.board.filter(u=>!isKebab(u.id));
- side.hand=side.hand.filter(id=>!isKebab(id));
- eaten+=before-side.board.length-side.hand.length
- }
- say('Uczta Kalgona! Zjedzone kebaby – '+eaten)
 }
 const baseList=()=>[2,2,5,5,13,7,7,11,12,12,14,15,3,3,4,4,6,8,10,9];
 const day=()=>Math.floor(Date.now()/86400000);
@@ -317,7 +335,10 @@ function step(g,seat,m,now){
  if(m.op==='end'){
  say('Koniec tury');g.turn=e.id;if(!g.turn)g.round++;
  e.used=false;e.mana=Math.min(9,g.round);e.board.forEach(u=>u.ready=true);
- feast(e,p,msg=>say(msg,e.id));if(g.round>1)draw(e);g.deadline=now+LIMIT;
+ const meal=feast(e,p,msg=>say(msg,e.id));
+ if(meal)g.banquet={...meal,afterSpell:g.spells?.at(-1)?.seq??0};
+ if(g.round>1)draw(e);
+ g.deadline=now+LIMIT+(meal?feastDuration(meal.total):0);
  }else if(m.op==='power'){
  if(!castPower(p,e,()=>spawn(g,2,seat,false),draw,target))return false;
  say(powerLog(p,target))
@@ -367,7 +388,7 @@ function view(g,seat,v,now){
  hand:i?Array(p.hand.length).fill(null):p.hand,
  deck:i?Array(p.deck.length).fill(null):[...p.deck].sort((a,b)=>a-b)}
  });
- return {status:'match',spells:(g.spells||[]).map(s=>({...s,side:s.side^seat})),reward:g.paid===seat?25:0,opening:g.opening,confirmed:g.ready[seat],players,v,number:g.number,round:g.round,turn:g.turn^seat,left:Math.max(0,g.deadline-now),
+ return {status:'match',banquet:feastView(g.banquet,seat),spells:(g.spells||[]).map(s=>({...s,side:s.side^seat})),reward:g.paid===seat?25:0,opening:g.opening,confirmed:g.ready[seat],players,v,number:g.number,round:g.round,turn:g.turn^seat,left:Math.max(0,g.deadline-now),
  log:g.log.map(([r,s,msg])=>'T'+r+' · '+(s===seat?'Ty':'Rywal')+' — '+msg),finished:g.finished,reason:g.reason,voted:g.votes[seat],invited:g.votes[1-seat]}
 }
 // Dialogue never advances the match revision or overwrites a move in flight.
@@ -457,7 +478,7 @@ async function handle(db,m,token,now){
 export async function onRequest({request,env}){
  const send=(obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'private, no-store'}});
  const db=[env.KEBAB_DB,env.kebab_db,env.kebabszton_alpha,env['kebabszton-alpha']].find(x=>typeof x?.prepare==='function'&&typeof x.batch==='function');
- if(request.method==='GET')return send({version:'0.6.2',d1:!!db});
+ if(request.method==='GET')return send({version:'0.6.3',d1:!!db});
  if(request.method!=='POST'||!request.headers.get('content-type')?.startsWith('application/json'))return send({error:'POST JSON'},405);
  if(!db)return send({error:'binding'},503);
  const raw=await request.text();if(raw.length>32768)return send({error:'size'},413);
