@@ -84,7 +84,14 @@ function strikeCue(u,t,side){
  damage:u.atk,counter:t.atk||0,falls:u.hp<=(t.atk||0),lethal:t.hp<=u.atk}
 }
 function lastCombatSeq(g){
- return Math.max(g.strikes?.at(-1)?.seq??0,g.spells?.at(-1)?.seq??0)
+ return Math.max(g.kalgonExits?.at(-1)?.seq??0,g.strikes?.at(-1)?.seq??0,g.spells?.at(-1)?.seq??0)
+}
+// A transformation keeps the unit key, so compare only keys that still represent Kalgon.
+function kalgonKeys(players){
+ return players.flatMap(p=>p.board.filter(u=>u.id===16).map(u=>u.key))
+}
+function lostKalgon(before,after){
+ return before.some(key=>!after.includes(key))
 }
 // Hero indices stay identical to the saved profiles. Empty slots are intentional.
 // Record: [audio file stem under voice/, subtitle, milliseconds].
@@ -332,6 +339,7 @@ function step(g,seat,m,now){
  }
  if(g.finished)return false;
  if(g.opening&&m.op!=='quit')return replaceHand(g,p,m,now);
+ const beforeKalgon=kalgonKeys(g.p);
  if(m.op==='quit')g.opening=false;
  if(now>=g.deadline||m.op==='quit'){
  let loser=now>=g.deadline?g.turn:seat;
@@ -388,6 +396,11 @@ function step(g,seat,m,now){
  }else return false
  }
  for(const u of g.p)u.board=u.board.filter(x=>x.hp>0);
+ if(lostKalgon(beforeKalgon,kalgonKeys(g.p))){
+ const exits=g.kalgonExits??=[];
+ exits.push({kalgonOut:true,seq:lastCombatSeq(g)+1});
+ if(exits.length>4)exits.shift()
+ }
  g.finished=g.p.some(x=>x.hp<=0);g.log.length=Math.min(80,g.log.length);
  return true
 }
@@ -399,7 +412,7 @@ function view(g,seat,v,now){
  hand:i?Array(p.hand.length).fill(null):p.hand,
  deck:i?Array(p.deck.length).fill(null):[...p.deck].sort((a,b)=>a-b)}
  });
- return {status:'match',strikes:(g.strikes||[]).map(x=>({...x,side:x.side^seat})),banquet:feastView(g.banquet,seat),spells:(g.spells||[]).map(s=>({...s,side:s.side^seat})),reward:g.paid===seat?25:0,opening:g.opening,confirmed:g.ready[seat],players,v,number:g.number,round:g.round,turn:g.turn^seat,left:Math.max(0,g.deadline-now),
+ return {status:'match',kalgonExits:g.kalgonExits||[],strikes:(g.strikes||[]).map(x=>({...x,side:x.side^seat})),banquet:feastView(g.banquet,seat),spells:(g.spells||[]).map(s=>({...s,side:s.side^seat})),reward:g.paid===seat?25:0,opening:g.opening,confirmed:g.ready[seat],players,v,number:g.number,round:g.round,turn:g.turn^seat,left:Math.max(0,g.deadline-now),
  log:g.log.map(([r,s,msg])=>'T'+r+' · '+(s===seat?'Ty':'Rywal')+' — '+msg),finished:g.finished,reason:g.reason,voted:g.votes[seat],invited:g.votes[1-seat]}
 }
 // Dialogue never advances the match revision or overwrites a move in flight.
@@ -489,7 +502,7 @@ async function handle(db,m,token,now){
 export async function onRequest({request,env}){
  const send=(obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'private, no-store'}});
  const db=[env.KEBAB_DB,env.kebab_db,env.kebabszton_alpha,env['kebabszton-alpha']].find(x=>typeof x?.prepare==='function'&&typeof x.batch==='function');
- if(request.method==='GET')return send({version:'0.6.4',d1:!!db});
+ if(request.method==='GET')return send({version:'0.6.5',d1:!!db});
  if(request.method!=='POST'||!request.headers.get('content-type')?.startsWith('application/json'))return send({error:'POST JSON'},405);
  if(!db)return send({error:'binding'},503);
  const raw=await request.text();if(raw.length>32768)return send({error:'size'},413);
