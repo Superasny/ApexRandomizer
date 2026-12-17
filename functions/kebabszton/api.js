@@ -76,11 +76,11 @@ function best(a,score){return a.slice().sort((x,y)=>score(y)-score(x))[0]}
 function classicChoice(p,foe){
  const e=foe,choices=[];
  
- let legal=classicTargets(p,null,e),ready=p.board.filter(u=>u.ready);
+ let legal=classicTargets(p,null,e),ready=p.board.filter(u=>u.ready&&!u.offlineUntil);
  let lethal=legal.includes(e)&&ready.reduce((v,u)=>v+u.atk,0)>=e.hp;
  for(let u of ready){
  for(let t of legal){
- let score=t===e?(lethal?100:2+u.atk*.64+(e.hp<=9?3:0)):(t.hp<=u.atk?4+t.atk:1.6+t.atk*.3)-(t.atk>=u.hp?u.atk*.7:0)-Math.max(0,u.atk-t.hp)*.6;
+ let score=t===e?(lethal?100:2+u.atk*.64+(e.hp<=9?3:0)):(t.hp<=u.atk?4+t.atk:1.6+t.atk*.3)-(retaliation(t)>=u.hp?u.atk*.7:0)-Math.max(0,u.atk-t.hp)*.6;
  choices.push({score,move:{op:'attack',unit:u.key,target:t.key}})
  }}
  p.hand.forEach((id,i)=>{
@@ -103,7 +103,8 @@ function classicChoice(p,foe){
  if(id===22){if(!p.board.length&&(!e.board.length||e.pendingDrink))return;score=4+p.board.length*2+ready.length}
  if(id===23){t=best(classicTargets(p,id,e),x=>x.id===16?100:x.atk+(guardsHero(x)?3:0));score=t.id===16?12:5}
  if(id===24){score=eggValue(p,e);if(score<=0)return}
- choices.push({score,move:{op:'play',index:i,target:t?.key,choice:id===22?cheer(p,e):undefined}})
+ if(id===KOSEL)score+=e.board.length*1.6-ready.length*5;
+ choices.push({score,move:{op:'play',index:i,target:t?.key,choice:id===PAIR?pairStrategy(p,e):id===22?cheer(p,e):undefined}})
  });
  if(!powerBlock(p,e)&&!(p.hero===3&&p.hp<5)){
  const scoreFor=u=>u.hungry?100:p.hero===1?u.atk+u.hp+(guardsHero(u)?4:0):Math.max(0,u.atk-cards[u.id].atk)*2+Math.max(0,u.max-cards[u.id].hp)+(guardsHero(u)?7:0);
@@ -114,17 +115,48 @@ function classicChoice(p,foe){
 }
 // Card 19 remains the non-collectible AI Slop token.
 const DRIVER=25,driveTime=3150;
-const legendary=id=>id===16||id===DRIVER;
+const PAIR=26,KOSEL=27,MIA=28,NEO=29,LOVERS=30,gridTime=3450;
+const legendary=id=>id===16||id===DRIVER||id===KOSEL;
 const cardLimit=id=>legendary(id)?1:2;
-const canAimAt=u=>!!u&&u.id!==DRIVER;
+const canAimAt=u=>!!u&&(u.id!==DRIVER||!!u.offlineUntil);
 const extraCards=[
  ['Stygnące frytki',3,0,0,'Na koniec tej i następnej twojej tury zadaj 1 obrażenie każdemu wrogiemu stronnikowi.'],
  ['Kong Strong',1,0,0,'Daj swojemu stronnikowi +2 ataku do końca tej tury.'],
  ['Snajper wiśniowy',3,0,0,'Daj swoim stronnikom +1/+1. Jako Kondzio dajesz +2/+2 i upijasz się. Przeciw Kondziowi możesz zamiast premii upić go.'],
  ['Żelazna dupa',1,0,0,'Daj swojemu stronnikowi +2 zdrowia. Kalgon dostaje +4.'],
  ['Deszcz jajek',2,0,0,'Zadaj 1 obrażenie wszystkim stronnikom po obu stronach stołu.'],
- ['Spuchlito',5,6,4,'Mam w dupie wszystko. Nie można wskazać go zaklęciem ani mocą bohatera.']
+ ['Spuchlito',5,6,4,'Mam w dupie wszystko. Nie można wskazać go zaklęciem ani mocą bohatera.'],
+ ['Neo z kochanką',4,5,6,'Wybierz Mię 3/1 i Neo 1/5 albo Kochanków 5/6 z 25% szans na utratę ataku.'],
+ ['Kosel Pogromca',7,6,6,'Do końca następnej tury rywala wyłącza wszystkich pozostałych stronników na stole.','Kosel']
 ];
+const duoTokens=[
+ ['Mia',2,3,1,'Jedna z dwóch postaci z karty „Neo z kochanką”.'],
+ ['Neo',2,1,5,'Jedna z dwóch postaci z karty „Neo z kochanką”.'],
+ ['Kochankowie',4,5,6,'Przy każdym ataku mają 25% szans, że się rozkojarzą i nikogo nie uderzą.']
+];
+const sourceCard=id=>id>=MIA&&id<=LOVERS?PAIR:id;
+const canSplit=p=>p.board.length<=3;
+const pairStrategy=(p,e)=>canSplit(p)&&(p.hand.includes(22)||e.board.filter(u=>u.hp<=3).length>=2)?'split':'combo';
+function deploy(id,choice,p,e,create){
+ if(id===KOSEL){
+  for(const u of [...p.board,...e.board]){
+   u.offlineUntil=e.id+1;
+   u.ready=false
+  }
+ }
+ const ids=id!==PAIR?[id]:choice==='split'?[MIA,NEO]:[LOVERS];
+ p.board.push(...ids.map(create))
+}
+function playName(c,choice){
+ if(c.id===PAIR)return c.name+(choice==='split'?' → Mia i Neo':' → Kochankowie');
+ if(c.id===KOSEL)return c.name+' • Awaria sieci do końca tury rywala!';
+ return c.name
+}
+function packPlan(p){
+ const fixed=p.opened===0?[16,17,18]:p.opened===1?[17,18]:[];
+ const pool=cards.filter(c=>collectible(c.id)&&!p.gold.includes(c.id)).map(c=>c.id);
+ return {fixed,pool,count:Math.min(3-fixed.length,pool.length)}
+}
 const collectible=id=>Number.isInteger(id)&&id>=2&&id!==19&&id<20+extraCards.length;
 const collectionSize=17+extraCards.length;
 const isAimed=id=>[12,13,15,17,21,23].includes(id);
@@ -137,6 +169,7 @@ function expansionBlock(id,p,e){
 function legalExpansion(id,p,e,t,choice){
  if(expansionBlock(id,p,e)||isAimed(id)&&!canAimAt(t))return false;
  if(id===21||id===23)return p.board.includes(t);
+ if(id===PAIR)return choice==='combo'||(choice==='split'&&canSplit(p));
  if(id!==22)return true;
  return cherryChoice(p,e)?choice==='drink'||(choice==='buff'&&p.board.length>0):choice==null
 }
@@ -168,6 +201,7 @@ function expansionCue(id,p,e,t,choice){
  id===22&&!drink?p.board.map(u=>waveHit(u,p.hero===3?2:1)):undefined}
 }
 function endEffects(p,e){
+ for(const u of [...p.board,...e.board])if(u.offlineUntil===p.id+1)delete u.offlineUntil;
  p.drunk=false;
  for(const u of p.board)if(u.rushBonus){u.atk-=u.rushBonus;delete u.rushBonus}
  const n=p.fries?.length||0;
@@ -204,7 +238,7 @@ const heroes=[
  {name:'Rafenkos',power:'Wyśmiej chujowy sprzęt',text:'Wycisz wrogą jednostkę. Usuń jej zdolności i wzmocnienia.',cost:2,targeted:true,icon:13,color:'#60ebad'},
  {name:'Kondzio',power:'Zakazany przepis',text:'Dobierz kartę i strać 1 zdrowia.',cost:2,icon:14,color:'#ce8aff'}
 ];
-const guardsHero=u=>!!cards[u.id].guard&&!u.silenced;
+const guardsHero=u=>!!cards[u.id].guard&&!u.silenced&&!u.offlineUntil;
 function powerBlock(p,e){
  const hero=heroes[p.hero];
  if(p.used)return 'Moc wykorzystana w tej turze.';
@@ -224,7 +258,7 @@ function castPower(p,e,summon,drawCard,target){
  if(p.hero===0)p.board.push(summon());
  if(p.hero===1){
  const {key,owner,ready}=target;
- e.board[e.board.indexOf(target)]={id:19,key,owner,ready,atk:1,hp:1,max:1}
+ e.board[e.board.indexOf(target)]={id:19,key,owner,ready,offlineUntil:target.offlineUntil,atk:1,hp:1,max:1}
  }
  if(p.hero===2){
  const base=cards[target.id];
@@ -250,7 +284,7 @@ function spellCue(id,p,e,t,choice){
 }
 // Lineups are identified by their sorted card ids, including duplicate copies.
 const lineup=list=>JSON.stringify([...list].sort((a,b)=>a-b));
-const trainingDeck=[2,25,5,5,17,7,18,11,12,3,4,6,8,16,9,20,21,22,23,24];
+const trainingDeck=[2,25,5,26,17,7,18,27,12,3,4,6,8,16,9,20,21,22,23,24];
 // Each row is a completed game from one seat's perspective. No player names or profile keys.
 const resultsSchema=`CREATE TABLE IF NOT EXISTS ks_results_07(
  receipt TEXT PRIMARY KEY, mode TEXT NOT NULL, hero INTEGER NOT NULL,
@@ -282,7 +316,7 @@ async function recordPractice(db,m){
  const row=await db.prepare('SELECT data FROM kebab_profiles_v1 WHERE id=?').bind(key).first();
  if(!row)return {error:'absent'};
  const profile=JSON.parse(row.data);
- if(!legalDeck(m.deck,profile)||!m.played.every((a,i)=>Array.isArray(a)&&a.length<=20&&a.every(k=>k===2||k===19||(i?trainingDeck:m.deck).includes(k))))return {error:'format'};
+ if(!legalDeck(m.deck,profile)||!m.played.every((a,i)=>Array.isArray(a)&&a.length<=20&&a.every(k=>k===2||k===19||k===MIA||k===NEO||(i?trainingDeck:m.deck).includes(k))))return {error:'format'};
  const receipt=await digest('practice/'+key+'/'+m.run);
  await db.batch([db.prepare(resultsSchema),
  record(db,receipt+'/p','practice',m.player,m.deck,lineupName(profile,m.deck),m.played[0],m.outcome),
@@ -301,7 +335,7 @@ async function readStats(db,m){
  db.prepare('SELECT mode,deck AS item,MIN(label) AS label,'+summary+' FROM ks_results_07 GROUP BY mode,deck ORDER BY n DESC,deck'),
  cardQuery('deck'),cardQuery('played')]);
  return {heroes:byHero.results,decks:byDeck.results,cards:inDeck.results,played:played.results,
- names:cards.map(c=>c.name),characters:heroes.map(h=>h.name)}
+ names:cards.slice(0,MIA).map(c=>c.name),characters:heroes.map(h=>h.name)}
 }
 // Public comparison is deliberately restricted to the two computer seats.
 async function botRates(db){
@@ -349,7 +383,7 @@ function evoPolicy(p,e,round,memory,last,previousEnemy){
  // e is a public view. Never give the policy the rival hand, deck or upcoming draws.
  const moves=[],own=p.board,enemy=e.board;
  const guards=enemy.filter(guardsHero),legal=guards.length?guards:[e,...enemy];
- const ready=own.filter(x=>x.ready),swing=ready.reduce((n,x)=>n+x.atk,0);
+ const ready=own.filter(x=>x.ready&&!x.offlineUntil),swing=ready.reduce((n,x)=>n+x.atk,0);
  const danger=enemy.reduce((n,u)=>n+u.atk,0);
  const phase=round<=3?'early':round<=6?'mid':'late';
  const state=danger>=p.hp?'danger':own.length<enemy.length?'behind':e.hp<=8?'finish':'level';
@@ -366,7 +400,7 @@ function evoPolicy(p,e,round,memory,last,previousEnemy){
  moves.push({move,keys,score:winning?10000+base:score})
  }
  for(const u of ready)for(const t of legal){
- const face=t===e,kill=!face&&u.atk>=t.hp,die=!face&&u.hp<=t.atk;
+ const face=t===e,kill=!face&&u.atk>=t.hp,die=!face&&u.hp<=retaliation(t);
  const tag=face?'face':kill?(die?'trade':'clean'):'chip';
  const base=face?3.1+u.atk*.55+(e.hp<=9?2:0):
  (kill?5+threat(t):2+.46*threat(t))-(die ? .81*u.atk:0)-Math.max(0,u.atk-t.hp)*.38;
@@ -386,6 +420,8 @@ function evoPolicy(p,e,round,memory,last,previousEnemy){
  if(t)keys.push('target/'+id+'/'+(t===p||t===e?'hero':t.id));
  let score=4+c.cost*.75,win=false;
  switch(id){
+ case PAIR:action.choice=pairStrategy(p,e);keys.push('pairMode/'+action.choice);break;
+ case KOSEL:score+=enemy.length*2-ready.length*5;break;
  case 20:
  if(!enemy.length)continue;
  score=2+enemy.reduce((n,u)=>n+(u.hp<=2?3:1),0);break;
@@ -578,7 +614,7 @@ async function evolutionGame(db,m,id,now){
 }
 // Resolve once, before the turn draw. Keep the pre-draw slots for the animation.
 function feast(p,e,say){
- const chef=p.board.find(u=>u.id===16&&u.hungry&&u.hp>0);
+ const chef=p.board.find(u=>u.id===16&&u.hungry&&!u.offlineUntil&&u.hp>0);
  if(!chef)return null;
  chef.hungry=false;
  const event={chef:chef.key,owner:p.id,table:[],hands:[[],[]],total:0};
@@ -608,9 +644,13 @@ function feastView(event,seat){
 function biteGap(n){return Math.max(370,Math.min(590,Math.floor(4100/Math.max(1,n-1))))}
 function feastDuration(n){return n?3540+(n-1)*biteGap(n):2400}
 // Snapshots contain public combatants only. Capture damage before the server removes casualties.
-function strikeCue(u,t,side){
- return {side,source:u.key,target:t.key,id:u.id,hp:u.hp,
- damage:u.atk,counter:t.atk||0,falls:u.hp<=(t.atk||0),lethal:t.hp<=u.atk}
+const distractedLog='Kochankowie się rozkojarzyli! Atak przepada.';
+const retaliation=t=>t.offlineUntil?0:t.atk||0;
+function strikeCue(u,t,side,roll){
+ const distracted=u.id===LOVERS&&!u.silenced&&roll(4)===0;
+ const damage=distracted?0:u.atk,counter=distracted?0:retaliation(t);
+ return {side,source:u.key,target:t.key,id:u.id,hp:u.hp,distracted,
+ damage,counter,falls:u.hp<=counter,lethal:t.hp<=damage}
 }
 function lastCombatSeq(g){
  return Math.max(g.kalgonExits?.at(-1)?.seq??0,g.strikes?.at(-1)?.seq??0,g.spells?.at(-1)?.seq??0)
@@ -707,7 +747,7 @@ async function coupons(db,key,m){
  if(!entry)return {error:'absent'};
  return {profile:normalize(JSON.parse(entry.data)),rev:entry.rev,...(claim?(claim.amount===0?{activated:true}:{added:claim.amount}):{error:'invalidCode'})}
 }
-// Kebabsztołn • alpha 0.11. Cloudflare Pages Function, D1 binding KEBAB_DB.
+// Kebabsztołn • alpha 0.12. Cloudflare Pages Function, D1 binding KEBAB_DB.
 const LIMIT=90000, QUEUE=14000, LIVE=900000, RESULT=120000;
 const init=[
  "CREATE TABLE IF NOT EXISTS kebab_v6(id INTEGER PRIMARY KEY, a TEXT UNIQUE NOT NULL, b TEXT UNIQUE, untilms INTEGER NOT NULL, v INTEGER DEFAULT 0, data TEXT, speech0 TEXT, speech1 TEXT)",
@@ -732,7 +772,7 @@ const cards=[
  ['Kalgon',6,8,7,'Na początku twojej następnej tury zjada wszystkie kebaby ze stołu i z rąk obu graczy.'],
  ['Spierdalanie na schodach',1,0,0,'Usuń wrogiego Kalgona lub cofnij inną wrogą postać na rękę.','Schody'],
  ['Natalka',2,2,3,'Po zagraniu usuwa wrogiego Kalgona.'],
- ['AI Slop',1,1,1,'Twór Vibe Code. Bez zdolności.'],...extraCards
+ ['AI Slop',1,1,1,'Twór Vibe Code. Bez zdolności.'],...extraCards,...duoTokens
 ].map(([name,cost,atk,hp,desc,short],id)=>({name,cost,atk,hp,desc,short:short||name,id,guard:id===6||id===9,fast:id===5||id===8}))
 
 const isKebab=id=>id===4||id===6||id===9;
@@ -744,7 +784,7 @@ function special(id,p,e,t,say){
  if(id===17){
  e.board=e.board.filter(x=>x.key!==t.key);
  if(t.id===16)say('Kalgon zwiał po schodach!');
- else if(e.hand.length<7)e.hand.push(t.id);
+ else if(e.hand.length<7)e.hand.push(t.id===LOVERS?PAIR:t.id);
  else say('Pełna ręka rywala. Karta przepada.')
  }
  if(id===18&&e.board.some(u=>u.id===16)){
@@ -762,15 +802,11 @@ function validBook(b,p){
 function cleanBook(b){return {index:b.index,items:b.items.map(({name,list})=>({name,list}))}}
 function openPack(p){
  if(p.packs<=0||p.gold.length===collectionSize)return false;
- const rewards=[];
- if(p.opened===0){
- for(const id of mix([16,17,18])){p.copies[id]=1;rewards.push({id,gold:false})}
- }else{
- if(p.opened===1)for(const id of [17,18]){p.copies[id]=2;rewards.push({id,gold:false})}
- const eligible=mix(cards.filter(c=>collectible(c.id)).map(c=>c.id).filter(k=>!p.gold.includes(k)));
- while(rewards.length<3&&eligible.length){
- const id=eligible.pop();p.gold.push(id);rewards.push({id,gold:true})
- }
+ const {fixed,pool,count}=packPlan(p);
+ const rewards=fixed.map(id=>({id,gold:false}));
+ for(const id of fixed)p.copies[id]=p.opened+1;
+ for(const id of mix(pool).slice(0,count)){
+  p.gold.push(id);rewards.push({id,gold:true})
  }
  p.lastPack=mix(rewards);p.opened++;p.packs=p.gold.length===collectionSize?0:p.packs-1;return true
 }
@@ -893,7 +929,7 @@ function step(g,seat,m,now){
  }
  beginEffects(e);
  say('Koniec tury');g.turn=e.id;if(!g.turn)g.round++;
- e.used=false;e.mana=Math.min(9,g.round);e.board.forEach(u=>u.ready=true);
+ e.used=false;e.mana=Math.min(9,g.round);e.board.forEach(u=>u.ready=!u.offlineUntil);
  const meal=feast(e,p,msg=>say(msg,e.id));
  if(meal)progress(g,e.id,'kills',meal.table.filter(u=>u.owner===p.id).length);
  if(meal)g.banquet={...meal,afterSpell:lastCombatSeq(g)};
@@ -905,25 +941,26 @@ function step(g,seat,m,now){
  say(powerLog(p,target))
  }else if(m.op==='attack'){
  const u=p.board.find(x=>x.key===m.unit);
- if(!u?.ready||!foes.includes(target))return false;
+ if(!u?.ready||u.offlineUntil||!foes.includes(target))return false;
  if(e.board.some(guardsHero)&&!guardsHero(target))return false;
  const chosen=target;
  target=actualTarget(p,e,chosen,random);
  const missed=target!==chosen;
  const strikes=g.strikes??=[];
- strikes.push({...strikeCue(u,target,seat),missed,seq:lastCombatSeq(g)+1});
+ const hit=strikeCue(u,target,seat,random);
+ strikes.push({...hit,missed,seq:lastCombatSeq(g)+1});
  if(strikes.length>12)strikes.shift();
- u.ready=false;damage(target,u.atk);damage(u,target.atk||0);
+ u.ready=false;damage(target,hit.damage);damage(u,hit.counter);
  progress(g,seat,'attacks');
  if(u.hp<=0)progress(g,e.id,'kills');
- say((missed?'Pijany Kondzio! Zmiana celu • ':'')+cards[u.id].name+' → '+cards[target.id].name+' (−'+u.atk+')')
+ say(hit.distracted?distractedLog:(missed?'Pijany Kondzio! Zmiana celu • ':'')+cards[u.id].name+' → '+cards[target.id].name+' (−'+u.atk+')')
  }else if(m.op==='play'){
  if(!Number.isInteger(m.index))return false;
  const id=p.hand[m.index],c=cards[id];
  if(!c||p.mana<c.cost||(c.atk&&p.board.length>=5))return false;
  if(isAimed(id)&&!classicTargets(p,id,e).includes(target))return false;
  if(!isAimed(id))target=null;
- const choice=id===22?m.choice:undefined;
+ const choice=id===22||id===PAIR?m.choice:undefined;
  if(!legalExpansion(id,p,e,target,choice))return false;
  if(!c.atk){
  const spells=g.spells??=[];
@@ -933,8 +970,14 @@ function step(g,seat,m,now){
  countPlay(g,seat,c);
  if(g.played&&!g.played[seat].includes(id))g.played[seat].push(id);
  p.mana-=c.cost;p.hand.splice(m.index,1);
- say(c.name+(target?' → '+cards[target.id].name:''));
- if(c.atk)p.board.push(spawn(g,id,seat,c.fast));
+ say(playName(c,choice)+(target?' → '+cards[target.id].name:''));
+ if(c.atk)deploy(id,choice,p,e,k=>spawn(g,k,seat,c.fast));
+ if(id===KOSEL){
+  g.deadline+=gridTime;
+  const events=g.spells??=[];
+  events.push({gridDown:true,id,side:seat,seq:lastCombatSeq(g)+1});
+  if(events.length>12)events.shift()
+ }
  if(id===DRIVER)g.deadline+=driveTime;
  if(id===18)progress(g,seat,'kills',e.board.filter(u=>u.id===16).length);
  if(id===17&&(target.id===16||e.hand.length>=7))progress(g,seat,'kills');
@@ -963,7 +1006,7 @@ function view(g,seat,v,now){
  // Remap the current player to the bottom. Never send hidden cards or draw order.
  const players=[seat,1-seat].map((id,i)=>{
  const p=g.p[id];
- return {...p,gold:i?[]:p.gold,id:i,avatar:id,owner:i,board:p.board.map(u=>({...u,owner:i,gilded:p.gold.includes(u.id)})),
+ return {...p,gold:i?[]:p.gold,id:i,avatar:id,owner:i,board:p.board.map(u=>({...u,owner:i,gilded:p.gold.includes(sourceCard(u.id))})),
  hand:i?Array(p.hand.length).fill(null):p.hand,
  deck:i?Array(p.deck.length).fill(null):[...p.deck].sort((a,b)=>a-b)}
  });
@@ -1061,7 +1104,7 @@ async function handle(db,m,token,now){
 export async function onRequest({request,env}){
  const send=(obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'private, no-store'}});
  const db=[env.KEBAB_DB,env.kebab_db,env.kebabszton_alpha,env['kebabszton-alpha']].find(x=>typeof x?.prepare==='function'&&typeof x.batch==='function');
- if(request.method==='GET')return send({version:'0.11.0',d1:!!db});
+ if(request.method==='GET')return send({version:'0.12.0',d1:!!db});
  if(request.method!=='POST'||!request.headers.get('content-type')?.startsWith('application/json'))return send({error:'POST JSON'},405);
  if(!db)return send({error:'binding'},503);
  const raw=await request.text();if(raw.length>32768)return send({error:'size'},413);
