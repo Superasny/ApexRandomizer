@@ -263,7 +263,107 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
  #lobby{gap:2vmin}#panel .cta,#panel .alt{font-size:4vmin;width:55vmin}
  .lobbyTools{font-size:14px}
 }
-@media(prefers-reduced-motion:reduce){.wheel,.wheel:before,#rotor svg{animation:none!important}}</style>
+@media(prefers-reduced-motion:reduce){.wheel,.wheel:before,#rotor svg{animation:none!important}}
+#panel #builder{min-height:0;padding:1.1vmin 2vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:0;font-size:clamp(15px,2.2vmin,22px);background:#341607dd}
+#panel:has(#builder){gap:1.45vmin}
+#book,#opening{width:min(1160px,96vw);max-height:94svh;box-shadow:0 0 0 4px #391305,0 12px 50px #140400;user-select:none;scrollbar-color:#ce8843 #391709}
+#book[open]{display:flex;flex-direction:column;height:min(860px,94svh)}
+#book button:disabled,#opening button:disabled:not(.offer){opacity:.42;filter:grayscale(.4)}
+#book .cta,#opening .cta{font-size:21px;padding:10px 24px;margin:0 4px 8px;letter-spacing:.8px;box-shadow:0 0 0 3px #4e1c06,0 5px 0 2px #9b470c,0 8px 10px #23090299;border-radius:12px}
+#book .cta:disabled:hover{transform:none}
+.booktop,.bookfoot,.size,.quantity,.introHead{display:flex;align-items:center;gap:14px}
+.booktop,.bookfoot{padding:16px 22px;background:#260e09aa}
+.booktop{border-bottom:1px solid #945024}
+.booktop h2{flex:1;margin:0;font-size:30px}
+#book input,#book select,#book .alt{font:bold 16px var(--body);border:1px solid #b57a3c;border-radius:9px;color:#ffe7b0;padding:10px 14px}
+#book select,#book input{min-width:0;background:#251009}
+#book select{max-width:34%}
+#book input{width:100%;margin-top:5px;font-size:18px;color:white}
+#leaveBook{width:36px;font:30px Arial;color:#ffdb91}
+#book button:focus-visible,#book input:focus-visible,#opening button:focus-visible{outline:2px solid #fff9cb;outline-offset:1px}
+.bookbody{display:grid;grid-template-columns:1fr 29%;min-height:0;flex:1}
+.collection,.summary{padding:14px 20px;min-height:0;overflow:auto;scrollbar-width:thin}
+.collection h3{margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;font-size:21px}
+.collection h3 small{font:15px var(--body);color:#f9d5a5}
+#catalog{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding-left:4px}
+#catalog article{display:flex;align-items:center;gap:10px;position:relative;min-height:78px;background:linear-gradient(90deg,#1d0908,#36180f);border:1px solid #87522b;border-radius:12px;padding:6px 9px 6px 6px}
+#catalog .used{border-color:#ce8f48;background:linear-gradient(90deg,#36170d,#4b2010)}
+#catalog .art{width:62px;height:62px;flex:none;border-radius:8px;box-shadow:0 0 0 1px #eeba6b}
+.cost{position:absolute;left:-7px;top:-5px;background:linear-gradient(#14beff,#004fba);text-shadow:0 1px 3px #151524;border-radius:50%;border:2px solid #7ae9ff;box-shadow:0 2px 3px #170805;width:27px;height:27px;color:white;font:bold 17px/23px var(--body);text-align:center}
+.copy{flex:1;line-height:1.17}
+.copy b{font:bold 17px Georgia,serif;color:#ffdf9a}
+.copy small{display:block;font:14px/1.15 var(--body);margin-top:3px}
+.copy em{font-style:normal;font-weight:bold;color:#ffbe72}
+.quantity{gap:4px;font-weight:bold}
+.quantity button{width:30px;height:34px;font:bold 21px Arial;border-radius:7px;background:#230f07;border:1px solid #ba793e;color:#ffe7b3}
+.quantity button[data-add]{background:linear-gradient(#ffdf87,#f09b31);color:#472005}
+.quantity span{width:17px;text-align:center}
+.summary{display:flex;flex-direction:column;background:#210b07a1;border-left:1px solid #945024}
+.summary label{color:#f9d198;font-size:15px}
+.size{justify-content:space-between;margin:14px 0 8px;font-weight:bold;font-size:18px}
+#resetList,#deleteList{color:#ffbf98;text-decoration:underline;font-size:15px}
+#counts{background:#210906;border-radius:8px;height:7px;flex:none;box-shadow:0 1px #d6955144}
+#counts:after{content:'';background:linear-gradient(90deg,#ed8323,#ffdf71);border-radius:8px;display:block;width:var(--fill);height:100%;transition:.15s}
+#picked{flex:1;overflow:auto;padding-right:4px;margin:12px 0;font-size:15px;scrollbar-width:thin}
+#picked button{width:100%;display:flex;align-items:center;gap:10px;font-weight:bold;border-bottom:1px solid #e8ab6129;padding:5px 0}
+#picked strong{margin-left:auto;color:#ffd288}
+#picked span{width:24px;color:#8fdcff}
+#book button:not(:disabled):hover{filter:brightness(1.17);color:white}
+#picked button:hover{background:#713919}
+.bookfoot{border-top:1px solid #945024}
+#hint{flex:1;color:#ffe2ae;font-size:15px}
+#opening{text-align:center;padding:clamp(16px,3vw,40px);overflow:auto;background:radial-gradient(ellipse at 50% 20%,#7d3b1a,#371407 70%)}
+.introHead{justify-content:center;text-transform:uppercase;letter-spacing:1.4px;font-size:14px;font-weight:bold;color:#ffc15b;margin-bottom:10px}
+#leftTime{color:#fff3ca;border:1px solid #b4763b;border-radius:20px;padding:3px 12px;background:#2c100b;font-variant-numeric:tabular-nums}
+#opening h2{font-size:clamp(24px,3vw,40px);padding:0;text-shadow:0 3px 0 #361407}
+#opening p{margin:4px 0;font-size:clamp(15px,1.35vw,19px)}
+#openingCards{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(10px,1.8vw,22px);margin:38px 0 42px}
+.offer{display:flex;flex-direction:column;align-items:center;position:relative;border:3px solid #f4bc62;border-radius:14px;background:radial-gradient(#fff8d8,#e6b66b);box-shadow:0 0 0 3px #321003,0 9px 13px #200501c4;transition:.16s}
+.offer .art{width:100%;aspect-ratio:1;border-radius:11px 11px 0 0}
+.offer strong{width:100%;font:bold clamp(14px,1.45vw,19px) Georgia,serif;padding:7px 0;background:linear-gradient(#6f3112,#331609);border-bottom:2px solid #aa692a;color:#fff4d5}
+.offer small{font:bold clamp(13px,1.18vw,16px)/1.15 var(--body);color:#49220e;margin:auto;padding:8px 4px;text-wrap:balance}
+.offer span{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 10px 5px;font:bold 14px/22px var(--body);color:#672f19}
+.offer span b{font-size:18px}.offer span b:last-child{color:#a1161f}
+.offer .cost{width:40px;height:40px;line-height:36px;font-size:24px;top:-10px;left:-9px}
+.offer em{display:none;position:absolute;top:24%;background:#a62218ee;border:2px solid #ffc988;padding:6px 10px;font:bold 15px var(--body);border-radius:9px;transform:rotate(-8deg)}
+.offer:not(:disabled):hover{transform:translateY(-5px)}
+.offer[aria-pressed=true]{border-color:#ff7048;box-shadow:0 0 0 3px #601405,0 0 22px #ff5b24;transform:translateY(-8px)}
+.offer[aria-pressed=true] .art{filter:brightness(.5) saturate(.35)}
+.offer[aria-pressed=true] em{display:block}
+.accept{display:grid;place-items:center;min-height:55px;color:#ffcb83}
+@media(max-width:1050px){#catalog{grid-template-columns:1fr}.bookbody{grid-template-columns:1fr 36%}}
+@media(max-width:740px){
+.booktop,.bookfoot{flex-wrap:wrap;padding:10px;gap:8px}
+.booktop h2{display:none}
+#book select{flex:1;max-width:none}
+.bookbody{display:flex;flex-direction:column}
+.collection{flex:1;padding:12px}
+.summary{order:-1;display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px;overflow:visible}
+.summary label,#picked{display:none}#book input{margin:0;grid-column:1/3;padding:6px 10px}
+#counts{grid-column:1/3}
+#book .alt,#book select{font-size:14px;padding:8px}
+.size{font-size:16px;margin:0;gap:8px}
+#hint{font-size:13px;flex-basis:100%}.bookfoot{justify-content:space-between}
+#book .cta{font-size:17px;padding:7px 13px}
+#catalog article{gap:6px;padding:5px}
+#catalog .art{width:48px;height:48px}.copy b{font-size:15px}.quantity{gap:1px}.copy small{font-size:13px}
+#openingCards{display:flex;flex-wrap:wrap;justify-content:center;gap:17px 9px;margin:24px 0}
+.offer{width:30%;border-width:2px}
+.offer .cost{width:25px;height:25px;font-size:16px;line-height:21px}
+.offer strong{font-size:13px;padding:4px 0}.offer small{font-size:12px;padding:4px 1px}
+.offer span,.offer span b{font-size:13px;padding:0 3px;line-height:20px}
+.offer em{font-size:12px;padding:4px}.offer .art{aspect-ratio:1.17}
+#opening{padding:16px 10px}
+#opening h2{font-size:22px;margin-bottom:4px}
+#opening .cta{font-size:17px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #lobby{gap:1vmin}#panel:has(#builder){gap:1.5vmin;margin:0}#panel .alt,#panel .cta,#panel #builder{padding:1vmin}
+ #opening{padding:12px}#openingCards{display:grid;grid-template-columns:repeat(5,1fr);margin:16px 0;gap:10px}
+ .offer{width:auto}.offer .art{height:20vh;aspect-ratio:auto;background-size:407% auto}
+ #opening h2{font-size:22px}.introHead{margin:0}.offer .cost{font-size:16px;width:25px;height:25px;line-height:21px}
+}
+@media(prefers-reduced-motion:reduce){.offer,#counts:after{transition:none}}</style>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
@@ -297,7 +397,7 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 <div id="hand"></div>
 <div id="notice" role="status"></div><div id="tip"></div>
 </main><section id="lobby" aria-label="Menu główne">
- <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.1</b></div>
+ <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.2</b></div>
  <div class="medals">
   <div class="med" id="leftChef"></div>
   <div class="versus">VS</div>
@@ -310,7 +410,7 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 <button id="clock" title="Czas na ruch"></button>
 <dialog id="box"><button id="close" aria-label="Zamknij">×</button><div id="content"></div></dialog>
 <template id="rules"><h2>Jak grać?</h2><p>„Szybka gra” dobiera drugiego gracza online. Macie po 90 sekund na turę. Przekroczenie czasu oznacza przegraną. Po odświeżeniu tej samej karty przeglądarki wrócisz do gry. W treningu grasz bez limitu czasu z komputerem.</p>
-<p>Zbij zdrowie wrogiego kucharza do zera. Obaj zaczynacie z 22 punktami zdrowia i trzema postaciami na stole.</p>
+<p>Zbij zdrowie wrogiego kucharza do zera. Obaj zaczynacie z 22 punktami zdrowia i pustym stołem. W menu „Talie” możesz zapisać własne zestawy po 20 kart. Przed grą wybierz karty do wymiany. Po dobraniu zamienników odłożone karty wrócą do talii. Online masz 45 sekund na decyzję. Jeśli nie zatwierdzisz wyboru na czas, zachowasz wszystkie karty.</p>
 <h3>Zagraj kartę</h3>
 <p>Kliknij kartę w ręce. Na ekranie dotykowym pierwsze dotknięcie powiększa kartę, a drugie ją zagrywa. Niebieski kryształ oznacza koszt w energii. W przypadku zaklęcia wybierz podświetlony cel. Kliknij ponownie lub naciśnij Esc, aby anulować wybór.</p>
 <h3>Atakuj</h3>
@@ -319,7 +419,7 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 <h3>Na ostro</h3>
 <p>Co trzecia zagrana karta automatycznie zadaje 3 obrażenia wrogiemu kucharzowi. Papryczki zostają między turami. Obaj macie osobne liczniki.</p>
 <h3>Koniec tury</h3>
-<p>Po twoim ruchu gra rywal. Od drugiej rundy na początku tury dobierasz kartę i odnawiasz energię. Jej limit rośnie co rundę od 4 do 9. Na stole masz 5 miejsc, w ręce 7. Nadmiarowe karty przepadają. Gdy zabraknie kart w talii, każda próba dobrania kosztuje coraz więcej zdrowia.</p>
+<p>Po twoim ruchu gra rywal. Od drugiej rundy na początku tury dobierasz kartę i odnawiasz energię. Jej limit rośnie co rundę od 1 do 9. Na stole masz 5 miejsc, w ręce 7. Nadmiarowe karty przepadają. Gdy zabraknie kart w talii, każda próba dobrania kosztuje coraz więcej zdrowia.</p>
 <p>Kliknij stos kart, by sprawdzić talię i historię ruchów.</p><details><summary>Ilustracje i polecenia</summary><p>Wbudowane narzędzie imagegen. Oba obrazy są osadzone w tym pliku HTML.</p><p>Use case: stylized-concept. A square game sprite atlas, exactly 4 columns by 4 rows (16 square full-bleed paintings, each cell identical size), precise grid edge to edge, no gutters, no outlines between panels, no borders, absolutely NO TEXT or UI. Each square is an independent professional trading card illustration. Original humorous fantasy street food monsters, charismatic expressive faces, spectacular dynamic poses, very high end hand-painted cartoon fantasy concept art, painterly energetic brushwork, strong dark contours and deep rich shadows, brilliant colorful atmospheric magic backlighting, detailed and readable bold silhouettes. Each face centered in its own tile, close up busts, fills 80%, strong color contrast, crisp. The characters below are in reading order.  Top row: 1. big friendly grinning heroic muscular male kebab chef, short dark beard white chef hat teal vest on cyan burst background. 2. evil rival kebab chef, fierce scowl, bushy curled black moustache, red fez hat, red outfit, orange flames behind. 3. cute angry little round fried brown falafel ball monster with leafy eyebrows and fists charging through green magic. 4. an anthropomorphic purple onion wizard with long white beard, fierce glowing eyes summoning violet lightning against dark purple sky. Second row: 1. fierce anthropomorphic grilled kebab wrap warrior, tortilla face filled with roasted meat salad, red headband blowing, forest green background. 2. laughing cartoon red box of french fries with sunglasses, high speed yellow streaks on red. 3. a huge round anthropomorphic golden toasted pita bread knight in heavy blue steel armor and helmet with round shield, blue magic background. 4. mischievous ivory garlic bulb healer with green sprout hat, magical turquoise glow. Third row: 1. ferocious muscular red chili pepper demon with horns and grin surrounded by inferno. 2. towering massive brown stacked doner kebab meat golem with glowing orange cracks and blazing eyes against volcanic smoke. 3. regal crowned golden crispy roast chicken king with purple cape, rich purple and gold. 4. sneaky green pickle rogue with hood, green swirling magic. Bottom row: 1. magical splash of fiery orange red hot sauce bursting out of tilted red sauce squeeze bottle, brilliant orange sparks. 2. delicious white garlic sauce swirling over a blue bowl with garlic cloves, luminous blue magic ribbons. 3. an arcane open magical recipe book glowing gold floating surrounded with radiant sparks on purple. 4. A giant glowing cheese wedge melting with golden magic stars against teal. Keep exact 4x4 grid. No typography.</p><p>Use case: stylized-concept. A wide 16:9 horizontal video game background, edge-to-edge orthographic flat lay looking directly DOWN on a rustic DARK warm brown plank tabletop in a fantasy kebab shop. Premium digital hand-painted fantasy cartoon game environment, chunky carved forms, deep aubergine dark occlusion shadows, glowing warm directional amber rim light, tactile painterly bevels and brush strokes, enticing saturated food, finely crafted, beautiful. Entire image filled by wood table with broad HORIZONTAL reddish walnut planks, deep grain and worn nicks in subtle contrast softly lit by warm light, dark enough to show game pieces later. The entire middle 74% of the width MUST be blank clean uninterrupted dark wood from top to bottom. Props cluster tightly ONLY at extreme far left and far right margins, partially cropped out by sides. Top left corner a red and ivory checkered cloth folded diagonally behind a delicious half unwrapped doner kebab wrap with sliced browned meat red tomato green lettuce and white garlic sauce, at the edge cut off. Bottom left a few sliced purple onion rings, fresh parsley, crispy fries spilling out of a tilted red paper carton; top right corner a metal bowl of glowing red chili dip, a bowl of white garlic sauce, two curled red chili peppers and parsley leaves; bottom right edge stack of grilled round pita flatbreads with toast marks, ripe tomatoes, red checkered cloth under them. Just a few crumbs and peppercorns at edges. Props limited to OUTERMOST left and right 13% of canvas, fully empty middle. No characters, no faces, no writing or letters, no watermark, no UI elements, no cards, no symbols, no lines or markings except wood planks. Full bleed landscape.</p></details></template>
 <script>'use strict';
 const $=s=>document.querySelector(s), arena=$('#arena'),box=$('#box'),notice=$('#notice'),tip=$('#tip');
@@ -364,16 +464,18 @@ function log(p,msg){
  historyLog.unshift('T'+round+' · '+(p.id?'Rywal':'Ty')+' — '+msg)
 }
 const unit=(id,owner,ready=true)=>({id,owner,key:'u'+(++uid),hp:cards[id].hp,max:cards[id].hp,atk:cards[id].atk,ready});
+
 function player(id){
- let board=id?[11,6,3]:[2,4,7],hand=id?shuffle([5,12,4,11,8,7,15,3]).slice(0,5):first?[5,12,6,15,10]:[5,12,6,...shuffle([2,3,4,7,8,9,10,11,14,15]).slice(0,2)];
- let deck=cards.slice(2).flatMap(c=>[c.id,c.id]);
- for(let k of [...board,...hand])deck.splice(deck.indexOf(k),1);
- return {id,owner:id,key:'h'+id,hp:22,max:22,board:board.map(c=>unit(c,id)),hand,deck:shuffle(deck),heat:0,mana:4,fatigue:0}
+ const deck=shuffle(id?starter():activeCards());
+ const hand=deck.splice(0,5);
+ const p={id,owner:id,key:'h'+id,hp:22,max:22,board:[],hand,deck,heat:0,mana:1,fatigue:0};
+ if(id)exchange(p,hand.flatMap((k,i)=>cards[k].cost>=4||k===13?[i]:[]));
+ return p
 }
 function start(){
- epoch++;P=[player(0),player(1)];first=false;round=1;turn=0;sel=null;ended=false;historyLog=[];tell();tip.innerHTML='';render()
+ epoch++;P=[player(0),player(1)];first=false;round=1;turn=0;sel=null;ended=false;historyLog=[];tell();tip.innerHTML='';render();openHand(false,true)
 }
-const all=p=>[p,...p.board], find=key=>P.flatMap(all).find(u=>u.key===key),maxMana=()=>Math.min(9,round+3);
+const all=p=>[p,...p.board], find=key=>P.flatMap(all).find(u=>u.key===key),maxMana=()=>Math.min(9,round);
 function targets(p,id){
  let e=P[1-p.id];
  if(id===12)return all(e);
@@ -602,9 +704,143 @@ box.oncancel=e=>{if(ended)e.preventDefault()};
 box.onclick=e=>{if(e.target===box&&!ended){let r=box.getBoundingClientRect();if(e.clientX<r.x||e.clientX>r.right||e.clientY<r.y||e.clientY>r.bottom)box.close()}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.open)cancel()});
 
+const deckKey='kebabsztoln.decks.2';
+function starter(){return [2,2,5,5,13,7,7,11,12,12,14,15,3,3,4,4,6,8,10,9]}
+function validList(a){return Array.isArray(a)&&a.length===20&&a.every(k=>Number.isInteger(k)&&cards[k]?.cost&&a.filter(x=>x===k).length<=2)}
+function readBook(){
+ try{
+ const b=JSON.parse(localStorage.getItem(deckKey));
+ if(b&&Array.isArray(b.items)&&Number.isInteger(b.index)&&b.items[b.index]&&b.items.every(x=>typeof x.name==='string'&&validList(x.list)))return b
+ }catch{}
+ return {index:0,items:[{name:'Klasyk',list:starter()}]}
+}
+let book=readBook(),draft,index,choosing=false,picks=new Set();
+const active=()=>book.items[book.index],activeCards=()=>[...active().list];
+function dialogNode(id){const el=document.createElement('dialog');el.id=id;document.body.append(el);return el}
+const editor=dialogNode('book'),opening=dialogNode('opening');
+const catalog=cards.slice(2).sort((a,b)=>a.cost-b.cost||a.name.localeCompare(b.name,'pl'));
+function count(id){return draft.list.filter(k=>k===id).length}
+function editDecks(){
+ editor.innerHTML=`<div class="booktop"><h2>Moje talie</h2><select id="saved" aria-label="Wybierz talię"></select><button class="alt" id="create">+ Nowa talia</button><button id="leaveBook" aria-label="Zamknij edytor">×</button></div>
+ <div class="bookbody">
+ <section class="collection"><h3>Kolekcja <small>Do 2 kopii jednej karty</small></h3><div id="catalog"></div></section>
+ <section class="summary"><label for="deckName">Nazwa talii</label><input id="deckName" maxlength="24" autocomplete="off" placeholder="Wpisz nazwę">
+ <div class="size"><span id="howmany"></span><button id="resetList">Wyczyść</button></div>
+ <div id="counts"></div><div id="picked"></div>
+ <button id="auto" class="alt">Uzupełnij talię</button></section>
+ </div><div class="bookfoot"><span id="hint" role="status"></span><button id="deleteList">Usuń talię</button><button class="cta" id="use">Zapisz i wybierz</button></div>`;
+ $('#catalog').innerHTML=catalog.map(c=>`<article data-item="${c.id}">${art(c.id)}<b class="cost">${c.cost}</b><div class="copy"><b>${c.name}</b><small>${c.atk?'<em>'+c.atk+' / '+c.hp+'</em> ':''}${c.desc}</small></div>
+ <div class="quantity"><button data-less="${c.id}" aria-label="Usuń kopię — ${c.name}">−</button><span>0</span><button data-add="${c.id}" aria-label="Dodaj — ${c.name}">+</button></div></article>`).join('');
+ const load=i=>{
+ index=i;
+ draft=i<0?{name:'Talia '+(book.items.length+1),list:[]}:{name:book.items[i].name,list:[...book.items[i].list]};
+ $('#deckName').value=draft.name;
+ $('#saved').replaceChildren(...book.items.map((d,k)=>new Option((k===book.index?'✓ ':'')+d.name,k)));
+ if(i<0)$('#saved').add(new Option('Nowa talia',-1));
+ $('#saved').value=String(i);
+ $('#deleteList').hidden=i<0||book.items.length===1;
+ paint()
+ };
+ function dirty(){
+ return index<0?draft.list.length>0:$('#deckName').value!==draft.name||JSON.stringify(draft.list)!==JSON.stringify(book.items[index].list)
+ }
+ const leave=()=>!dirty()||confirm('Porzucić niezapisane zmiany?');
+ $('#leaveBook').onclick=()=>{if(leave())editor.close()};
+ editor.oncancel=e=>{if(!leave())e.preventDefault()};
+ $('#saved').onchange=e=>{if(leave())load(+e.target.value);else e.target.value=String(index)};
+ $('#create').onclick=()=>{if(leave()){load(-1);$('#deckName').select()}};
+ $('#deckName').oninput=paint;
+ $('#resetList').onclick=()=>{draft.list=[];paint()};
+ $('#auto').onclick=()=>{
+ const order=[...starter(),...shuffle(catalog.flatMap(c=>[c.id,c.id]))];
+ for(const k of order)if(draft.list.length<20&&count(k)<2)draft.list.push(k);
+ paint()
+ };
+ editor.onclick=e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+ if(b.dataset.add){const k=+b.dataset.add;if(count(k)<2&&draft.list.length<20)draft.list.push(k)}
+ else if(b.dataset.less){const i=draft.list.indexOf(+b.dataset.less);if(i>=0)draft.list.splice(i,1)}
+ else return;
+ tone(500,.08);paint()
+ };
+ $('#deleteList').onclick=()=>{
+ if(index<0||book.items.length<2||!confirm('Usunąć talię „'+draft.name+'”?'))return;
+ book.items.splice(index,1);
+ if(index===book.index)book.index=0;else if(index<book.index)book.index--;
+ persist()
+ };
+ $('#use').onclick=()=>{
+ const name=$('#deckName').value.trim();
+ if(!name||!validList(draft.list))return;
+ book.index=index<0?book.items.length:index;
+ book.items[book.index]={name,list:[...draft.list]};
+ persist()
+ };
+ function persist(){
+ let msg='';
+ try{localStorage.setItem(deckKey,JSON.stringify(book))}catch{msg='Pamięć przeglądarki jest wyłączona. Talia działa do odświeżenia.'}
+ editor.close();menu(msg);tone(720,.2)
+ }
+ function paint(){
+ const n=draft.list.length,full=n===20;
+ $('#howmany').textContent=n+' / 20 kart';
+ $('#counts').style.setProperty('--fill',n*5+'%');
+ $('#resetList').disabled=!n;$('#auto').disabled=full;
+ const name=$('#deckName').value.trim();
+ const duplicate=book.items.some((x,i)=>i!==index&&x.name.toLowerCase()===name.toLowerCase());
+ $('#use').disabled=!full||!name||duplicate;
+ $('#hint').textContent=!name?'Wpisz nazwę talii.':duplicate?'Wybierz inną nazwę.':!full?'Brakuje kart – '+(20-n):'Talia będzie aktywna w obu trybach. Zapis na tym urządzeniu.';
+ $('#picked').innerHTML=catalog.filter(c=>count(c.id)).map(c=>`<button data-less="${c.id}" title="Usuń jedną kopię"><span>${c.cost}</span>${c.name}<strong>×${count(c.id)}</strong></button>`).join('')||'<p>Dodaj karty przyciskiem + lub uzupełnij talię automatycznie.</p>';
+ for(const c of catalog){
+ const el=$('[data-item="'+c.id+'"]'),num=count(c.id);
+ el.classList.toggle('used',num>0);
+ el.querySelector('span').textContent=num;
+ el.querySelector('[data-add]').disabled=full||num>=2;el.querySelector('[data-less]').disabled=num===0
+ }
+ }
+ load(book.index);editor.showModal();
+}
+function exchange(p,indices){
+ const back=indices.map(i=>p.hand[i]);
+ for(const i of indices)p.hand[i]=p.deck.pop();
+ if(back.length)p.deck=shuffle(p.deck.concat(back));
+}
+function hideHand(){choosing=false;picks.clear();opening.close()}
+opening.oncancel=e=>e.preventDefault();
+function openHand(confirmed,fresh){
+ if(fresh||confirmed)picks.clear();choosing=true;
+ opening.innerHTML=`<div class="introHead"><span>${turn?'Rywal zaczyna':'Zaczynasz pojedynek'}</span>${online?'<b id="leftTime"></b>':''}</div>
+ <h2>${confirmed?'Ręka gotowa':'Wybierz karty do wymiany'}</h2>
+ <p>${confirmed?'Czekamy na decyzję rywala.':'Zaznacz dowolne karty lub zatrzymaj wszystkie. Zaczynasz z 1 energią.'}</p>
+ <div id="openingCards">${P[0].hand.map((id,i)=>{
+ const c=cards[id];
+ return `<button class="offer" data-pick="${i}" aria-pressed="false" ${confirmed?'disabled':''}>${art(id)}<b class="cost">${c.cost}</b>
+ <strong>${c.name}</strong><small>${c.desc}</small>
+ <span>${c.atk?'<b>★ '+c.atk+'</b><b>♥ '+c.hp+'</b>':'Zaklęcie'}</span><em>Wymień</em></button>`
+ }).join('')}</div>
+ <div class="accept">${confirmed?'<b>Oczekiwanie na rywala…</b>':'<button id="accept" class="cta"></button>'}</div>`;
+ function mark(){
+ opening.querySelectorAll('.offer').forEach((el,i)=>el.setAttribute('aria-pressed',String(picks.has(i))));
+ $('#accept').textContent=picks.size?'Wymień ('+picks.size+')':'Zatrzymaj wszystkie'
+ }
+ if(!confirmed){
+ mark();
+ opening.onclick=async e=>{
+ if(blocking)return;
+ const el=e.target.closest('[data-pick]');
+ if(el){const i=+el.dataset.pick;if(picks.has(i))picks.delete(i);else picks.add(i);mark();tone(400,.08)}
+ else if(e.target.closest('#accept')){
+ if(online){await send('choose',{indices:[...picks]});if(network&&choosing)opening.querySelector('p').textContent='Połączenie przerwane. Sprawdź wybór po wznowieniu.'}
+ else{exchange(P[0],[...picks]);hideHand();render();tell('Twoja tura');tone(720)}
+ }
+ }
+ }else opening.onclick=null;
+ if(!opening.open)opening.showModal();tick()
+}
 const stage=$('#stage'),lobby=$('#lobby'),panel=$('#panel'),clock=$('#clock');
 let online=false,ticket='',version=-1,deadline=0,searchTime=0,pollTimer,blocking=false,network=false,mode='menu',matchNumber=0,stopped=false,serial=0;
-const storageKey='kebab-online-v1';
+const storageKey='kebab-online-v2';
 function saveTicket(id){
  ticket=id;
  try{if(id)sessionStorage.setItem(storageKey,id);else sessionStorage.removeItem(storageKey)}catch{}
@@ -618,10 +854,11 @@ function screen(which){
  lobby.className=which
 }
 function menu(problem=''){
- serial++;epoch++;clearTimeout(pollTimer);saveTicket('');online=false;blocking=false;network=false;stopped=false;
+ hideHand();serial++;epoch++;clearTimeout(pollTimer);saveTicket('');online=false;blocking=false;network=false;stopped=false;
  version=-1;ended=false;matchNumber=0;sel=null;preview=null;box.close();tell();screen('menu');chefs();
- panel.innerHTML='<button id="quick" class="cta">Szybka gra</button><button id="practice" class="alt">Trening z komputerem</button>'+(problem?'<p id="problem"></p>':'');
+ panel.innerHTML='<button id="quick" class="cta">Szybka gra</button><button id="practice" class="alt">Trening z komputerem</button><button class="alt" id="builder">Moje talie</button>'+(problem?'<p id="problem"></p>':'');
  if(problem)$('#problem').textContent=problem;
+ $('#builder').onclick=editDecks;$('#builder').textContent='Talie · '+active().name;
  $('#practice').onclick=()=>{screen('bot');start();tone(620)};
  $('#quick').onclick=()=>queue(false);
 }
@@ -637,6 +874,7 @@ function timeLabel(seconds){return Math.floor(seconds/60)+':'+String(seconds%60)
 function tick(){
  if(mode==='searching'&&$('#elapsed'))$('#elapsed').textContent=timeLabel(Math.floor((Date.now()-searchTime)/1000));
  if(mode==='online'){
+ if($('#leftTime'))$('#leftTime').textContent=Math.max(0,Math.ceil((deadline-Date.now())/1000))+' s';
  let left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
  clock.textContent=network?'Łączenie…':timeLabel(left);clock.classList.toggle('last',left<=15)
  }}
@@ -647,7 +885,7 @@ function schedule(ms){
 }
 async function send(op,extra={}){
  if(!ticket||blocking)return;
- const generation=serial,body=JSON.stringify({op,v:version,token:ticket,...extra});
+ const generation=serial,body=JSON.stringify({op,v:version,token:ticket,protocol:2,number:matchNumber,deck:op==="join"?activeCards():undefined,...extra});
  const lock=op!=='poll';if(lock)blocking=true;
  clearTimeout(pollTimer);
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),7500);
@@ -672,6 +910,7 @@ async function send(op,extra={}){
  if(!lock&&blocking)return;
  if(stopped&&op!=='cancel')return send('cancel');
  network=false;
+ if(data.status==='invalid')return menu('Wybierz prawidłową talię.');
  if(data.status==='gone'){
  if(ended){clearTimeout(pollTimer);if($('#rematch')){$('#rematch').disabled=true;$('#rematch').textContent='Rewanż wygasł'}return}
  if(mode==='searching'&&!stopped&&op==='poll'&&version<0&&Date.now()-searchTime>8000)return send('join');
@@ -694,7 +933,7 @@ async function send(op,extra={}){
  present(data,intro)
  }else if(data.status==='same'&&!ended)deadline=Date.now()+data.left;
  if(mode==='found')return;
- schedule(ended?2500:turn?1150:Math.min(3900,Math.max(500,deadline-Date.now()+120)))
+ schedule(ended?2500:choosing?1000:turn?1150:Math.min(3900,Math.max(500,deadline-Date.now()+120)))
 }
 function present(data,intro){
  const before=turn;
@@ -706,6 +945,8 @@ function present(data,intro){
  }
  P=data.players;historyLog=data.log;round=data.round;turn=data.turn;sel=null;ended=data.finished;
  screen('online');tick();tell();render();
+ if(data.opening){openHand(data.confirmed,intro);return}
+ if(choosing){hideHand();intro=true}
  if(ended){
  const won=P[0].hp>0,draw=!won&&P[1].hp<=0;
  show('<div class="result">'+art(P[won?0:1].avatar)+'<h2>'+(draw?'Remis!':won?'Wygrana!':'Przegrana')+'</h2><p>'+data.reason+' Liczba rund — '+round+'</p><button class="cta" id="rematch">'+(data.voted?'Czekam na rywala…':data.invited?'Przyjmij rewanż':'Rewanż')+'</button><button class="alt" id="home">Menu główne</button></div>'+historyHTML());
