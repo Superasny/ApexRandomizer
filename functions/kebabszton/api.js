@@ -1,3 +1,117 @@
+// The sprite index is the stable cosmetic ID. Unlocks are derived from finished-game counters.
+const winterTasks=[
+ [9,'back',0,'Lodowy rożen','first',1,'Ukończ pojedynek'],
+ [8,'card',2,'Śnieżna kula','kills',5,'Pokonaj 5 wrogich stronników'],
+ [1,'hero',3,'Wiśniowy książę','spells',10,'Zagraj 10 zaklęć'],
+ [7,'card',5,'Na stoku','fast',5,'Zagraj 5 stronników z Szarżą'],
+ [0,'hero',0,'Wilczy szaman','units',20,'Zagraj 20 stronników'],
+ [10,'back',0,'Rubinowe wiśnie','energy',150,'Wydaj 150 energii'],
+ [6,'card',4,'Ninja lodowca','kebabs',10,'Zagraj 10 kebabów'],
+ [3,'hero',2,'Polarny serwis','attacks',30,'Wykonaj 30 ataków stronnikami'],
+ [5,'card',18,'Tarcza zamieci','guards',8,'Zagraj 8 Obrońców'],
+ [2,'hero',1,'Mag zorzowy','powers',15,'Użyj mocy bohatera 15 razy'],
+ [11,'back',0,'Szmaragdowa korona','games',10,'Ukończ 10 pojedynków'],
+ [4,'card',16,'Król mrozu','wins',5,'Wygraj 5 pojedynków']
+].map(([id,type,target,name,key,goal,task])=>({id,type,target,name,key,goal,task}));
+const winterItem=id=>winterTasks.find(r=>r.id===id);
+const winterOwns=(p,r)=>!!(r&&p?.winter&&p.winter[r.key]>=r.goal);
+const winterLevel=p=>winterTasks.filter(r=>winterOwns(p,r)).length;
+function worn(p){
+ return (p?.looks||[]).filter(id=>winterOwns(p,winterItem(id)))
+}
+function changeLook(p,id){
+ const r=winterItem(id);
+ if(!winterOwns(p,r))return false;
+ const current=worn(p);
+ p.looks=current.filter(k=>k!==id&&(r.type!=='back'||winterItem(k).type!=='back'));
+ if(!current.includes(id))p.looks.push(id);
+ return true
+}
+// Match state belongs to the server. Never import counters or cosmetic selections from a move.
+function progress(g,seat,key,n=1){
+ const entry=g.lists[seat^g.swap];
+ if(!entry?.season)return;
+ const tally=entry.tally??={};
+ tally[key]=(tally[key]||0)+n
+}
+function countPlay(g,seat,c){
+ progress(g,seat,'energy',c.cost);
+ progress(g,seat,c.atk?'units':'spells');
+ if(c.guard)progress(g,seat,'guards');
+ if(c.fast)progress(g,seat,'fast');
+ if(isKebab(c.id))progress(g,seat,'kebabs')
+}
+function winterWrite(db,writes,g,seat,guard,args){
+ const info=g.lists[seat^g.swap];
+ if(!info?.season||!info.account)return;
+ // No training progress for abandoned games, no credit to a player who left PvP.
+ if(g.reason&&g.p[seat].hp<=0)return;
+ progress(g,seat,'games');progress(g,seat,'first');
+ if(g.p[seat].hp>0&&g.p[1-seat].hp<=0)progress(g,seat,'wins');
+ const tasks=winterTasks.filter(r=>info.tally[r.key]>0);
+ const parts=tasks.map(({key,goal})=>"'$.winter."+key+"',min("+goal+",coalesce(json_extract(data,'$.winter."+key+"'),0)+?)");
+ writes.push(db.prepare("UPDATE kebab_profiles_v1 SET rev=rev+1,data=json_set(data,"+parts.join(',')+") WHERE id=? AND json_type(data,'$.winter')='object' AND EXISTS ("+guard+")")
+ .bind(...tasks.map(r=>info.tally[r.key]),info.account,...args))
+}
+function classicTargets(p,id,foe){
+ if(id==='power')return foe.board;
+ let e=foe;
+ if(id===12)return offensiveTargets(e);
+ if(id===13)return [p,...p.board].filter(t=>t.hp<t.max);
+ if([15,21,23].includes(id))return p.board;
+ if(id===17)return e.board;
+ let guards=e.board.filter(guardsHero);
+ return guards.length?guards:[e,...e.board]
+}
+function classicBlock(p,id,foe){
+ let c=cards[id];
+ if(c.cost>p.mana)return 'Brakuje energii.';
+ if(c.atk&&p.board.length>=5)return 'Na stole jest już 5 postaci.';
+ if(id===17&&!classicTargets(p,17,foe).length)return 'Na stole nie ma wrogich postaci.';
+ if(id===13&&!classicTargets(p,id,foe).length)return 'Wszyscy mają pełne zdrowie.';
+ if(id===15&&!p.board.length)return 'Najpierw wystaw postać.';
+ return expansionBlock(id,p,foe)
+}
+function best(a,score){return a.slice().sort((x,y)=>score(y)-score(x))[0]}
+function classicChoice(p,foe){
+ const e=foe,choices=[];
+ 
+ let legal=classicTargets(p,null,e),ready=p.board.filter(u=>u.ready);
+ let lethal=legal.includes(e)&&ready.reduce((v,u)=>v+u.atk,0)>=e.hp;
+ for(let u of ready){
+ for(let t of legal){
+ let score=t===e?(lethal?100:2+u.atk*.64+(e.hp<=9?3:0)):(t.hp<=u.atk?4+t.atk:1.6+t.atk*.3)-(t.atk>=u.hp?u.atk*.7:0)-Math.max(0,u.atk-t.hp)*.6;
+ choices.push({score,move:{op:'attack',unit:u.key,target:t.key}})
+ }}
+ p.hand.forEach((id,i)=>{
+ if(classicBlock(p,id,e))return;
+ let t,score=4+cards[id].cost*.72;
+ if(id===12){
+ t=best(classicTargets(p,id,e),x=>x===e?(e.hp<=3?120:2):x.hp<=3?4+x.atk:x.atk*.5);
+ score=t===e?(e.hp<=3?120:2.6):9
+ }
+ if(id===15){t=best(p.board,x=>(x.ready?5:0)+x.hp);score=t.ready?9:4}
+ if(id===13){t=best(classicTargets(p,id,e),x=>x.max-x.hp);score=t.max-t.hp+1}
+ if(id===14){score=p.hand.length>4?1:4;if(p.deck.length<2)return}
+ if(id===17){t=best(e.board,x=>x.id===16?100:x.atk);score=t.id===16?90:t.atk*.8}
+ if(id===18&&e.board.some(x=>x.id===16))score=80;
+ if(id===16)score=10;
+ if(id===10)score+=p.board.length;
+ if(id===3&&!p.deck.length)return;
+ if(id===20){if(!e.board.length)return;score=2+2*e.board.length}
+ if(id===21){t=best(ready,x=>x.hp);if(!t)return;score=11}
+ if(id===22){if(!p.board.length&&(!e.board.length||e.pendingDrink))return;score=4+p.board.length*2+ready.length}
+ if(id===23){t=best(p.board,x=>x.id===16?100:x.atk+(guardsHero(x)?3:0));score=t.id===16?12:5}
+ if(id===24){score=eggValue(p,e);if(score<=0)return}
+ choices.push({score,move:{op:'play',index:i,target:t?.key,choice:id===22?cheer(p,e):undefined}})
+ });
+ if(!powerBlock(p,e)&&!(p.hero===3&&p.hp<5)){
+ const scoreFor=u=>u.hungry?100:p.hero===1?u.atk+u.hp+(guardsHero(u)?4:0):Math.max(0,u.atk-cards[u.id].atk)*2+Math.max(0,u.max-cards[u.id].hp)+(guardsHero(u)?7:0);
+ const t=heroes[p.hero].targeted?best(e.board,scoreFor):null;
+ if(!t||scoreFor(t)>0)choices.push({score:t?scoreFor(t):3,move:{op:'power',target:t?.key}})
+ }
+ return best(choices,a=>a.score)?.move||{op:'end'}
+}
 // Card 19 remains the non-collectible AI Slop token.
 const extraCards=[
  ['Stygnące frytki',3,0,0,'Na koniec tej i następnej twojej tury zadaj 1 obrażenie każdemu wrogiemu stronnikowi.'],
@@ -348,7 +462,7 @@ const evoCounts=`SELECT COUNT(*) AS games,
  COALESCE((SELECT n FROM ks_evo_model_v1 WHERE feature='lossLessons'),0) AS lessons
  FROM ks_results_07 WHERE mode='evoBot'`;
 function evoView(g,v,now){
- return {...view(g,0,v,now),evo:{games:g.evo.games,completed:!!(g.evo.completed??g.evo.learned),learned:!!g.evo.learned,
+ return {...view(g,0,v,now),evo:{classic:!!g.evo.classic,games:g.evo.games,completed:!!(g.evo.completed??g.evo.learned),learned:!!g.evo.learned,
  player:g.p[0].hero,bot:g.p[1].hero,decisions:g.evo.decisions}}
 }
 async function evolutionStart(db,m,id,now){
@@ -358,16 +472,17 @@ async function evolutionStart(db,m,id,now){
  if(!profileRow)return {status:'invalid'};
  const profile=JSON.parse(profileRow.data);
  if(!legalDeck(m.deck,profile))return {status:'invalid'};
+ const classic=m.classic===true;
  const res=await db.batch([db.prepare(evoSessions),db.prepare(evoModel),db.prepare(resultsSchema),
  db.prepare('CREATE INDEX IF NOT EXISTS ks_evo_expiry ON ks_evo_games_v1(expires)'),
  db.prepare('DELETE FROM ks_evo_games_v1 WHERE expires<=?').bind(now),
- db.prepare(evoCounts),db.prepare('SELECT feature,n,net FROM ks_evo_model_v1')]);
+ db.prepare(evoCounts),db.prepare('SELECT feature,n,net FROM ks_evo_model_v1'+(classic?' WHERE 0':''))]);
  const memory=Object.fromEntries(res.at(-1).results.map(row=>[row.feature,[row.n,row.net]]));
- const botList=evoDeck(memory,m.playerHero);
+ const botList=classic?mix([...trainingDeck]):evoDeck(memory,m.playerHero);
  const g=start(now,[
- {hero:m.playerHero,name:profile.name,portrait:profile.avatar,gold:profile.gold,label:lineupName(profile,m.deck),list:mix([...m.deck])},
- {hero:m.botHero,name:'Ewolucja',portrait:1,gold:[],list:botList}],0);
- g.evo={games:res.at(-2).results[0].games,trace:{},decisions:0};
+ {account:key,season:!!profile.winter,looks:worn(profile),hero:m.playerHero,name:profile.name,portrait:profile.avatar,gold:profile.gold,label:lineupName(profile,m.deck),list:mix([...m.deck])},
+ {hero:m.botHero,name:classic?heroes[m.botHero].name:'Ewolucja',portrait:1,gold:[],list:botList}],0);
+ g.evo={classic,games:res.at(-2).results[0].games,trace:{},decisions:0};
  const bot=g.p[1];
  replaceHand(g,bot,{op:'choose',indices:bot.hand.flatMap((id,i)=>cards[id].cost>=4||id===13?[i]:[])},now);
  g.deadline=now+EVO_TTL;
@@ -379,6 +494,10 @@ async function evolutionStart(db,m,id,now){
 function evoBotTurn(g,memory,now){
  const [human,bot]=g.p;
  const publicFoe={key:human.key,hp:human.hp,hero:human.hero,pendingDrink:human.pendingDrink,board:human.board,handCount:human.hand.length};
+ if(g.evo.classic){
+ const action=classicChoice(bot,publicFoe);
+ return step(g,1,action,now)||step(g,1,{op:'end'},now)
+ }
  const {move,keys}=evoPolicy(bot,publicFoe,g.round,memory,g.evo.last,g.evo.enemy);
  const played=move.op==='play'?bot.hand[move.index]:null;
  if(!step(g,1,move,now))return step(g,1,{op:'end'},now);
@@ -394,12 +513,13 @@ function evolutionWrites(db,g,id,v){
  const result=human.hp>0?1:bot.hp>0?-1:0;
  const guard='WHERE EXISTS (SELECT 1 FROM ks_evo_games_v1 WHERE id=? AND v=?)';
  const writes=[
- record(db,id+'/evo-player','evoPlayer',human.hero,g.lists[0].list,g.lists[0].label,g.played[0],result,guard,[id,v]),
- record(db,id+'/evo-bot','evoBot',bot.hero,g.lists[1].list,'Ewolucja',g.played[1],-result,guard,[id,v])
+ record(db,id+'/evo-player',g.evo.classic?'practice':'evoPlayer',human.hero,g.lists[0].list,g.lists[0].label,g.played[0],result,guard,[id,v]),
+ record(db,id+'/evo-bot',g.evo.classic?'bot':'evoBot',bot.hero,g.lists[1].list,g.evo.classic?'Talia bota':'Ewolucja',g.played[1],-result,guard,[id,v])
  ];
  // A human victory is the only result that changes any policy or opponent feature.
  g.evo.completed=true;
- g.evo.learned=result===1;
+ winterWrite(db,writes,g,0,'SELECT 1 FROM ks_evo_games_v1 WHERE id=? AND v=?',[id,v]);
+ g.evo.learned=!g.evo.classic&&result===1;
  if(!g.evo.learned)return writes;
  const hero=human.hero;
  rememberChoices(g,['lossLessons','opponent/'+hero,'hero/'+bot.hero,
@@ -557,28 +677,32 @@ async function coupons(db,key,m){
  ];
  await db.batch(tables.map(sql=>db.prepare(sql)));
  if(owner){
- if(!validAmount(m.amount,100000)||!validAmount(m.quota,100000))return {error:'limit'};
- const r=await q('INSERT OR IGNORE INTO ks_codes VALUES (?,?,?)',hash,m.amount,m.quota).run();
+ // Amount zero is reserved for season one. Legacy codes always contain at least one coin.
+ const amount=m.kind==='winter'?0:m.amount;
+ if((m.kind!=='winter'&&!validAmount(amount,100000))||!validAmount(m.quota,100000))return {error:'limit'};
+ const r=await q('INSERT OR IGNORE INTO ks_codes VALUES (?,?,?)',hash,amount,m.quota).run();
  return r.meta.changes?{issued:true}:{error:'duplicate'}
  }
  const receipt=crypto.randomUUID();
  // Only the transaction that creates this receipt can credit the profile.
  const statements=[
  q(`INSERT OR IGNORE INTO ks_claims(code,player,receipt)
- SELECT code,?,? FROM ks_codes WHERE code=?
- AND EXISTS (SELECT 1 FROM kebab_profiles_v1 WHERE id=?)
- AND quota>(SELECT count(*) FROM ks_claims WHERE code=?)`,key,receipt,hash,key,hash),
+ SELECT code,?,? FROM ks_codes WHERE code=? AND (?=0 OR amount=0)
+ AND EXISTS (SELECT 1 FROM kebab_profiles_v1 WHERE id=? AND (ks_codes.amount>0 OR json_type(data,'$.winter') IS NULL))
+ AND quota>(SELECT count(*) FROM ks_claims WHERE code=?)`,key,receipt,hash,m.passOnly===true?1:0,key,hash),
  q(`UPDATE kebab_profiles_v1 SET rev=rev+1,
- data=json_set(data,'$.coins',COALESCE(json_extract(data,'$.coins'),0)+(SELECT amount FROM ks_codes WHERE code=?))
- WHERE id=? AND EXISTS (SELECT 1 FROM ks_claims WHERE code=? AND player=? AND receipt=?)`,hash,key,hash,key,receipt),
+ data=CASE WHEN (SELECT amount FROM ks_codes WHERE code=?)=0
+ THEN json_set(data,'$.winter',json('{}'))
+ ELSE json_set(data,'$.coins',COALESCE(json_extract(data,'$.coins'),0)+(SELECT amount FROM ks_codes WHERE code=?)) END
+ WHERE id=? AND EXISTS (SELECT 1 FROM ks_claims WHERE code=? AND player=? AND receipt=?)`,hash,hash,key,hash,key,receipt),
  q('SELECT amount FROM ks_codes JOIN ks_claims USING(code) WHERE code=? AND player=? AND receipt=?',hash,key,receipt),
  q('SELECT data,rev FROM kebab_profiles_v1 WHERE id=?',key)
  ];
  const result=await db.batch(statements),claim=result[2].results[0],entry=result[3].results[0];
  if(!entry)return {error:'absent'};
- return {profile:normalize(JSON.parse(entry.data)),rev:entry.rev,...(claim?{added:claim.amount}:{error:'invalidCode'})}
+ return {profile:normalize(JSON.parse(entry.data)),rev:entry.rev,...(claim?(claim.amount===0?{activated:true}:{added:claim.amount}):{error:'invalidCode'})}
 }
-// Kebabsztołn • alpha 0.9. Cloudflare Pages Function, D1 binding KEBAB_DB.
+// Kebabsztołn • alpha 0.10. Cloudflare Pages Function, D1 binding KEBAB_DB.
 const LIMIT=90000, QUEUE=14000, LIVE=900000, RESULT=120000;
 const init=[
  "CREATE TABLE IF NOT EXISTS kebab_v6(id INTEGER PRIMARY KEY, a TEXT UNIQUE NOT NULL, b TEXT UNIQUE, untilms INTEGER NOT NULL, v INTEGER DEFAULT 0, data TEXT, speech0 TEXT, speech1 TEXT)",
@@ -667,6 +791,8 @@ async function account(db,key,m){
  if(p.packs>=remaining(p))return {error:'stock'};
  if(p.coins<100)return {error:'funds'};
  p.coins-=100;p.packs++
+ }else if(m.op==='dress'){
+ if(!changeLook(p,m.item))return {error:'locked'};
  }else if(m.op==='hero'){
  if(!Number.isInteger(m.hero)||!heroes[m.hero])return {error:'badHero'};
  p.hero=m.hero
@@ -713,8 +839,8 @@ function deal(g){
  if(g.p)return g;
  g.played=[[],[]];
  g.p=[0,1].map(id=>{
- const {list,name,portrait,gold,hero=0}=g.lists[id^g.swap],deck=[...list];
- return {id,name,portrait,gold,hero,used:false,casts:0,key:'h'+id,owner:id,hp:22,max:22,mana:1,fatigue:0,hand:deck.splice(0,5),deck,board:[]}
+ const {list,name,portrait,gold,hero=0,looks=[]}=g.lists[id^g.swap],deck=[...list];
+ return {id,name,portrait,gold,hero,looks,used:false,casts:0,key:'h'+id,owner:id,hp:22,max:22,mana:1,fatigue:0,hand:deck.splice(0,5),deck,board:[]}
  });
  // The first player can still be polling the queue while the second starts the intro.
  g.deadline+=entranceLength(g.p)+1800;
@@ -758,17 +884,20 @@ function step(g,seat,m,now){
  const spells=g.spells??=[];
  spells.push({...tick,seq:lastCombatSeq(g)+1});
  if(spells.length>12)spells.shift();
+ progress(g,seat,'kills',tick.wave.filter(h=>h.killed).length);
  say(friesLog(tick))
  }
  beginEffects(e);
  say('Koniec tury');g.turn=e.id;if(!g.turn)g.round++;
  e.used=false;e.mana=Math.min(9,g.round);e.board.forEach(u=>u.ready=true);
  const meal=feast(e,p,msg=>say(msg,e.id));
+ if(meal)progress(g,e.id,'kills',meal.table.filter(u=>u.owner===p.id).length);
  if(meal)g.banquet={...meal,afterSpell:lastCombatSeq(g)};
  if(g.round>1)draw(e);
  g.deadline=now+LIMIT+(meal?feastDuration(meal.total):0);
  }else if(m.op==='power'){
  if(!castPower(p,e,()=>spawn(g,2,seat,false),draw,target))return false;
+ progress(g,seat,'powers');progress(g,seat,'energy',heroes[p.hero].cost);
  say(powerLog(p,target))
  }else if(m.op==='attack'){
  const u=p.board.find(x=>x.key===m.unit);
@@ -781,6 +910,8 @@ function step(g,seat,m,now){
  strikes.push({...strikeCue(u,target,seat),missed,seq:lastCombatSeq(g)+1});
  if(strikes.length>12)strikes.shift();
  u.ready=false;damage(target,u.atk);damage(u,target.atk||0);
+ progress(g,seat,'attacks');
+ if(u.hp<=0)progress(g,e.id,'kills');
  say((missed?'Pijany Kondzio! Zmiana celu • ':'')+cards[u.id].name+' → '+cards[target.id].name+' (−'+u.atk+')')
  }else if(m.op==='play'){
  if(!Number.isInteger(m.index))return false;
@@ -798,10 +929,13 @@ function step(g,seat,m,now){
  spells.push({...spellCue(id,p,e,target,choice),seq:lastCombatSeq(g)+1});
  if(spells.length>12)spells.shift()
  }
+ countPlay(g,seat,c);
  if(g.played&&!g.played[seat].includes(id))g.played[seat].push(id);
  p.mana-=c.cost;p.hand.splice(m.index,1);
  say(c.name+(target?' → '+cards[target.id].name:''));
  if(c.atk)p.board.push(spawn(g,id,seat,c.fast));
+ if(id===18)progress(g,seat,'kills',e.board.filter(u=>u.id===16).length);
+ if(id===17&&(target.id===16||e.hand.length>=7))progress(g,seat,'kills');
  special(id,p,e,target,say);
  expansionEffect(id,p,e,target,choice,say);
  if(id===7)damage(p,-3);
@@ -813,6 +947,7 @@ function step(g,seat,m,now){
  if(id===15){target.atk+=2;target.hp+=2;target.max+=2}
  }else return false
  }
+ if(m.op==='play'||m.op==='attack')progress(g,seat,'kills',e.board.filter(u=>u.hp<=0).length);
  for(const u of g.p)u.board=u.board.filter(x=>x.hp>0);
  if(lostKalgon(beforeKalgon,kalgonKeys(g.p))){
  const exits=g.kalgonExits??=[];
@@ -830,7 +965,7 @@ function view(g,seat,v,now){
  hand:i?Array(p.hand.length).fill(null):p.hand,
  deck:i?Array(p.deck.length).fill(null):[...p.deck].sort((a,b)=>a-b)}
  });
- return {status:'match',kalgonExits:g.kalgonExits||[],strikes:(g.strikes||[]).map(x=>({...x,side:x.side^seat})),banquet:feastView(g.banquet,seat),spells:(g.spells||[]).map(s=>({...s,side:s.side^seat})),reward:g.paid===seat?25:0,opening:g.opening,confirmed:g.ready[seat],players,v,number:g.number,round:g.round,turn:g.turn^seat,left:Math.max(0,g.deadline-now),
+ return {status:'match',kalgonExits:g.kalgonExits||[],strikes:(g.strikes||[]).map(x=>({...x,side:x.side^seat})),banquet:feastView(g.banquet,seat),spells:(g.spells||[]).map(s=>({...s,side:s.side^seat})),seasonResult:g.finished&&g.lists[seat^g.swap].season&&(!g.reason||g.p[seat].hp>0)?g.lists[seat^g.swap].tally:null,reward:g.paid===seat?25:0,opening:g.opening,confirmed:g.ready[seat],players,v,number:g.number,round:g.round,turn:g.turn^seat,left:Math.max(0,g.deadline-now),
  log:g.log.map(([r,s,msg])=>'T'+r+' · '+(s===seat?'Ty':'Rywal')+' — '+msg),finished:g.finished,reason:g.reason,voted:g.votes[seat],invited:g.votes[1-seat]}
 }
 // Dialogue never advances the match revision or overwrites a move in flight.
@@ -850,7 +985,7 @@ async function handle(db,m,token,now){
  if(!entry)return {status:'invalid'};
  const profile=JSON.parse(entry.data);
  if(!legalDeck(m.deck,profile))return {status:'invalid'};
- const list={account:key,hero:profile.hero??0,label:lineupName(profile,m.deck),list:mix(m.deck),name:profile.name,portrait:profile.avatar,gold:profile.gold};
+ const list={account:key,season:!!profile.winter,looks:worn(profile),hero:profile.hero??0,label:lineupName(profile,m.deck),list:mix(m.deck),name:profile.name,portrait:profile.avatar,gold:profile.gold};
  // D1 executes this batch as one transaction, including simultaneous joins.
  const operations=[
  ...init.map(sql=>stmt(sql)),
@@ -891,7 +1026,7 @@ async function handle(db,m,token,now){
  let changed=false;
  if(g.finished&&m.op==='again'&&m.v===r.v&&!g.votes[seat]){
  g.votes[seat]=true;changed=true;
- if(g.votes.every(Boolean)){g=start(now,g.lists.map(a=>({...a,list:mix([...a.list])})),1-g.swap,g.number+1);seat=1-seat}
+ if(g.votes.every(Boolean)){g=start(now,g.lists.map(a=>({...a,tally:{},list:mix([...a.list])})),1-g.swap,g.number+1);seat=1-seat}
  }else if(!g.finished&&(now>=g.deadline||r.v===m.v||(g.opening&&m.op==='choose'&&m.number===g.number&&m.v===r.v-1)))changed=step(g,seat,m,now);
  if(!changed){
  if(m.op==='poll'&&m.v===r.v)return {status:'same',left:g.deadline-now,speech:recentLine(r,seat,g,now)};
@@ -900,6 +1035,7 @@ async function handle(db,m,token,now){
  if(!wasFinished&&g.finished){
  // Record each seat and award any coins only while this revision is current.
  const writes=onlineRecords(db,r,g);
+ for(const side of [0,1])winterWrite(db,writes,g,side,'SELECT 1 FROM kebab_v6 WHERE id=? AND v=? AND a=? AND b=?',[r.id,r.v,r.a,r.b]);
  const alive=g.p.filter(p=>p.hp>0);
  if(alive.length===1){
  const winner=alive[0].id;
@@ -923,7 +1059,7 @@ async function handle(db,m,token,now){
 export async function onRequest({request,env}){
  const send=(obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'private, no-store'}});
  const db=[env.KEBAB_DB,env.kebab_db,env.kebabszton_alpha,env['kebabszton-alpha']].find(x=>typeof x?.prepare==='function'&&typeof x.batch==='function');
- if(request.method==='GET')return send({version:'0.9.0',d1:!!db});
+ if(request.method==='GET')return send({version:'0.10.0',d1:!!db});
  if(request.method!=='POST'||!request.headers.get('content-type')?.startsWith('application/json'))return send({error:'POST JSON'},405);
  if(!db)return send({error:'binding'},503);
  const raw=await request.text();if(raw.length>32768)return send({error:'size'},413);
