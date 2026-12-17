@@ -1,3 +1,388 @@
+const heroes=[
+ {name:'Rasim',power:'Złota porcja',text:'Przywołaj Falafela 2/2.',icon:2,color:'#ffb632'},
+ {name:'Azra',power:'Płomień chili',text:'Zadaj 2 obrażenia wrogiemu bohaterowi.',icon:12,color:'#ff5d37'},
+ {name:'Mirabella',power:'Biały balsam',text:'Przywróć swojemu bohaterowi 3 zdrowia.',icon:13,color:'#60ebad'},
+ {name:'Wiktor',power:'Zakazany przepis',text:'Dobierz kartę i strać 1 zdrowia.',icon:14,color:'#ce8aff'}
+];
+function powerBlock(p){
+ if(p.used)return 'Moc wykorzystana w tej turze.';
+ if(p.mana<2)return 'Potrzebujesz 2 energii.';
+ if(p.hero===0&&p.board.length>=5)return 'Na stole brakuje miejsca.';
+ if(p.hero===2&&p.hp>=p.max)return 'Masz pełne zdrowie.';
+ if(p.hero===3&&(!p.deck.length||p.hand.length>=7))return 'Potrzebujesz karty w talii i miejsca w ręce.';
+ return ''
+}
+function castPower(p,e,summon,drawCard){
+ if(powerBlock(p)||!heroes[p.hero])return false;
+ p.mana-=2;p.used=true;p.casts=(p.casts||0)+1;
+ if(p.hero===0)p.board.push(summon());
+ if(p.hero===1)e.hp-=2;
+ if(p.hero===2)p.hp=Math.min(p.max,p.hp+3);
+ if(p.hero===3){drawCard(p);p.hp--}
+ return true
+}
+const OWNER_DIGEST='a380c614eb9842f80415b9ac3b33a63babdb982bdecdca8f642284e7f7badde1';
+const validAmount=(n,max)=>Number.isInteger(n)&&n>=1&&n<=max;
+const normalize=p=>{p.coins??=0;p.wins??=0;p.hero??=0;return p};
+function remaining(p){
+ if(!p.opened)return 8;
+ if(p.opened===1)return 7;
+ return Math.ceil((17-p.gold.length)/3)
+}
+async function digest(text){
+ const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+ return Array.from(new Uint8Array(raw),n=>n.toString(16).padStart(2,'0')).join('')
+}
+async function coupons(db,key,m){
+ const q=(sql,...args)=>db.prepare(sql).bind(...args);
+ const owner=m.op==='issue';
+ if(owner&&(typeof m.secret!=='string'||!/^[a-f0-9]{64}$/.test(m.secret)||await digest('ks-owner/'+m.secret)!==OWNER_DIGEST))return {error:'denied'};
+ const raw=typeof m.code==='string'?m.code.trim().toUpperCase():'';
+ if(!/^[A-Z0-9_-]{4,32}$/.test(raw))return {error:'format'};
+ const hash=await digest('ks-promo/'+raw);
+ const tables=[
+ 'CREATE TABLE IF NOT EXISTS ks_codes (code TEXT PRIMARY KEY, amount INTEGER NOT NULL, quota INTEGER NOT NULL)',
+ 'CREATE TABLE IF NOT EXISTS ks_claims (code TEXT NOT NULL, player TEXT NOT NULL, receipt TEXT NOT NULL, PRIMARY KEY(code,player))'
+ ];
+ await db.batch(tables.map(sql=>db.prepare(sql)));
+ if(owner){
+ if(!validAmount(m.amount,100000)||!validAmount(m.quota,100000))return {error:'limit'};
+ const r=await q('INSERT OR IGNORE INTO ks_codes VALUES (?,?,?)',hash,m.amount,m.quota).run();
+ return r.meta.changes?{issued:true}:{error:'duplicate'}
+ }
+ const receipt=crypto.randomUUID();
+ // Only the transaction that creates this receipt can credit the profile.
+ const statements=[
+ q(`INSERT OR IGNORE INTO ks_claims(code,player,receipt)
+ SELECT code,?,? FROM ks_codes WHERE code=?
+ AND EXISTS (SELECT 1 FROM kebab_profiles_v1 WHERE id=?)
+ AND quota>(SELECT count(*) FROM ks_claims WHERE code=?)`,key,receipt,hash,key,hash),
+ q(`UPDATE kebab_profiles_v1 SET rev=rev+1,
+ data=json_set(data,'$.coins',COALESCE(json_extract(data,'$.coins'),0)+(SELECT amount FROM ks_codes WHERE code=?))
+ WHERE id=? AND EXISTS (SELECT 1 FROM ks_claims WHERE code=? AND player=? AND receipt=?)`,hash,key,hash,key,receipt),
+ q('SELECT amount FROM ks_codes JOIN ks_claims USING(code) WHERE code=? AND player=? AND receipt=?',hash,key,receipt),
+ q('SELECT data,rev FROM kebab_profiles_v1 WHERE id=?',key)
+ ];
+ const result=await db.batch(statements),claim=result[2].results[0],entry=result[3].results[0];
+ if(!entry)return {error:'absent'};
+ return {profile:normalize(JSON.parse(entry.data)),rev:entry.rev,...(claim?{added:claim.amount}:{error:'invalidCode'})}
+}
+// Kebabsztołn • alpha 0.4. Cloudflare Pages Function, D1 binding KEBAB_DB.
+const LIMIT=90000, QUEUE=14000, LIVE=900000, RESULT=120000;
+const init=[
+ "CREATE TABLE IF NOT EXISTS kebab_v4(id INTEGER PRIMARY KEY, a TEXT UNIQUE NOT NULL, b TEXT UNIQUE, untilms INTEGER NOT NULL, v INTEGER DEFAULT 0, data TEXT)",
+ "CREATE INDEX IF NOT EXISTS kebab_expiry_v4 ON kebab_v4(untilms)"
+];
+const cards=[
+ ['Szef Kebaba'],['Sułtan Ostry'],
+ ['Falafel',1,2,2,'Mały, ale chrupie.'],
+ ['Cebulomag',3,3,2,'Dobierz kartę.'],
+ ['Rollo',3,4,3,'Samo mięso.'],
+ ['Frytki Turbo',1,2,1,'Atakują od razu.','Frytki'],
+ ['Pancerny Pita',4,3,7,'Obrońca','Pita'],
+ ['Czosnella',2,2,3,'Leczy szefa o 3.'],
+ ['Diabeł Chili',4,4,3,'Atakuje od razu.','Chili'],
+ ['Golem Döner',6,6,7,'Obrońca','Döner'],
+ ['Król Kurczak',5,4,5,'Daje innym +1 ataku.','Kurczak'],
+ ['Kiszeniak',2,3,2,'Prosto z beczki.'],
+ ['Sos Ostry',2,0,0,'Zadaj 3 obrażenia wrogowi.'],
+ ['Czosnkowy',1,0,0,'Przywróć 5 zdrowia sojusznikowi.'],
+ ['Tajny Przepis',2,0,0,'Dobierz 2 karty.'],
+ ['Podwójny Ser',2,0,0,'Daj postaci +2 ataku i +2 zdrowia.'],
+ ['Kalgon',6,8,7,'Na początku twojej następnej tury zjada wszystkie kebaby na planszy i w obu taliach.'],
+ ['Spierdalanie na schodach',1,0,0,'Usuń wrogiego Kalgona lub cofnij inną wrogą postać na rękę.','Schody'],
+ ['Natalka',2,2,3,'Po zagraniu usuwa wrogiego Kalgona.']
+].map(([name,cost,atk,hp,desc,short],id)=>({name,cost,atk,hp,desc,short:short||name,id,guard:id===6||id===9,fast:id===5||id===8}))
+
+const isKebab=id=>id===4||id===6||id===9;
+const cardLimit=id=>id===16?1:2;
+function special(id,p,e,t,say){
+ if(id===16){
+ p.board.at(-1).hungry=true;
+ say('Kalgon zje kebaby na początku swojej następnej tury.')
+ }
+ if(id===17){
+ e.board=e.board.filter(x=>x.key!==t.key);
+ if(t.id===16)say('Kalgon zwiał po schodach!');
+ else if(e.hand.length<7)e.hand.push(t.id);
+ else say('Pełna ręka rywala. Karta przepada.')
+ }
+ if(id===18&&e.board.some(u=>u.id===16)){
+ e.board=e.board.filter(u=>u.id!==16);say('Natalka przegania Kalgona!')
+ }
+}
+function feast(p,e,say){
+ const k=p.board.find(u=>u.id===16&&u.hungry&&u.hp>0);
+ if(!k)return;
+ k.hungry=false;
+ let eaten=0;
+ for(const side of [p,e]){
+ const before=side.board.length+side.deck.length;
+ side.board=side.board.filter(u=>!isKebab(u.id));
+ side.deck=side.deck.filter(id=>!isKebab(id));
+ eaten+=before-side.board.length-side.deck.length
+ }
+ say('Uczta Kalgona! Zjedzone kebaby – '+eaten)
+}
+const baseList=()=>[2,2,5,5,13,7,7,11,12,12,14,15,3,3,4,4,6,8,10,9];
+const day=()=>Math.floor(Date.now()/86400000);
+function newProfile(){
+ return {hero:0,coins:0,wins:0,name:'Kucharz'+(1000+random(9000)),avatar:0,opened:0,packs:3,last:day(),copies:[0,0,...Array(14).fill(2),0,0,0],gold:[],book:{items:[{name:'Klasyk',list:baseList()}],index:0},lastPack:[]}
+}
+function validBook(b,p){
+ return b&&Array.isArray(b.items)&&b.items.length>=1&&b.items.length<=100&&Number.isInteger(b.index)&&!!b.items[b.index]&&b.items.every(x=>typeof x?.name==='string'&&x.name.trim().length>0&&x.name.length<=24&&legalDeck(x.list,p))
+}
+function cleanBook(b){return {index:b.index,items:b.items.map(({name,list})=>({name,list}))}}
+function openPack(p){
+ if(p.packs<=0||p.gold.length===17)return false;
+ const rewards=[];
+ if(p.opened===0){
+ for(const id of mix([16,17,18])){p.copies[id]=1;rewards.push({id,gold:false})}
+ }else{
+ if(p.opened===1)for(const id of [17,18]){p.copies[id]=2;rewards.push({id,gold:false})}
+ const eligible=mix(cards.slice(2).map(c=>c.id).filter(k=>!p.gold.includes(k)));
+ while(rewards.length<3&&eligible.length){
+ const id=eligible.pop();p.gold.push(id);rewards.push({id,gold:true})
+ }
+ }
+ p.lastPack=mix(rewards);p.opened++;p.packs=p.gold.length===17?0:p.packs-1;return true
+}
+async function account(db,key,m){
+ const q=(sql,...args)=>db.prepare(sql).bind(...args);
+ await db.prepare('CREATE TABLE IF NOT EXISTS kebab_profiles_v1 (id TEXT PRIMARY KEY, rev INTEGER NOT NULL, data TEXT NOT NULL)').run();
+ if(m.op==='issue'||m.op==='redeem')return coupons(db,key,m);
+ if(m.op==='create'){
+ const a=newProfile();
+ if(validBook(m.book,a))a.book=cleanBook(m.book);
+ await q('INSERT OR IGNORE INTO kebab_profiles_v1 (id,rev,data) VALUES (?,1,?)',key,JSON.stringify(a)).run()
+ }
+ for(let retry=0;retry<3;retry++){
+ const row=await q('SELECT rev,data FROM kebab_profiles_v1 WHERE id=?',key).first();
+ if(!row)return {error:'absent'};
+ const p=normalize(JSON.parse(row.data));
+ let change=false;
+ if(!['create','load'].includes(m.op)){
+ if(row.rev!==m.rev)return {error:'conflict',profile:p,rev:row.rev};
+ if(m.op==='open'){if(!openPack(p))return {error:'empty'}}
+ else if(m.op==='buy'){
+ if(p.packs>=remaining(p))return {error:'stock'};
+ if(p.coins<100)return {error:'funds'};
+ p.coins-=100;p.packs++
+ }else if(m.op==='hero'){
+ if(!Number.isInteger(m.hero)||!heroes[m.hero])return {error:'badHero'};
+ p.hero=m.hero
+ }else if(m.op==='save'){
+ if(typeof m.name!=='string'||!/^([\p{L}\p{N}_ -]){2,16}$/u.test(m.name.trim())||!Number.isInteger(m.avatar)||m.avatar<0||m.avatar>18||(m.avatar>=2&&!p.copies[m.avatar]))return {error:'invalidName'};
+ p.name=m.name.trim();p.avatar=m.avatar
+ }else if(m.op==='book'){
+ if(!validBook(m.book,p))return {error:'invalidBook'};
+ p.book=cleanBook(m.book)
+ }else return {error:'unknown'};
+ change=true
+ }
+ if(!change)return {profile:p,rev:row.rev};
+ const r=await q('UPDATE kebab_profiles_v1 SET data=?,rev=rev+1 WHERE id=? AND rev=?',JSON.stringify(p),key,row.rev).run();
+ if(r.meta.changes)return {profile:p,rev:row.rev+1}
+ }
+ return {error:'busy'}
+}
+async function profileHash(token){
+ if(typeof token!=='string'||!/^[0-9a-f]{48}$/.test(token))return null;
+ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('keb-profile/'+token));
+ return Array.from(new Uint8Array(buf),n=>n.toString(16).padStart(2,'0')).join('')
+}
+function random(n){
+ return crypto.getRandomValues(new Uint32Array(1))[0]%n
+}
+function mix(a){
+ for(let i=a.length-1;i>0;i--){const j=random(i+1);[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
+function spawn(g,id,owner,ready){
+ const c=cards[id];
+ return {id,key:'u'+(++g.uid),owner,ready,hp:c.hp,max:c.hp,atk:c.atk}
+}
+
+function legalDeck(list,profile){
+ return Array.isArray(list)&&list.length===20&&list.every(id=>Number.isInteger(id)&&id>=2&&id<cards.length&&list.filter(x=>x===id).length<=Math.min(cardLimit(id),profile.copies[id]))
+}
+function start(now,lists,swap=random(2),number=1){
+ const g={round:1,turn:0,uid:0,log:[],deadline:now+45000,swap,number,votes:[false,false],reason:'',finished:false,lists,opening:true,ready:[false,false]};
+ return deal(g)
+}
+function deal(g){
+ if(!g.p)g.p=[0,1].map(id=>{
+ const {list,name,portrait,gold,hero=0}=g.lists[id^g.swap],deck=[...list];
+ return {id,name,portrait,gold,hero,used:false,casts:0,key:'h'+id,owner:id,hp:22,max:22,mana:1,heat:0,fatigue:0,hand:deck.splice(0,5),deck,board:[]}
+ });
+ return g
+}
+function replaceHand(g,p,m,now){
+ if(now<g.deadline){
+ const idx=m.indices;
+ if(m.op!=='choose'||g.ready[p.id]||!Array.isArray(idx)||idx.length>5||new Set(idx).size!==idx.length||!idx.every(i=>Number.isInteger(i)&&i>=0&&i<5))return false;
+ const back=idx.map(i=>p.hand[i]);
+ for(const i of idx)p.hand[i]=p.deck.pop();
+ if(back.length)p.deck=mix(p.deck.concat(back));
+ g.ready[p.id]=true
+ }
+ if(g.ready.every(Boolean)||now>=g.deadline){g.opening=false;g.deadline=now+LIMIT}
+ return true
+}
+function step(g,seat,m,now){
+ const p=g.p[seat], e=g.p[1-seat];
+ const say=(text,who=seat)=>g.log.unshift([g.round,who,text]);
+ const damage=(u,n)=>{u.hp=Math.min(u.max,u.hp-n)};
+ function draw(u){
+ if(!u.deck.length){damage(u,++u.fatigue);say('Pusta talia. −'+u.fatigue,u.id);return}
+ const id=u.deck.pop();
+ if(u.hand.length<7)u.hand.push(id);else say('Pełna ręka. Przepada karta „'+cards[id].name+'”.',u.id)
+ }
+ if(g.finished)return false;
+ if(g.opening&&m.op!=='quit')return replaceHand(g,p,m,now);
+ if(m.op==='quit')g.opening=false;
+ if(now>=g.deadline||m.op==='quit'){
+ let loser=now>=g.deadline?g.turn:seat;
+ g.reason=now>=g.deadline?'Upłynął czas na ruch.':'Poddanie pojedynku.';
+ g.p[loser].hp=0;say(g.reason,loser);
+ }else{
+ if(g.turn!==seat)return false;
+ let own=[p,...p.board],foes=[e,...e.board],target=[...own,...foes].find(x=>x.key===m.target);
+ if(m.op==='end'){
+ say('Koniec tury');g.turn=e.id;if(!g.turn)g.round++;
+ e.used=false;e.mana=Math.min(9,g.round);e.board.forEach(u=>u.ready=true);
+ feast(e,p,msg=>say(msg,e.id));if(g.round>1)draw(e);g.deadline=now+LIMIT;
+ }else if(m.op==='power'){
+ if(!castPower(p,e,()=>spawn(g,2,seat,false),draw))return false;
+ say(heroes[p.hero].name+' • '+heroes[p.hero].power)
+ }else if(m.op==='attack'){
+ const u=p.board.find(x=>x.key===m.unit);
+ if(!u?.ready||!foes.includes(target))return false;
+ if(e.board.some(x=>cards[x.id].guard)&&!cards[target.id].guard)return false;
+ u.ready=false;damage(target,u.atk);damage(u,target.atk||0);
+ say(cards[u.id].name+' → '+cards[target.id].name+' (−'+u.atk+')')
+ }else if(m.op==='play'){
+ if(!Number.isInteger(m.index))return false;
+ const id=p.hand[m.index],c=cards[id];
+ if(!c||p.mana<c.cost||(c.atk&&p.board.length>=5))return false;
+ if(id===12&&!foes.includes(target))return false;
+ if(id===13&&(!own.includes(target)||target.hp>=target.max))return false;
+ if(id===15&&!p.board.includes(target))return false;
+ if(id===17&&!e.board.includes(target))return false;
+ if(![12,13,15,17].includes(id))target=null;
+ p.mana-=c.cost;p.hand.splice(m.index,1);
+ say(c.name+(target?' → '+cards[target.id].name:''));
+ if(c.atk)p.board.push(spawn(g,id,seat,c.fast));
+ special(id,p,e,target,say);
+ if(id===7)damage(p,-3);
+ if(id===10)p.board.slice(0,-1).forEach(u=>u.atk++);
+ if(id===3||id===14)draw(p);
+ if(id===14&&p.hp>0)draw(p);
+ if(id===12)damage(target,3);
+ if(id===13)damage(target,-5);
+ if(id===15){target.atk+=2;target.hp+=2;target.max+=2}
+ if(++p.heat===3){p.heat=0;damage(e,3);say('Na ostro! −3 dla kucharza.')}
+ }else return false
+ }
+ for(const u of g.p)u.board=u.board.filter(x=>x.hp>0);
+ g.finished=g.p.some(x=>x.hp<=0);g.log.length=Math.min(80,g.log.length);
+ return true
+}
+function view(g,seat,v,now){
+ // Remap the current player to the bottom. Never send hidden cards or draw order.
+ const players=[seat,1-seat].map((id,i)=>{
+ const p=g.p[id];
+ return {...p,gold:i?[]:p.gold,id:i,avatar:id,owner:i,board:p.board.map(u=>({...u,owner:i,gilded:p.gold.includes(u.id)})),
+ hand:i?Array(p.hand.length).fill(null):p.hand,
+ deck:i?Array(p.deck.length).fill(null):[...p.deck].sort((a,b)=>a-b)}
+ });
+ return {status:'match',reward:g.paid===seat?25:0,opening:g.opening,confirmed:g.ready[seat],players,v,number:g.number,round:g.round,turn:g.turn^seat,left:Math.max(0,g.deadline-now),
+ log:g.log.map(([r,s,msg])=>'T'+r+' · '+(s===seat?'Ty':'Rywal')+' — '+msg),finished:g.finished,reason:g.reason,voted:g.votes[seat],invited:g.votes[1-seat]}
+}
+async function handle(db,m,token,now){
+ const stmt=(sql,...args)=>args.length?db.prepare(sql).bind(...args):db.prepare(sql);
+ const read=()=>stmt("SELECT * FROM kebab_v4 WHERE (a=? OR b=?) AND untilms>?",token,token,now);
+ if(m.op==='join'){
+ const key=await profileHash(m.profileKey);
+ if(!key)return {status:'invalid'};
+ const entry=await stmt('SELECT data FROM kebab_profiles_v1 WHERE id=?',key).first();
+ if(!entry)return {status:'invalid'};
+ const profile=JSON.parse(entry.data);
+ if(!legalDeck(m.deck,profile))return {status:'invalid'};
+ const list={account:key,hero:profile.hero??0,list:mix(m.deck),name:profile.name,portrait:profile.avatar,gold:profile.gold};
+ // D1 executes this batch as one transaction, including simultaneous joins.
+ const operations=[
+ ...init.map(sql=>stmt(sql)),
+ stmt("DELETE FROM kebab_v4 WHERE untilms<=?",now),
+ stmt("UPDATE kebab_v4 SET b=?, data=json_set(?, '$.lists[0]',json(data)), untilms=?,v=1 WHERE id=(SELECT id FROM kebab_v4 WHERE b IS NULL AND json_extract(data,'$.account')<>? ORDER BY id LIMIT 1) AND NOT EXISTS(SELECT 1 FROM kebab_v4 WHERE a=? OR b=?)",token,JSON.stringify({round:1,turn:0,uid:0,log:[],deadline:now+45000,swap:random(2),number:1,votes:[false,false],reason:"",finished:false,lists:[null,list],opening:true,ready:[false,false]}),now+LIVE,key,token,token),
+ stmt("INSERT INTO kebab_v4(a,untilms,data) SELECT ?,?,? WHERE NOT EXISTS(SELECT 1 FROM kebab_v4 WHERE a=? OR b=?)",token,now+QUEUE,JSON.stringify(list),token,token),
+ read()];
+ const res=await db.batch(operations);
+ const row=res.at(-1).results[0];
+ if(!row?.b)return {status:'queue'};
+ const game=deal(JSON.parse(row.data));return view(game,row.a===token?game.swap:1-game.swap,row.v,now)
+ }
+ for(let retry=0;retry<4;retry++){
+ const r=await read().first();
+ if(!r)return {status:'gone'};
+ if(!r.b){
+ const cancel=m.op==='cancel';
+ const result=await (cancel?stmt("DELETE FROM kebab_v4 WHERE a=? AND b IS NULL",token):
+ stmt("UPDATE kebab_v4 SET untilms=? WHERE a=? AND b IS NULL",now+QUEUE,token)).run();
+ if(result.meta.changes)return {status:cancel?'gone':'queue'};
+ continue
+ }
+ let g=deal(JSON.parse(r.data)),seat=(r.a===token?0:1)^g.swap;
+ const wasFinished=g.finished;
+ let changed=false;
+ if(g.finished&&m.op==='again'&&m.v===r.v&&!g.votes[seat]){
+ g.votes[seat]=true;changed=true;
+ if(g.votes.every(Boolean)){g=start(now,g.lists.map(a=>({...a,list:mix([...a.list])})),1-g.swap,g.number+1);seat=1-seat}
+ }else if(!g.finished&&(now>=g.deadline||r.v===m.v||(g.opening&&m.op==='choose'&&m.number===g.number&&m.v===r.v-1)))changed=step(g,seat,m,now);
+ if(!changed){
+ if(m.op==='poll'&&m.v===r.v)return {status:'same',left:g.deadline-now};
+ return view(g,seat,r.v,now)
+ }
+ if(!wasFinished&&g.finished&&g.p.filter(p=>p.hp>0).length===1){
+ const winner=g.p.find(p=>p.hp>0).id;
+ const wallet=g.lists[winner^g.swap].account;
+ g.paid=winner;
+ // Both writes use the same match revision and commit together in one D1 batch.
+ const result=await db.batch([
+ stmt(`UPDATE kebab_profiles_v1 SET rev=rev+1,data=json_set(data,
+ '$.coins',COALESCE(json_extract(data,'$.coins'),0)+25,
+ '$.wins',COALESCE(json_extract(data,'$.wins'),0)+1)
+ WHERE id=? AND EXISTS (SELECT 1 FROM kebab_v4 WHERE id=? AND v=? AND a=?)`,wallet,r.id,r.v,r.a),
+ stmt('UPDATE kebab_v4 SET data=?,v=v+1,untilms=? WHERE id=? AND v=? AND a=? RETURNING v',JSON.stringify(g),now+RESULT,r.id,r.v,r.a)
+ ]);
+ if(result[1].results.length)return view(g,seat,r.v+1,now);
+ continue
+ }
+ const update=await stmt("UPDATE kebab_v4 SET data=?,v=v+1,untilms=? WHERE id=? AND v=? AND a=?",JSON.stringify(g),now+(g.finished?RESULT:LIVE),r.id,r.v,r.a).run();
+ if(update.meta.changes)return view(g,seat,r.v+1,now)
+ }
+ return {status:'retry'}
+}
+export async function onRequest({request,env}){
+ const send=(obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'private, no-store'}});
+ const db=[env.KEBAB_DB,env.kebab_db,env.kebabszton_alpha,env['kebabszton-alpha']].find(x=>typeof x?.prepare==='function'&&typeof x.batch==='function');
+ if(request.method==='GET')return send({version:'0.4.0',d1:!!db});
+ if(request.method!=='POST'||!request.headers.get('content-type')?.startsWith('application/json'))return send({error:'POST JSON'},405);
+ if(!db)return send({error:'binding'},503);
+ const raw=await request.text();if(raw.length>32768)return send({error:'size'},413);
+ let m;try{m=JSON.parse(raw)}catch{return send({error:'json'},400)}
+ if(typeof m?.token!=='string'||!/^[a-f0-9]{48}$/.test(m.token))return send({error:'session'},400);
+ if([3,4].includes(m.protocol)&&m.account===true){
+ const key=await profileHash(m.token);
+ try{return send(await account(db,key,m))}
+ catch{return send({error:'storage'},503)}
+ }
+ const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m.token)));
+ const token=Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('');
+ try{return send(await (m.protocol===4?handle:older(m.protocol))(db,m,token,Date.now()))}
+ catch(e){console.error('kebab-db',e.message?.slice(0,160));return send({error:'db'},503)}
+}
+const older=(()=>{
 // Kebabsztołn • alpha 0.3. Cloudflare Pages Function, D1 binding KEBAB_DB.
 const LIMIT=90000, QUEUE=14000, LIVE=900000, RESULT=120000;
 const init=[
@@ -270,26 +655,6 @@ async function handle(db,m,token,now){
  }
  return {status:'retry'}
 }
-export async function onRequest({request,env}){
- const send=(obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'private, no-store'}});
- const db=[env.KEBAB_DB,env.kebab_db,env.kebabszton_alpha,env['kebabszton-alpha']].find(x=>typeof x?.prepare==='function'&&typeof x.batch==='function');
- if(request.method==='GET')return send({version:'0.3.0',d1:!!db});
- if(request.method!=='POST'||!request.headers.get('content-type')?.startsWith('application/json'))return send({error:'POST JSON'},405);
- if(!db)return send({error:'binding'},503);
- const raw=await request.text();if(raw.length>32768)return send({error:'size'},413);
- let m;try{m=JSON.parse(raw)}catch{return send({error:'json'},400)}
- if(typeof m?.token!=='string'||!/^[a-f0-9]{48}$/.test(m.token))return send({error:'session'},400);
- if(m.protocol===3&&m.account===true){
- const key=await profileHash(m.token);
- try{return send(await account(db,key,m))}
- catch{return send({error:'storage'},503)}
- }
- const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m.token)));
- const token=Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('');
- try{return send(await (m.protocol===3?handle:previousVersion(m.protocol))(db,m,token,Date.now()))}
- catch(e){console.error('kebab-db',e.message?.slice(0,160));return send({error:'db'},503)}
-}
-
 const previousVersion=(()=>{
 // Kebabsztołn • alpha 0.2. Cloudflare Pages Function, D1 binding KEBAB_DB.
 const LIMIT=90000, QUEUE=14000, LIVE=900000, RESULT=120000;
@@ -614,3 +979,4 @@ async function handle(db,m,token,now){
 
 return handle;})();
 return v=>v===2?handle:legacy;})();
+return v=>v===3?handle:previousVersion(v)})();
