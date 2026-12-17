@@ -134,6 +134,11 @@ const duoTokens=[
  ['Neo',2,1,5,'Jedna z dwóch postaci z karty „Neo z kochanką”.'],
  ['Kochankowie',4,5,6,'Przy każdym ataku mają 25% szans, że się rozkojarzą i nikogo nie uderzą.']
 ];
+const RTX=31;
+const techCards=[
+ ['RTX 1650 Rafenkosa',3,5,4,'Rozpada się na koniec twojej drugiej pełnej tury po wystawieniu.','RTX 1650']
+];
+const isTech=id=>Number.isInteger(id)&&id>=RTX&&id<RTX+techCards.length;
 const sourceCard=id=>id>=MIA&&id<=LOVERS?PAIR:id;
 const canSplit=p=>p.board.length<=3;
 const pairStrategy=(p,e)=>canSplit(p)&&(p.hand.includes(22)||e.board.filter(u=>u.hp<=3).length>=2)?'split':'combo';
@@ -145,20 +150,41 @@ function deploy(id,choice,p,e,create){
   }
  }
  const ids=id!==PAIR?[id]:choice==='split'?[MIA,NEO]:[LOVERS];
- p.board.push(...ids.map(create))
+ for(const key of ids){
+  const u=create(key);
+  if(key===RTX){u.life=2;u.booting=true}
+  p.board.push(u)
+ }
 }
 function playName(c,choice){
  if(c.id===PAIR)return c.name+(choice==='split'?' → Mia i Neo':' → Kochankowie');
  if(c.id===KOSEL)return c.name+' • Awaria sieci do końca tury rywala!';
  return c.name
 }
-function packPlan(p){
- const fixed=p.opened===0?[16,17,18]:p.opened===1?[17,18]:[];
- const pool=cards.filter(c=>collectible(c.id)&&!p.gold.includes(c.id)).map(c=>c.id);
- return {fixed,pool,count:Math.min(3-fixed.length,pool.length)}
+const kebabCard=id=>Number.isInteger(id)&&id>=2&&id!==19&&id<20+extraCards.length;
+const collectible=id=>kebabCard(id)||isTech(id);
+const collectionSize=17+extraCards.length+techCards.length;
+const packStock=(p,it)=>it?p.it:p;
+const packSize=it=>it?techCards.length:collectionSize-techCards.length;
+const inSet=(id,it)=>it?isTech(id):kebabCard(id);
+function packPlan(p,it=false){
+ const stock=packStock(p,it);
+ const fixed=it?(stock.opened<2?[RTX]:[]):stock.opened===0?[16,17,18]:stock.opened===1?[17,18]:[];
+ const pool=cards.filter(c=>inSet(c.id,it)&&!p.gold.includes(c.id)).map(c=>c.id);
+ return {fixed,pool,count:stock.opened===0?0:Math.min(3-fixed.length,pool.length)}
 }
-const collectible=id=>Number.isInteger(id)&&id>=2&&id!==19&&id<20+extraCards.length;
-const collectionSize=17+extraCards.length;
+function wearOut(p){
+ const broken=[];
+ for(const u of p.board){
+  if(u.id!==RTX||u.silenced)continue;
+  if(u.booting){delete u.booting;continue}
+  if(!u.offlineUntil&&--u.life===0)broken.push(u.key)
+ }
+ if(!broken.length)return null;
+ p.board=p.board.filter(u=>!broken.includes(u.key));
+ return {id:RTX,side:p.id,broken}
+}
+const breakLog=x=>x.broken.length>1?'Obie karty RTX 1650 Rafenkosa się rozpadły!':'RTX 1650 Rafenkosa się rozpada!';
 const isAimed=id=>[12,13,15,17,21,23].includes(id);
 const cherryChoice=(p,e)=>p.hero!==3&&e.hero===3;
 function expansionBlock(id,p,e){
@@ -223,9 +249,12 @@ function actualTarget(p,e,chosen,roll){
  return others.length&&roll(2)===0?others[roll(others.length)]:chosen
 }
 function hasNewCard(id){return id>=20&&id<DRIVER&&collectible(id)}
-function availableCopies(profile,id){return id>=20&&collectible(id)?cardLimit(id):profile.copies[id]||0}
-function packRoom(p){
- return (p.opened===0?1:0)+Math.ceil((collectionSize-p.gold.length+(p.opened<2?2:0))/3)
+function availableCopies(profile,id){return id>=20&&kebabCard(id)?cardLimit(id):profile.copies[id]||0}
+function packRoom(p,it=false){
+ const {opened}=packStock(p,it);
+ const missing=packSize(it)-p.gold.filter(id=>inSet(id,it)).length;
+ if(!missing)return 0;
+ return (opened===0?1:0)+Math.ceil((missing+(opened<2?(it?1:2):0))/3)
 }
 function friesLog(x){return 'Stygnące frytki • '+(x.wave.length?'−'+x.pulse+' zdrowia, trafieni stronnicy: '+x.wave.length:'brak celów')}
 function eggValue(p,e){
@@ -284,7 +313,7 @@ function spellCue(id,p,e,t,choice){
 }
 // Lineups are identified by their sorted card ids, including duplicate copies.
 const lineup=list=>JSON.stringify([...list].sort((a,b)=>a-b));
-const trainingDeck=[2,25,5,26,17,7,18,27,12,3,4,6,8,16,9,20,21,22,23,24];
+const trainingDeck=[2,25,5,26,17,7,18,27,12,3,31,6,8,16,9,20,21,22,23,24];
 // Each row is a completed game from one seat's perspective. No player names or profile keys.
 const resultsSchema=`CREATE TABLE IF NOT EXISTS ks_results_07(
  receipt TEXT PRIMARY KEY, mode TEXT NOT NULL, hero INTEGER NOT NULL,
@@ -335,7 +364,7 @@ async function readStats(db,m){
  db.prepare('SELECT mode,deck AS item,MIN(label) AS label,'+summary+' FROM ks_results_07 GROUP BY mode,deck ORDER BY n DESC,deck'),
  cardQuery('deck'),cardQuery('played')]);
  return {heroes:byHero.results,decks:byDeck.results,cards:inDeck.results,played:played.results,
- names:cards.slice(0,MIA).map(c=>c.name),characters:heroes.map(h=>h.name)}
+ names:cards.map(c=>collectible(c.id)?c.name:null),characters:heroes.map(h=>h.name)}
 }
 // Public comparison is deliberately restricted to the two computer seats.
 async function botRates(db){
@@ -700,8 +729,8 @@ function entranceLength(players,first=0){
 }
 const OWNER_DIGEST='a380c614eb9842f80415b9ac3b33a63babdb982bdecdca8f642284e7f7badde1';
 const validAmount=(n,max)=>Number.isInteger(n)&&n>=1&&n<=max;
-const normalize=p=>{p.coins??=0;p.wins??=0;p.hero??=0;p.copies[19]=0;extraCards.forEach((_,i)=>p.copies[i+20]=cardLimit(i+20));return p};
-function remaining(p){return packRoom(p)}
+const normalize=p=>{p.coins??=0;p.wins??=0;p.hero??=0;p.copies[19]=0;p.it??={packs:1,opened:0,lastPack:[]};extraCards.forEach((_,i)=>p.copies[i+20]=cardLimit(i+20));return p};
+function remaining(p,it){return packRoom(p,it)}
 async function digest(text){
  const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
  return Array.from(new Uint8Array(raw),n=>n.toString(16).padStart(2,'0')).join('')
@@ -723,31 +752,45 @@ async function coupons(db,key,m){
  await db.batch(tables.map(sql=>db.prepare(sql)));
  if(owner){
  // Amount zero is reserved for season one. Legacy codes always contain at least one coin.
- const amount=m.kind==='winter'?0:m.amount;
- if((m.kind!=='winter'&&!validAmount(amount,100000))||!validAmount(m.quota,100000))return {error:'limit'};
+ const amount=m.kind==='winter'?0:m.kind==='it'?-1:m.amount;
+ if((m.kind!=='winter'&&m.kind!=='it'&&!validAmount(amount,100000))||!validAmount(m.quota,100000))return {error:'limit'};
  const r=await q('INSERT OR IGNORE INTO ks_codes VALUES (?,?,?)',hash,amount,m.quota).run();
  return r.meta.changes?{issued:true}:{error:'duplicate'}
  }
+ // -1 credits a pack instead of currency. Guard the stock limit and the claim with the same profile revision.
+ const gift=await q('SELECT amount FROM ks_codes WHERE code=?',hash).first();
+ if(!gift)return {error:'invalidCode'};
  const receipt=crypto.randomUUID();
+ let expected=-1,nextStock=null;
+ if(gift.amount===-1){
+  if(m.passOnly===true)return {error:'invalidCode'};
+  const row=await q('SELECT data,rev FROM kebab_profiles_v1 WHERE id=?',key).first();
+  if(!row)return {error:'absent'};
+  const p=normalize(JSON.parse(row.data));
+  if(p.it.packs>=packRoom(p,true))return {error:'itStock',profile:p,rev:row.rev};
+  expected=row.rev;
+  nextStock=JSON.stringify({...p.it,packs:p.it.packs+1})
+ }
  // Only the transaction that creates this receipt can credit the profile.
  const statements=[
  q(`INSERT OR IGNORE INTO ks_claims(code,player,receipt)
  SELECT code,?,? FROM ks_codes WHERE code=? AND (?=0 OR amount=0)
- AND EXISTS (SELECT 1 FROM kebab_profiles_v1 WHERE id=? AND (ks_codes.amount>0 OR json_type(data,'$.winter') IS NULL))
- AND quota>(SELECT count(*) FROM ks_claims WHERE code=?)`,key,receipt,hash,m.passOnly===true?1:0,key,hash),
+ AND EXISTS (SELECT 1 FROM kebab_profiles_v1 WHERE id=? AND (ks_codes.amount>0 OR (ks_codes.amount=0 AND json_type(data,'$.winter') IS NULL) OR (ks_codes.amount=-1 AND rev=?)))
+ AND quota>(SELECT count(*) FROM ks_claims WHERE code=?)`,key,receipt,hash,m.passOnly===true?1:0,key,expected,hash),
  q(`UPDATE kebab_profiles_v1 SET rev=rev+1,
- data=CASE WHEN (SELECT amount FROM ks_codes WHERE code=?)=0
+ data=CASE WHEN ? IS NOT NULL THEN json_set(data,'$.it',json(?))
+ WHEN (SELECT amount FROM ks_codes WHERE code=?)=0
  THEN json_set(data,'$.winter',json('{}'))
  ELSE json_set(data,'$.coins',COALESCE(json_extract(data,'$.coins'),0)+(SELECT amount FROM ks_codes WHERE code=?)) END
- WHERE id=? AND EXISTS (SELECT 1 FROM ks_claims WHERE code=? AND player=? AND receipt=?)`,hash,hash,key,hash,key,receipt),
+ WHERE id=? AND EXISTS (SELECT 1 FROM ks_claims WHERE code=? AND player=? AND receipt=?)`,nextStock,nextStock,hash,hash,key,hash,key,receipt),
  q('SELECT amount FROM ks_codes JOIN ks_claims USING(code) WHERE code=? AND player=? AND receipt=?',hash,key,receipt),
  q('SELECT data,rev FROM kebab_profiles_v1 WHERE id=?',key)
  ];
  const result=await db.batch(statements),claim=result[2].results[0],entry=result[3].results[0];
  if(!entry)return {error:'absent'};
- return {profile:normalize(JSON.parse(entry.data)),rev:entry.rev,...(claim?(claim.amount===0?{activated:true}:{added:claim.amount}):{error:'invalidCode'})}
+ return {profile:normalize(JSON.parse(entry.data)),rev:entry.rev,...(claim?(claim.amount===-1?{itAdded:true}:claim.amount===0?{activated:true}:{added:claim.amount}):{error:'invalidCode'})}
 }
-// Kebabsztołn • alpha 0.12. Cloudflare Pages Function, D1 binding KEBAB_DB.
+// Kebabsztołn • alpha 0.13. Cloudflare Pages Function, D1 binding KEBAB_DB.
 const LIMIT=90000, QUEUE=14000, LIVE=900000, RESULT=120000;
 const init=[
  "CREATE TABLE IF NOT EXISTS kebab_v6(id INTEGER PRIMARY KEY, a TEXT UNIQUE NOT NULL, b TEXT UNIQUE, untilms INTEGER NOT NULL, v INTEGER DEFAULT 0, data TEXT, speech0 TEXT, speech1 TEXT)",
@@ -772,7 +815,7 @@ const cards=[
  ['Kalgon',6,8,7,'Na początku twojej następnej tury zjada wszystkie kebaby ze stołu i z rąk obu graczy.'],
  ['Spierdalanie na schodach',1,0,0,'Usuń wrogiego Kalgona lub cofnij inną wrogą postać na rękę.','Schody'],
  ['Natalka',2,2,3,'Po zagraniu usuwa wrogiego Kalgona.'],
- ['AI Slop',1,1,1,'Twór Vibe Code. Bez zdolności.'],...extraCards,...duoTokens
+ ['AI Slop',1,1,1,'Twór Vibe Code. Bez zdolności.'],...extraCards,...duoTokens,...techCards
 ].map(([name,cost,atk,hp,desc,short],id)=>({name,cost,atk,hp,desc,short:short||name,id,guard:id===6||id===9,fast:id===5||id===8}))
 
 const isKebab=id=>id===4||id===6||id===9;
@@ -794,21 +837,23 @@ function special(id,p,e,t,say){
 const baseList=()=>[2,2,5,5,13,7,7,11,12,12,14,15,3,3,4,4,6,8,10,9];
 const day=()=>Math.floor(Date.now()/86400000);
 function newProfile(){
- return {hero:0,coins:0,wins:0,name:'Kucharz'+(1000+random(9000)),avatar:0,opened:0,packs:3,last:day(),copies:[0,0,...Array(14).fill(2),0,0,0,0,...extraCards.map((_,i)=>cardLimit(i+20))],gold:[],book:{items:[{name:'Klasyk',list:baseList()}],index:0},lastPack:[]}
+ return {it:{packs:1,opened:0,lastPack:[]},hero:0,coins:0,wins:0,name:'Kucharz'+(1000+random(9000)),avatar:0,opened:0,packs:3,last:day(),copies:[0,0,...Array(14).fill(2),0,0,0,0,...extraCards.map((_,i)=>cardLimit(i+20))],gold:[],book:{items:[{name:'Klasyk',list:baseList()}],index:0},lastPack:[]}
 }
 function validBook(b,p){
  return b&&Array.isArray(b.items)&&b.items.length>=1&&b.items.length<=100&&Number.isInteger(b.index)&&!!b.items[b.index]&&b.items.every(x=>typeof x?.name==='string'&&x.name.trim().length>0&&x.name.length<=24&&legalDeck(x.list,p))
 }
 function cleanBook(b){return {index:b.index,items:b.items.map(({name,list})=>({name,list}))}}
-function openPack(p){
- if(p.packs<=0||p.gold.length===collectionSize)return false;
- const {fixed,pool,count}=packPlan(p);
+function openPack(p,it=false){
+ const stock=packStock(p,it);
+ if(stock.packs<=0||!packRoom(p,it))return false;
+ const {fixed,pool,count}=packPlan(p,it);
  const rewards=fixed.map(id=>({id,gold:false}));
- for(const id of fixed)p.copies[id]=p.opened+1;
+ for(const id of fixed)p.copies[id]=stock.opened+1;
  for(const id of mix(pool).slice(0,count)){
   p.gold.push(id);rewards.push({id,gold:true})
  }
- p.lastPack=mix(rewards);p.opened++;p.packs=p.gold.length===collectionSize?0:p.packs-1;return true
+ stock.lastPack=mix(rewards);stock.opened++;stock.packs--;
+ return true
 }
 async function account(db,key,m){
  const q=(sql,...args)=>db.prepare(sql).bind(...args);
@@ -826,11 +871,12 @@ async function account(db,key,m){
  let change=false;
  if(!['create','load'].includes(m.op)){
  if(row.rev!==m.rev)return {error:'conflict',profile:p,rev:row.rev};
- if(m.op==='open'){if(!openPack(p))return {error:'empty'}}
+ const it=m.set==='it',stock=packStock(p,it);
+ if(m.op==='open'){if(!openPack(p,it))return {error:'empty'}}
  else if(m.op==='buy'){
- if(p.packs>=remaining(p))return {error:'stock'};
+ if(stock.packs>=remaining(p,it))return {error:'stock'};
  if(p.coins<100)return {error:'funds'};
- p.coins-=100;p.packs++
+ p.coins-=100;stock.packs++
  }else if(m.op==='dress'){
  if(!changeLook(p,m.item))return {error:'locked'};
  }else if(m.op==='hero'){
@@ -919,6 +965,13 @@ function step(g,seat,m,now){
  if(g.turn!==seat)return false;
  let own=[p,...p.board],foes=[e,...e.board],target=[...own,...foes].find(x=>x.key===m.target);
  if(m.op==='end'){
+ const failure=wearOut(p);
+ if(failure){
+  const events=g.spells??=[];
+  events.push({...failure,seq:lastCombatSeq(g)+1});
+  if(events.length>12)events.shift();
+  say(breakLog(failure))
+ }
  const tick=endEffects(p,e);
  if(tick){
  const spells=g.spells??=[];
@@ -934,7 +987,7 @@ function step(g,seat,m,now){
  if(meal)progress(g,e.id,'kills',meal.table.filter(u=>u.owner===p.id).length);
  if(meal)g.banquet={...meal,afterSpell:lastCombatSeq(g)};
  if(g.round>1)draw(e);
- g.deadline=now+LIMIT+(meal?feastDuration(meal.total):0);
+ g.deadline=now+LIMIT+(failure?950:0)+(meal?feastDuration(meal.total):0);
  }else if(m.op==='power'){
  if(!castPower(p,e,()=>spawn(g,2,seat,false),draw,target))return false;
  progress(g,seat,'powers');progress(g,seat,'energy',heroes[p.hero].cost);
@@ -1104,7 +1157,7 @@ async function handle(db,m,token,now){
 export async function onRequest({request,env}){
  const send=(obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'private, no-store'}});
  const db=[env.KEBAB_DB,env.kebab_db,env.kebabszton_alpha,env['kebabszton-alpha']].find(x=>typeof x?.prepare==='function'&&typeof x.batch==='function');
- if(request.method==='GET')return send({version:'0.12.0',d1:!!db});
+ if(request.method==='GET')return send({version:'0.13.0',d1:!!db});
  if(request.method!=='POST'||!request.headers.get('content-type')?.startsWith('application/json'))return send({error:'POST JSON'},405);
  if(!db)return send({error:'binding'},503);
  const raw=await request.text();if(raw.length>32768)return send({error:'size'},413);
