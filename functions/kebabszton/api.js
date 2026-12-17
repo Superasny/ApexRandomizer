@@ -149,14 +149,16 @@ async function handle(db,m,token,now){
 }
 export async function onRequest({request,env}){
  const send=(obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'private, no-store'}});
+ const db=[env.KEBAB_DB,env.kebab_db,env.kebabszton_alpha,env['kebabszton-alpha']].find(x=>typeof x?.prepare==='function'&&typeof x.batch==='function');
+ if(request.method==='GET')return send({version:'0.1.1',d1:!!db});
  if(request.method!=='POST'||!request.headers.get('content-type')?.startsWith('application/json'))return send({error:'POST JSON'},405);
- if(!env.KEBAB_DB)return send({error:'binding'},503);
+ if(!db)return send({error:'binding'},503);
  const raw=await request.text();if(raw.length>1024)return send({error:'size'},413);
  let m;try{m=JSON.parse(raw)}catch{return send({error:'json'},400)}
  if(typeof m?.token!=='string'||!/^[a-f0-9]{48}$/.test(m.token))return send({error:'session'},400);
  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m.token)));
  const token=Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('');
- try{return send(await handle(env.KEBAB_DB,m,token,Date.now()))}
+ try{return send(await handle(db,m,token,Date.now()))}
  catch(e){console.error('kebab-db',e.message?.slice(0,160));return send({error:'db'},503)}
 }
 
