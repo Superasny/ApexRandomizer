@@ -37,6 +37,16 @@ function powerLog(p,t){
  const h=heroes[p.hero];
  return h.name+' • '+h.power+(h.targeted?' → '+cards[t.id].name+(p.hero===1?' → AI Slop 1/1':' (wyciszenie)'):'')
 }
+function offensiveTargets(enemy){
+ return enemy.board.some(guardsHero)?enemy.board:[enemy,...enemy.board]
+}
+// Save only public information from before the spell resolves.
+function spellCue(id,p,e,t){
+ return {id,side:p.id,key:t?.key,unit:t?.atk?t.id:null,hero:t&&!t.atk?t.hero:null,
+  delta:id===12?-3:id===13?Math.min(5,t.max-t.hp):id===15?2:0,
+  killed:id===12&&t.hp<=3,banished:id===17&&(t.id===16||e.hand.length>=7),
+  drawn:id===14?Math.min(2,p.deck.length,7-p.hand.length+1):0}
+}
 // Hero indices stay identical to the saved profiles. Empty slots are intentional.
 // Record: [audio file stem under voice/, subtitle, milliseconds].
 const gestures=['hi','threat','thanks','well'];
@@ -321,11 +331,16 @@ function step(g,seat,m,now){
  if(!Number.isInteger(m.index))return false;
  const id=p.hand[m.index],c=cards[id];
  if(!c||p.mana<c.cost||(c.atk&&p.board.length>=5))return false;
- if(id===12&&!foes.includes(target))return false;
+ if(id===12&&!offensiveTargets(e).includes(target))return false;
  if(id===13&&(!own.includes(target)||target.hp>=target.max))return false;
  if(id===15&&!p.board.includes(target))return false;
  if(id===17&&!e.board.includes(target))return false;
  if(![12,13,15,17].includes(id))target=null;
+ if(!c.atk){
+ const spells=g.spells??=[];
+ spells.push({...spellCue(id,p,e,target),seq:(spells.at(-1)?.seq??0)+1});
+ if(spells.length>12)spells.shift()
+ }
  p.mana-=c.cost;p.hand.splice(m.index,1);
  say(c.name+(target?' → '+cards[target.id].name:''));
  if(c.atk)p.board.push(spawn(g,id,seat,c.fast));
@@ -352,7 +367,7 @@ function view(g,seat,v,now){
  hand:i?Array(p.hand.length).fill(null):p.hand,
  deck:i?Array(p.deck.length).fill(null):[...p.deck].sort((a,b)=>a-b)}
  });
- return {status:'match',reward:g.paid===seat?25:0,opening:g.opening,confirmed:g.ready[seat],players,v,number:g.number,round:g.round,turn:g.turn^seat,left:Math.max(0,g.deadline-now),
+ return {status:'match',spells:(g.spells||[]).map(s=>({...s,side:s.side^seat})),reward:g.paid===seat?25:0,opening:g.opening,confirmed:g.ready[seat],players,v,number:g.number,round:g.round,turn:g.turn^seat,left:Math.max(0,g.deadline-now),
  log:g.log.map(([r,s,msg])=>'T'+r+' · '+(s===seat?'Ty':'Rywal')+' — '+msg),finished:g.finished,reason:g.reason,voted:g.votes[seat],invited:g.votes[1-seat]}
 }
 // Dialogue never advances the match revision or overwrites a move in flight.
@@ -442,7 +457,7 @@ async function handle(db,m,token,now){
 export async function onRequest({request,env}){
  const send=(obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'private, no-store'}});
  const db=[env.KEBAB_DB,env.kebab_db,env.kebabszton_alpha,env['kebabszton-alpha']].find(x=>typeof x?.prepare==='function'&&typeof x.batch==='function');
- if(request.method==='GET')return send({version:'0.6.0',d1:!!db});
+ if(request.method==='GET')return send({version:'0.6.1',d1:!!db});
  if(request.method!=='POST'||!request.headers.get('content-type')?.startsWith('application/json'))return send({error:'POST JSON'},405);
  if(!db)return send({error:'binding'},503);
  const raw=await request.text();if(raw.length>32768)return send({error:'size'},413);

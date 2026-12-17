@@ -608,7 +608,35 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 .lineup{width:111svh;top:39%}.clashTop,.clashFooter{font-size:12px}.clashTop{top:2.6svh}.clashFooter{bottom:2.6svh}
 .scriptLine{top:75%;font-size:13px;padding:.4em .8em;max-width:73vw}
 }
-@media(prefers-reduced-motion:reduce){#clash *,#replies{animation:none!important;transition:none!important}}</style>
+@media(prefers-reduced-motion:reduce){#clash *,#replies{animation:none!important;transition:none!important}}
+#cardDetails,.spellShow,.spellImpact{position:fixed;pointer-events:none;z-index:910;font:700 14px/1.26 var(--body);text-align:center;color:#fff4d6;text-shadow:none}
+#cardDetails{display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 16px);filter:drop-shadow(0 6px 12px #100304b5)}
+#cardDetails section,.spellShow article{position:relative;box-sizing:border-box;width:min(192px,44vw);flex:none;padding:6px;border-radius:16px;background:linear-gradient(115deg,#fff1af,#a56220 39%,#ffca65 72%,#85380d);box-shadow:0 0 0 3px #371307,inset 0 0 0 1px #ffefaa;color:#361506;overflow:hidden}
+#cardDetails .art,.spellShow .art{position:relative;display:block;width:100%;height:min(145px,22svh,38vw);border-radius:11px 11px 0 0;box-shadow:inset 0 0 0 2px #411407}
+#cardDetails .readCost,.spellShow .readCost{position:absolute;display:grid;place-items:center;left:8px;top:8px;width:32px;height:32px;background:radial-gradient(at 36% 20%,#42d1ff,#1766ba 60%,#092753);color:white;border-radius:50%;border:2px solid #ffdc80;font:bold 20px Georgia;text-shadow:0 1px 3px #031237;box-shadow:0 2px 6px #160903}
+#cardDetails h4,.spellShow strong{display:block;position:relative;background:linear-gradient(#6f3017,#34130a);color:#fff3c9;font:bold 17px/1.05 Georgia,serif;padding:7px 4px;margin:-3px -3px 0;border-radius:5px;border:1px solid #f6bc5e;text-wrap:balance}
+#cardDetails p,.spellShow p{background:radial-gradient(ellipse at top,#fff4d4,#f8cf8c);font:700 14px/1.22 var(--body);margin:0;padding:9px 5px;text-wrap:balance;color:#431e0c}
+#cardDetails p.off{text-decoration:line-through;color:#805b42}
+#cardDetails footer,.spellShow footer{display:block;background:#36170d;color:#ffdd91;padding:6px 4px;border-radius:0 0 10px 10px;font-size:15px}
+#cardDetails aside{display:grid;gap:5px;width:min(187px,44vw);text-align:left}
+#cardDetails aside div{padding:9px 11px;border:1px solid #e8ab57;box-shadow:inset 0 0 0 2px #30120b;background:linear-gradient(145deg,#502b1a,#24100c);border-radius:10px;font-size:13px;font-weight:600;line-height:1.28}
+#cardDetails aside strong{display:block;color:#ffce6b;font:bold 16px Georgia,serif;margin-bottom:4px}
+.spellShow{inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,hsl(var(--h) 95% 43%/.25),#1706073d 58%,transparent);perspective:700px}
+.spellShow article{width:min(222px,61vw,48svh);box-shadow:0 0 0 3px #271105,0 0 16px hsl(var(--h) 94% 63%),0 0 66px hsl(var(--h) 90% 50%/.7),0 12px 50px #170502}
+.spellShow article header{display:block;position:static;transform:none;width:auto;height:auto;text-transform:uppercase;letter-spacing:1.1px;font:bold 12px/1.25 var(--body);padding:6px 0}
+.spellShow .art{height:min(158px,25svh)}
+.spellShow .readCost{top:36px}
+.spellShow strong{background:linear-gradient(#643971,#29172f);font-size:19px}
+.spellShow p{font-size:15px}
+.spellShow footer{background:#251527;color:#fff4cc}
+.spellBolt{position:absolute;left:calc(50% - 14px);top:calc(50% - 14px);width:28px;height:28px;background:#fff8ce;border-radius:50%;opacity:0;box-shadow:0 0 10px 5px white,0 0 19px 13px hsl(var(--h) 100% 58%),0 0 42px 25px hsl(var(--h) 100% 54%/.6)}
+.spellImpact{transform:translate(-50%,-50%);white-space:nowrap;padding:7px 14px;border:2px solid hsl(var(--h) 95% 72%);border-radius:24px;color:hsl(var(--h) 100% 82%);font-size:clamp(15px,2vw,22px);background:#1b0908;box-shadow:0 3px 10px #180305,0 0 16px hsl(var(--h) 88% 40%);animation:spellRise .98s ease-out both}
+@keyframes spellRise{0%{scale:.72;opacity:0}15%{scale:1.12;opacity:1}32%{scale:1}76%{opacity:1}100%{opacity:0;translate:0 -36px}}
+@media(max-height:460px),(max-width:370px){#cardDetails .art,.spellShow .art{height:18svh}#cardDetails p,.spellShow p,#cardDetails aside div{padding:5px;font-size:12px}#cardDetails h4,#cardDetails aside strong,.spellShow strong{font-size:14px}#cardDetails footer,.spellShow footer{padding:3px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.spellImpact{animation:none}}
+.spellShow .spellBolt{display:grid;place-items:center;color:hsl(var(--h) 95% 27%);font:900 25px/1 Georgia,serif}
+.spellDraw{position:fixed;left:-24px;top:-34px;display:grid;place-items:center;width:48px;height:68px;border:2px solid #ffdc84;border-radius:7px;background:radial-gradient(#9c341e,#411609);box-shadow:0 2px 6px #170305,0 0 15px #65cffa;pointer-events:none;z-index:907}
+.spellDraw svg{width:33px;height:43px}</style>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
@@ -642,7 +670,7 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 <div id="hand"></div>
 <div id="notice" role="status"></div><div id="tip"></div>
 </main><section id="lobby" aria-label="Menu główne">
- <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.6</b></div>
+ <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.6.1</b></div>
  <div class="medals">
   <div class="med" id="leftChef"></div>
   <div class="versus">VS</div>
@@ -654,13 +682,14 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 </section>
 <button id="clock" title="Czas na ruch"></button>
 <dialog id="box"><button id="close" aria-label="Zamknij">×</button><div id="content"></div></dialog>
-<template id="rules"><h2>Jak grać?</h2><h3>Bohaterowie i moce</h3><p>Kliknij lewy portret w menu, aby wybrać bohatera. W trakcie pojedynku przy portrecie znajdziesz przycisk „Moc”. Raz na turę możesz użyć mocy za 2 energii, a w przypadku gAi Gracjanusza za 5. „Vibe Code” zmienia wybraną wrogą jednostkę w AI Slop 1/1 bez zdolności. Rafenkos usuwa zdolności i wzmocnienia wrogiej jednostki. Wyciszenie wyłącza obronę i ucztę Kalgona. Wybierz moc, potem podświetlony cel. Ponowne kliknięcie mocy anuluje wybór. Moc nie zwiększa licznika „Na ostro”.</p><h3>Monety i kody</h3><p>Za zwycięstwo w szybkiej grze otrzymujesz 25 monet. W treningu nie zdobywasz monet. Nowy profil ma trzy darmowe paczki, kolejne kosztują 100 monet. W menu „Paczki” wpisz kod bonusowy od organizatora. Każdy profil może wykorzystać dany kod tylko raz. Po zebraniu kompletu 17 złotych kart nie trzeba już kupować paczek.</p>
+<template id="rules"><h2>Jak grać?</h2><h3>Podgląd kart i zaklęcia</h3><p>Najedź na odkrytą kartę, aby przeczytać jej opis. Na telefonie przytrzymaj kartę na stole. Przy zagraniu zaklęcia najpierw zobaczysz kartę i cel, a potem efekt. „Na ostro” to osobna premia za trzecią kartę i działa także przy Obrońcy.</p>
+<h3>Bohaterowie i moce</h3><p>Kliknij lewy portret w menu, aby wybrać bohatera. W trakcie pojedynku przy portrecie znajdziesz przycisk „Moc”. Raz na turę możesz użyć mocy za 2 energii, a w przypadku gAi Gracjanusza za 5. „Vibe Code” zmienia wybraną wrogą jednostkę w AI Slop 1/1 bez zdolności. Rafenkos usuwa zdolności i wzmocnienia wrogiej jednostki. Wyciszenie wyłącza obronę i ucztę Kalgona. Wybierz moc, potem podświetlony cel. Ponowne kliknięcie mocy anuluje wybór. Moc nie zwiększa licznika „Na ostro”.</p><h3>Monety i kody</h3><p>Za zwycięstwo w szybkiej grze otrzymujesz 25 monet. W treningu nie zdobywasz monet. Nowy profil ma trzy darmowe paczki, kolejne kosztują 100 monet. W menu „Paczki” wpisz kod bonusowy od organizatora. Każdy profil może wykorzystać dany kod tylko raz. Po zebraniu kompletu 17 złotych kart nie trzeba już kupować paczek.</p>
 <h3>Dialogi</h3><p>Przed wymianą kart zobaczysz, kto z kim gra. Możesz pominąć animację. W pojedynku kliknij swój portret, by otworzyć dymki. Witaj, Groźba, Dziękuję i Pochwała działają także podczas tury rywala. Kolejną kwestię możesz wysłać po 4 sekundach. Gdy wybierasz cel karty, kliknięcie portretu nadal służy do gry. W tej wersji nagrania ma gAi Gracjanusz. Część kwestii zawiera wulgaryzmy. Po wyciszeniu dźwięku zostają napisy.</p><p>„Szybka gra” dobiera drugiego gracza online. Macie po 90 sekund na turę. Po odświeżeniu tej samej karty przeglądarki wrócisz do gry. W treningu grasz bez limitu czasu z komputerem.</p><h3>Uczta Kalgona</h3><p>Kalgon jest legendarny. Do talii możesz włożyć jedną kopię. Na początku twojej następnej tury, przed dobraniem karty, zjada wszystkie kebaby na planszy i w obu taliach. To Rollo, Pancerny Pita i Golem Döner. Karty w ręce są bezpieczne. Uczta odbywa się tylko raz, jeśli Kalgon przeżyje. Rywal może go pokonać, zagrać Natalkę lub użyć zaklęcia „Spierdalanie na schodach”.</p>
 <p>Zbij zdrowie wrogiego kucharza do zera. Obaj zaczynacie z 22 punktami zdrowia i pustym stołem. W menu „Talie” możesz zapisać własne zestawy po 20 kart. Przed grą wybierz karty do wymiany. Po dobraniu zamienników odłożone karty wrócą do talii. Online masz 45 sekund na decyzję. Jeśli nie zatwierdzisz wyboru na czas, zachowasz wszystkie karty.</p>
 <h3>Zagraj kartę</h3>
 <p>Kliknij kartę w ręce. Na ekranie dotykowym pierwsze dotknięcie powiększa kartę, a drugie ją zagrywa. Niebieski kryształ oznacza koszt w energii. W przypadku zaklęcia wybierz podświetlony cel. Kliknij ponownie lub naciśnij Esc, aby anulować wybór.</p>
 <h3>Profil i paczki</h3><p>Otwórz pierwszą paczkę, żeby zdobyć Kalgona i dwie kontry. W menu „Talie” dodaj je do zestawu, a potem wybierz „Zapisz i wybierz”. Złote karty różnią się tylko wyglądem. W profilu możesz zmienić pseudonim oraz awatar i znaleźć prywatny kod dostępu do kolekcji na innych urządzeniach. Zachowaj go dla siebie.</p><h3>Atakuj</h3>
-<p>Wybierz swoją postać z zieloną obwódką, a potem wroga lub jego kucharza. Postacie z tarczą (Obrońcy) muszą zginąć pierwsze. Zaklęcia omijają tę zasadę.</p>
+<p>Wybierz swoją postać z zieloną obwódką, a potem wroga lub jego kucharza. Dopóki rywal ma aktywnego Obrońcę, twoje postacie mogą atakować tylko Obrońców. W tym czasie Sos Ostry możesz rzucić na dowolną wrogą jednostkę, ale nie na bohatera. Wyciszenie wyłącza ochronę.</p>
 <p>Żółta gwiazda oznacza atak, serce to zdrowie. Postacie zadają sobie obrażenia jednocześnie. Kucharz nie odpowiada na atak. Każda postać może atakować raz na turę, począwszy od następnej tury po zagraniu. Szybkie postacie atakują od razu.</p>
 <h3>Na ostro</h3>
 <p>Co trzecia zagrana karta automatycznie zadaje 3 obrażenia wrogiemu kucharzowi. Papryczki zostają między turami. Obaj macie osobne liczniki.</p>
@@ -705,6 +734,16 @@ function castPower(p,e,summon,drawCard,target){
 function powerLog(p,t){
  const h=heroes[p.hero];
  return h.name+' • '+h.power+(h.targeted?' → '+cards[t.id].name+(p.hero===1?' → AI Slop 1/1':' (wyciszenie)'):'')
+}
+function offensiveTargets(enemy){
+ return enemy.board.some(guardsHero)?enemy.board:[enemy,...enemy.board]
+}
+// Save only public information from before the spell resolves.
+function spellCue(id,p,e,t){
+ return {id,side:p.id,key:t?.key,unit:t?.atk?t.id:null,hero:t&&!t.atk?t.hero:null,
+  delta:id===12?-3:id===13?Math.min(5,t.max-t.hp):id===15?2:0,
+  killed:id===12&&t.hp<=3,banished:id===17&&(t.id===16||e.hand.length>=7),
+  drawn:id===14?Math.min(2,p.deck.length,7-p.hand.length+1):0}
 }
 // Hero indices stay identical to the saved profiles. Empty slots are intentional.
 // Record: [audio file stem under voice/, subtitle, milliseconds].
@@ -873,7 +912,7 @@ function activateFX(p){
  }
  tell(h.name+' • '+h.power,1350)
 }
-function onlineEffects(before,now){
+function onlineEffects(before,now,spellPlayed=false){
  let sounded=false;
  for(const p of now){
  const old=before[p.id];
@@ -884,7 +923,7 @@ function onlineEffects(before,now){
  else{fireworks(el,47,18);if(!sounded)sfx('drop');sounded=true}
  }
  }
- if(!sounded&&now.some(p=>all(p).some(x=>all(before[p.id]).some(y=>y.key===x.key&&y.hp>x.hp))))sfx('hit')
+ if(!spellPlayed&&!sounded&&now.some(p=>all(p).some(x=>all(before[p.id]).some(y=>y.key===x.key&&y.hp>x.hp))))sfx('hit')
 }
 function tearPack(){
  sfx('pack');
@@ -965,7 +1004,7 @@ const all=p=>[p,...p.board], find=key=>P.flatMap(all).find(u=>u.key===key),maxMa
 function targets(p,id){
  if(id==='power')return P[1-p.id].board;
  let e=P[1-p.id];
- if(id===12)return all(e);
+ if(id===12)return offensiveTargets(e);
  if(id===13)return all(p).filter(t=>t.hp<t.max);
  if(id===15)return p.board;
  if(id===17)return e.board;
@@ -1005,10 +1044,15 @@ function finish(){
  show('<div class="result">'+heroArt(P[win?0:1].hero)+'<h2>'+(draw?'Remis!':win?'Wygrana!':'Przegrana')+'</h2><p>'+(draw?'Obie budki zamknięte.':win?'Rywal zamyka budkę. Dziś kolejka stoi u Ciebie!':'Rywal przejął kolejkę. Czas na rewanż!')+'</p><p>Liczba rund — '+round+'</p><button class="cta" id="new">Zagraj jeszcze raz</button><button class="alt" id="home">Menu główne</button></div>'+historyHTML())
  }
 }
-function play(p,index,t){
+async function play(p,index,t){
  if(online)return send('play',{index,target:t?.key});
  let id=p.hand[index],c=cards[id],e=P[1-p.id];
  if(valid(p,id)||([12,13,15,17].includes(id)&&!targets(p,id).includes(t)))return;
+ if(!c.atk){
+ const token=epoch;
+ await animateSpells([spellCue(id,p,e,t)]);
+ if(token!==epoch||ended)return
+ }
  p.mana-=c.cost;p.hand.splice(index,1);
  let msg=c.name+(t?' → '+cards[t.id].name:'');
  log(p,msg);tell(p.id?'Rywal gra „'+c.name+'”':'',1100);
@@ -1018,10 +1062,10 @@ function play(p,index,t){
  if(id===10)p.board.slice(0,-1).forEach(u=>u.atk++);
  if(id===3||id===14)draw(p);
  if(id===14&&p.hp>0)draw(p);
- if(id===12)change(t,-3);
- if(id===13)change(t,5);
- if(id===15){t.atk+=2;t.max+=2;change(t,2)}
- if(id!==16)sfx(c.atk?'drop':'spell');
+ if(id===12)t.hp-=3;
+ if(id===13)t.hp=Math.min(t.max,t.hp+5);
+ if(id===15){t.atk+=2;t.max+=2;t.hp+=2}
+ if(id!==16&&c.atk)sfx('drop');
  if(++p.heat===3){
  p.heat=0;change(e,-3);log(p,'Na ostro! −3 dla kucharza.');tell('Na ostro!  −3  •  '+cards[e.id].name,1350);tone(180,.32)
  }
@@ -1043,6 +1087,7 @@ function attack(p,u,t){
 }
 function canMove(p){return !powerBlock(p,P[1-p.id])||p.board.some(u=>u.ready)||p.hand.some(id=>!valid(p,id))}
 function render(){
+ hideDetails();
  preview=null;
  tip.innerHTML='';
  let warning=$('#warning');
@@ -1073,7 +1118,7 @@ function render(){
  let end=$('#end');end.disabled=!!turn||ended;end.textContent=ended?'Koniec gry':turn?'Ruch rywala':'Koniec tury';end.classList.toggle('go',!ended&&!turn&&!canMove(P[0]))
 }
 function best(a,score){return a.slice().sort((x,y)=>score(y)-score(x))[0]}
-function think(){
+async function think(){
  let p=P[1],e=P[0],choices=[];
  let legal=targets(p),ready=p.board.filter(u=>u.ready);
  let lethal=legal.includes(e)&&ready.reduce((v,u)=>v+u.atk,0)>=e.hp;
@@ -1086,7 +1131,7 @@ function think(){
  if(valid(p,id))return;
  let t,score=4+cards[id].cost*.72;
  if(id===12){
- t=best(all(e),x=>x===e?(e.hp<=3?120:2):x.hp<=3?4+x.atk:x.atk*.5);
+ t=best(targets(p,id),x=>x===e?(e.hp<=3?120:2):x.hp<=3?4+x.atk:x.atk*.5);
  score=t===e?(e.hp<=3?120:2.6):9
  }
  if(id===15){t=best(p.board,x=>(x.ready?5:0)+x.hp);score=t.ready?9:4}
@@ -1105,7 +1150,7 @@ function think(){
  if(!t||scoreFor(t)>0)choices.push({score:t?scoreFor(t):3,go:()=>botPower(p,e,t)})
  }
  let action=best(choices,a=>a.score);
- if(action)action.go();
+ if(action)await action.go();
  return !!action
 }
 function begin(n){
@@ -1114,13 +1159,13 @@ function begin(n){
  if(round>1)draw(p);finish()
 }
 async function next(){
- if(turn||ended||box.open)return;
+ if(turn||ended||box.open||blocking||casting)return;
  if(online)return send('end');
  let token=epoch;tone(460);tell('Ruch rywala',900);begin(1);
  while(!ended){
  await sleep(900);if(token!==epoch||ended)return;
  if(box.open)continue;
- if(!think())break
+ if(!(await think()))break
  }
  if(token!==epoch||ended)return;
  round++;tell('Twoja tura',1050);tone(720,.23);begin(0)
@@ -1129,6 +1174,7 @@ function historyHTML(){
  return '<h3>Historia ruchów</h3>'+(historyLog.length?historyLog.map(s=>'<p>'+s+'</p>').join(''):'<p>Jeszcze nie było żadnego ruchu.</p>')
 }
 function show(html){
+ hideDetails();
  hideReplies();
  if(preview)cancel();
  tip.innerHTML='';$('#content').innerHTML=html;$('#content').scrollTop=0;$('#close').hidden=ended;$('#close').style.display=ended?'none':'';if(!box.open)box.showModal();
@@ -1157,15 +1203,17 @@ let hintTimer;
 document.addEventListener('pointerover',e=>{
  clearTimeout(hintTimer);tip.innerHTML='';
  let el=e.target.closest('[data-key],[data-info],[data-deck],[data-power]');
- if(!replies.hidden||sel||!el||e.pointerType==='touch'||box.open)return;
+ if(casting||!replies.hidden||sel||!el||e.pointerType==='touch'||box.open)return;
  hintTimer=setTimeout(()=>{
- if(!el.isConnected||box.open||sel)return;let h=hints(el);if(!h)return;
+ if(!el.isConnected||box.open||sel||casting||el.matches('.unit'))return;let h=hints(el);if(!h)return;
  tip.innerHTML='<b>'+h[0]+'</b>'+h[1];let r=el.getBoundingClientRect(),s=$('#stage').getBoundingClientRect();
  tip.style.left=r.x+r.width/2-s.x+'px';tip.style.top=(r.y<tip.offsetHeight+12?r.bottom+tip.offsetHeight+8:r.top-8)-s.y+'px'
  },420)
 });
 document.addEventListener('pointerout',()=>{clearTimeout(hintTimer);tip.innerHTML=''});
 $('#stage').onclick=e=>{
+ if(casting)return;
+ hideDetails();
  let el=e.target.closest('button,[data-info]');clearTimeout(hintTimer);tip.innerHTML='';
  if(!el){cancel();return}
  if(preview&&preview!==el)cancel();
@@ -1196,7 +1244,7 @@ $('#stage').onclick=e=>{
  }
  cancel();let reason=valid(p,id);if(reason)return tell(reason);
  if([12,13,15,17].includes(id)){
- sel={idx,id};tell(id===17?'Wybierz wrogą postać':id===12?'Wybierz wroga':id===13?'Wybierz rannego sojusznika':'Wybierz swoją postać',0);render()
+ sel={idx,id};tell(id===17?'Wybierz wrogą postać':id===12?(P[1].board.some(guardsHero)?'Obrońca chroni bohatera. Wybierz wrogą jednostkę.':'Wybierz wroga'):id===13?'Wybierz rannego sojusznika':'Wybierz swoją postać',0);render()
  }else play(p,idx);
  return
  }
@@ -1214,12 +1262,13 @@ $('#stage').onclick=e=>{
  if(sel?.u===t)return cancel();
  if(!t.ready){cancel();return tell('Ta postać zaatakuje w następnej turze.')}
  sel={u:t};tell(targets(p).includes(P[1])?'Wybierz cel ataku':'Najpierw pokonaj Obrońcę',0);render()
- }else if(sel)tell(sel.u?'Najpierw pokonaj Obrońcę':'Wybierz podświetlony cel',0);
+  }else if(sel?.id===12&&t===P[1]&&P[1].board.some(guardsHero))tell('Obrońca chroni bohatera. Wybierz wrogą jednostkę.',0);
+ else if(sel)tell(sel.u?'Najpierw pokonaj Obrońcę':'Wybierz podświetlony cel',0);
  else tell(t===p?'Twoje zdrowie  •  '+p.hp+' / '+p.max:'Wybierz swoją postać lub kartę z ręki.')
 };
 $('#end').onclick=next;
 $('#restart').onclick=()=>show('<h2>Nowy pojedynek?</h2><p>Obecny pojedynek zostanie przerwany.</p><button class="cta" id="new">Rozpocznij od nowa</button>');
-$('#help').onclick=()=>show($('#rules').innerHTML);
+$('#help').onclick=()=>{if(!casting)show($('#rules').innerHTML)};
 $('#sound').onclick=function(){sound=!sound;if(master)master.gain.value=sound ? .65 : 0;try{localStorage.setItem('ks-audio',sound?'1':'0')}catch{}this.classList.toggle('mute',!sound);this.title=sound?'Wycisz':'Włącz dźwięk';this.setAttribute('aria-pressed',String(sound));tone(740)};
 $('#sound').title='Wycisz';
 $('#close').onclick=()=>box.close();
@@ -1362,7 +1411,7 @@ function exchange(p,indices){
  for(const i of indices)p.hand[i]=p.deck.pop();
  if(back.length)p.deck=shuffle(p.deck.concat(back));
 }
-function hideHand(){choosing=false;picks.clear();opening.close()}
+function hideHand(){hideDetails();choosing=false;picks.clear();opening.close()}
 opening.oncancel=e=>e.preventDefault();
 function openHand(confirmed,fresh){
  if(fresh||confirmed)picks.clear();choosing=true;
@@ -1527,7 +1576,7 @@ function showLoot(animate){
  forge.className=animate?'rewards dealing':'rewards';forge.scrollTop=0;
  forge.innerHTML=`<h2>${animate?'Nowe karty!':'Ostatnia paczka'}</h2><p>Karty są już w twojej kolekcji.</p>
  <div id="loot">${profile.lastPack.map(({id,gold},i)=>{
- let c=cards[id];return `<article class="offer${skin(id,gold)}" style="--delay:${animate?i*310:0}ms">${art(id)}<b class="cost">${c.cost}</b><strong>${c.name}</strong><i>${gold?'★ Złoty wariant':id===16?'★ Legendarna':id===17?'Zaklęcie · Kontra':'Postać · Kontra'}</i><small>${c.desc}</small><span>${c.atk?'<b>★ '+c.atk+'</b><b>♥ '+c.hp+'</b>':'Zaklęcie'}</span></article>`
+ let c=cards[id];return `<article data-loot-id="${id}" class="offer${skin(id,gold)}" style="--delay:${animate?i*310:0}ms">${art(id)}<b class="cost">${c.cost}</b><strong>${c.name}</strong><i>${gold?'★ Złoty wariant':id===16?'★ Legendarna':id===17?'Zaklęcie · Kontra':'Postać · Kontra'}</i><small>${c.desc}</small><span>${c.atk?'<b>★ '+c.atk+'</b><b>♥ '+c.hp+'</b>':'Zaklęcie'}</span></article>`
  }).join('')}</div>
  <div class="claim"><button class="alt" id="donePack">Menu</button><button class="alt" id="editPack">Moje talie</button>${profile.packs&&profile.gold.length<17?'<button class="cta" id="againPack">Kolejna paczka</button>':''}</div>`;
  $('#donePack').onclick=()=>forge.close();$('#editPack').onclick=()=>{forge.close();editDecks()};
@@ -1542,6 +1591,7 @@ function saveTicket(id){
 }
 function chefs(id=profile?.hero??practiceHero,rival=(id+1)%4){$('#leftChef').innerHTML=heroArt(id);$('#rightChef').innerHTML=heroArt(rival)}
 function screen(which){
+ hideDetails();
  mode=which;
  stage.hidden=!['online','bot'].includes(which);
  lobby.hidden=!stage.hidden;
@@ -1620,7 +1670,11 @@ async function send(op,extra={}){
  if(data.status==='retry'){schedule(350);return}
  if(data.status==='match'&&data.v>version){
  stopped=false;
+ const fresh=data.number!==matchNumber||version<0;
  const intro=data.number!==matchNumber&&!data.finished;
+ const events=(data.spells||[]);
+ const queued=fresh?[]:events.filter(x=>x.seq>seenSpell);
+ seenSpell=events.at(-1)?.seq??0;
  matchNumber=data.number;version=data.v;deadline=Date.now()+data.left;
  if(intro){
  clearTimeout(pollTimer);blocking=true;box.close();hideHand();resetDialog();
@@ -1629,25 +1683,33 @@ async function send(op,extra={}){
  if(resuming&&data.speech)lastRemote=data.speech.at;
  resuming=false;blocking=false;
  }
- present(data,intro)
+ if(queued.length){
+ blocking=true;
+ try{await animateSpells(queued)}finally{if(generation===serial)blocking=false}
+ if(generation!==serial)return
+ }
+ present(data,intro,queued)
  }else if(data.status==='same'&&!ended)deadline=Date.now()+data.left;
  if(!resuming&&!ended&&!choosing&&data.speech)receiveCue(data.speech);
  if(mode==='found')return;
  schedule(ended?2500:choosing?1000:turn?1150:Math.min(1800,Math.max(500,deadline-Date.now()+120)))
 }
-function present(data,intro){
+function present(data,intro,queued=[]){
  const before=turn,oldPlayers=P,wasEnded=ended;
  if(!intro&&P){
+ // The spell impact already showed its own numbers. Only display other changes.
+ const accounted=new Map();
+ for(const x of queued)if(x.key)accounted.set(x.key,(accounted.get(x.key)||0)+x.delta);
  for(const p of data.players)for(const t of all(p)){
- const old=find(t.key);if(old&&t.hp!==old.hp)float(old,t.hp-old.hp)
+ const old=find(t.key);if(old)float(old,t.hp-old.hp-(accounted.get(t.key)||0))
  }
- for(const p of P)for(const t of p.board)if(!data.players[p.id].board.some(u=>u.key===t.key))float(t,-t.hp)
+ for(const p of P)for(const t of p.board)if(!data.players[p.id].board.some(u=>u.key===t.key)&&!queued.some(x=>x.key===t.key&&(x.id===17||x.killed)))float(t,-t.hp)
  }
  P=data.players;historyLog=data.log;round=data.round;turn=data.turn;sel=null;ended=data.finished;
  screen('online');tick();tell();render();
  if(data.opening){openHand(data.confirmed,intro);return}
  if(choosing){hideHand();intro=true}
- if(!intro&&oldPlayers&&!wasEnded)onlineEffects(oldPlayers,P);
+ if(!intro&&oldPlayers&&!wasEnded)onlineEffects(oldPlayers,P,queued.length>0);
  if(ended){
  resetDialog();const won=P[0].hp>0,draw=!won&&P[1].hp<=0;
  show('<div class="result">'+heroArt(P[won?0:1].hero)+'<h2>'+(draw?'Remis!':won?'Wygrana!':'Przegrana')+'</h2>'+(data.reward?'<div class="prize">+25 '+money(25,false)+' monet</div>':'')+'<p>'+data.reason+' Liczba rund — '+round+'</p><button class="cta" id="rematch">'+(data.voted?'Czekam na rywala…':data.invited?'Przyjmij rewanż':'Rewanż')+'</button><button class="alt" id="home">Menu główne</button></div>'+historyHTML());
@@ -1663,10 +1725,11 @@ function present(data,intro){
  if(intro||turn!==before){const feastLog=historyLog.slice(0,2).find(line=>line.includes(' — Uczta Kalgona!'));tell(feastLog&&!intro?feastLog.split(' — ')[1]:turn?'Ruch rywala':'Twoja tura',feastLog?2200:1100);tone(turn?330:740,.22)}
  else{
  if(historyLog.length)tell(historyLog[0].split(' — ').slice(1).join(' — '),1250);
- if(data.log[0]?.includes(' — Sos ')||data.log[0]?.includes(' — Spierdalanie'))sfx('spell')
+ 
  }
 }
 function gameMenu(){
+ if(casting)return;
  if(online){
  show('<h2>Opuścić pojedynek?</h2><p>Poddanie oznacza przegraną.</p><button class="cta" id="quit">Poddaj się</button>');
  $('#quit').onclick=()=>{box.close();send('quit')};
@@ -1914,4 +1977,181 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('resize',()=>{if(!replies.hidden)positionSpeech(replies,0);if(!bubble.hidden)positionSpeech(bubble,+bubble.dataset.side)});
 $('#sound').addEventListener('click',()=>{if(!sound)stopVoice()})
+// Board inspection uses public units and the local player's hand only.
+let casting=false,seenSpell=0;
+const details=document.createElement('aside');
+details.id='cardDetails';details.setAttribute('role','tooltip');
+let inspected=null,inspectTimer,held=null;
+const readable='.unit[data-key],#hand [data-idx],[data-item],[data-pick],[data-loot-id]';
+const explainGuard='Blokuje ataki na pozostałe cele i wrogie zaklęcia wymierzone w bohatera. Inne jednostki nadal mogą być celem zaklęć.';
+function hideDetails(){
+ clearTimeout(inspectTimer);
+ inspected?.removeAttribute('aria-describedby');
+ inspected=null;details.remove()
+}
+function cardFacts(c,u){
+ const facts=[];
+ const add=(title,text)=>facts.push('<div><strong>'+title+'</strong>'+text+'</div>');
+ if(u?.silenced)add('Wyciszenie','Zdolności tej postaci są wyłączone. Zniknęły też wcześniejsze wzmocnienia.');
+ if(!u?.silenced){
+ if(c.guard)add('Obrońca',explainGuard);
+ if(c.fast)add('Szarża','Może zaatakować już w turze, w której trafia na stół.');
+ if([3,7,10,18].includes(c.id))add('Po zagraniu','Efekt działa raz, gdy wystawiasz kartę z ręki.');
+ if(c.id===16)add(u&&!u.hungry?'Po uczcie':'Uczta','Zjada Rollo, Pancernego Pitę i Golema Döner. Karty w ręce są bezpieczne.'+(u&&!u.hungry?' Ten Kalgon już zjadł.':''));
+ if(c.id===19)add('Przemiana','Poprzednia postać i jej zdolności zostały zastąpione przez AI Slop 1/1.')
+ }
+ if(isKebab(c.id))add('Kebab','Uczta Kalgona usuwa tę kartę ze stołu i z talii.');
+ if(c.id===12)add('Cel','Jeśli rywal ma Obrońcę, możesz trafić tylko jednostkę.');
+ if(c.id===13)add('Leczenie','Leczy także twojego bohatera, do jego maksymalnego zdrowia.');
+ if(c.id===14)add('Dobieranie','Na ręce mieści się 7 kart. Nadmiar przepada.');
+ if(c.id===15)add('Wzmocnienie','Podnosi też maksymalne zdrowie. Wyciszenie usuwa premię.');
+ if(c.id===17)add('Powrót do ręki','Postać traci wzmocnienia. Przy pełnej ręce przepada. Kalgon zawsze znika.');
+ if(u&&(u.atk!==c.atk||u.max!==c.hp))add('Podstawowe statystyki',c.atk+' ataku i '+c.hp+' zdrowia przed wzmocnieniami.');
+ return facts.join('')
+}
+function inspectCard(el){
+ if(casting||!el?.isConnected||!replies.hidden)return;
+ const d=el.dataset,u=d.key?find(d.key):null;
+ const c=cards[u?.id??d.item??d.lootId??P?.[0].hand[d.idx??d.pick]];
+ if(!c||!c.cost)return;
+ hideDetails();inspected=el;
+ el.setAttribute('aria-describedby',details.id);
+ const notes=cardFacts(c,u);
+ details.innerHTML='<section>'+art(c.id)+'<b class="readCost">'+c.cost+'</b><h4>'+c.name+'</h4><p'+(u?.silenced?' class="off"':'')+'>'+c.desc+'</p><footer>'+(c.atk?'⚔ '+(u?.atk??c.atk)+' &nbsp; ♥ '+(u?u.hp+' / '+u.max:c.hp):'Zaklęcie')+'</footer></section>'+(notes?'<aside>'+notes+'</aside>':'');
+ const host=el.closest('dialog')||document.body;
+ host.append(details);
+ const r=el.getBoundingClientRect(),w=details.offsetWidth,h=details.offsetHeight;
+ const gap=12,mid=r.left+r.width/2;
+ let x=mid<innerWidth/2?r.right+gap:r.left-gap-w,y=r.top+(r.height-h)/2;
+ if(x<8||x+w>innerWidth-8){
+ x=mid-w/2;
+ y=r.top>innerHeight-r.bottom?r.top-gap-h:r.bottom+gap
+ }
+ details.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';
+ details.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px'
+}
+function planInspect(el,delay){
+ hideDetails();
+ if(el)inspectTimer=setTimeout(()=>inspectCard(el),delay)
+}
+document.addEventListener('pointerover',e=>{
+ if(e.pointerType==='touch')return;
+ const el=e.target.closest(readable);
+ if(el&&!el.contains(e.relatedTarget))planInspect(el,sel?440:240)
+});
+document.addEventListener('pointerout',e=>{
+ if(e.pointerType==='touch')return;
+ const el=e.target.closest(readable);
+ if(el&&!el.contains(e.relatedTarget))hideDetails()
+});
+document.addEventListener('focusin',e=>{
+ if(e.target.matches(':focus-visible'))planInspect(e.target.closest(readable),200)
+});
+document.addEventListener('focusout',hideDetails);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideDetails()});
+document.addEventListener('pointerdown',e=>{
+ hideDetails();held=null;
+ const el=e.target.closest(readable);
+ if(e.pointerType!=='touch'||!el)return;
+ inspectTimer=setTimeout(()=>{inspectCard(el);if(inspected===el)held=el},385)
+},true);
+document.addEventListener('pointerup',e=>{if(e.pointerType==='touch')clearTimeout(inspectTimer)},true);
+document.addEventListener('click',e=>{
+ if(held&&held.contains(e.target)){e.stopImmediatePropagation();e.preventDefault();held=null;return}
+ hideDetails()
+},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest(readable))e.preventDefault()});
+for(const event of ['pointercancel','scroll','close'])document.addEventListener(event,hideDetails,true);
+window.addEventListener('resize',hideDetails);
+window.addEventListener('blur',hideDetails);
+
+// Each spell shows its caster and target before the board is redrawn.
+const spellHues={12:12,13:147,14:195,15:44,17:271};
+function outcome(x){
+ switch(x.id){
+ case 12:return '−3 zdrowia';
+ case 13:return '+'+x.delta+' zdrowia';
+ case 14:return 'Dobrane karty · '+x.drawn;
+ case 15:return '+2 ataku  /  +2 zdrowia';
+ case 17:return x.banished?'Usunięcie ze stołu':'Powrót do ręki'
+ }
+}
+function markImpact(x,dst,hue){
+ const [cx,cy]=centerPoint(dst);
+ const mark=document.createElement('div');
+ mark.className='spellImpact';
+ mark.style.setProperty('--h',hue);
+ mark.textContent=outcome(x);
+ document.body.append(mark);
+ const half=mark.offsetWidth/2;
+ mark.style.left=Math.max(half+6,Math.min(innerWidth-half-6,cx))+'px';
+ mark.style.top=Math.max(55,Math.min(innerHeight-26,cy))+'px';
+ setTimeout(()=>mark.remove(),980);
+ fireworks(mark,hue,30);
+ if(still())return;
+ const lost=x.killed||x.id===17;
+ if(lost&&dst.classList.contains('unit')){
+ const toward=x.side===0?-1:1;
+ dst.animate([{filter:'brightness(2)'},{opacity:0,translate:'0 '+(x.id===17&&!x.banished?120*toward:0)+'px',scale:'.2',rotate:'16deg'}],{duration:270,fill:'forwards'})
+ }else if(dst.matches('.unit,.chef')){
+ dst.animate(x.id===12?[{translate:'-7px 0',filter:'brightness(2)'},{translate:'6px 0'},{translate:'-3px 0'},{translate:'0 0'}]:[{scale:'1',filter:'brightness(1.9)'},{scale:'1.13'},{scale:'1'}],{duration:270})
+ }
+}
+function drawTrails(x,dst){
+ const origin=$('.deck.'+(x.side?'enemy':'own'));
+ if(!origin)return;
+ const [ax,ay]=centerPoint(origin),[bx,by]=centerPoint(dst);
+ for(let i=0;i<x.drawn;i++){
+ const tile=document.createElement('span');
+ tile.className='spellDraw';tile.innerHTML=icon('doner');
+ document.body.append(tile);
+ const end=bx+(i?26:-26);
+ tile.animate([{translate:ax+'px '+ay+'px',opacity:0,rotate:'-14deg'},
+ {translate:(ax+end)/2+'px '+((ay+by)/2+(x.side?28:-28))+'px',opacity:1,rotate:'9deg',offset:.48},
+ {translate:end+'px '+by+'px',opacity:0,rotate:'0deg'}],{duration:410,delay:105*i,fill:'both',easing:'ease-out'});
+ setTimeout(()=>tile.remove(),610)
+ }
+}
+async function castVisual(x,speed){
+ const c=cards[x.id],hue=spellHues[x.id],motion=!still();
+ const sheet=document.createElement('div');
+ sheet.className='spellShow effect'+x.id;sheet.setAttribute('role','status');
+ sheet.style.setProperty('--h',hue);
+ const target=x.unit!=null?cards[x.unit].name:x.hero!=null?heroes[x.hero].name:x.side?'Ręka rywala':'Twoja ręka';
+ sheet.innerHTML='<article><header>'+(x.side?'Zaklęcie rywala':'Twoje zaklęcie')+'</header>'+art(x.id)+'<b class="readCost">'+c.cost+'</b><strong>'+c.name+'</strong><p>'+c.desc+'</p><footer>➜ '+target+'</footer></article><i class="spellBolt"></i>';
+ document.body.append(sheet);
+ try{
+ const face=sheet.firstChild,bolt=sheet.lastChild;
+ const aim=x.key?$('[data-key="'+x.key+'"]'):null;
+ const dst=aim||(x.id===14?$(x.side?'#foehand':'#hand'):null)||$('.chef.'+((x.side===1)!==([12,17].includes(x.id))?'enemy':'own'));
+ const [tx,ty]=centerPoint(dst);
+ bolt.textContent=({12:'✹',13:'✚',14:'✦',15:'↑',17:'↶'})[x.id];
+ const direction=x.side?-1:1;
+ sfx('spell');
+ if(motion)face.animate([{opacity:0,translate:'0 '+direction*30+'vh',rotate:direction*14+'deg',scale:'.45'},{opacity:1,scale:'1.06',offset:.76},{translate:'0 0',rotate:'0deg',scale:'1'}],{duration:250*speed,easing:'ease-out'});
+ await sleep((x.side?1030:710)*speed);
+ if(motion){
+ const dx=tx-innerWidth/2,dy=ty-innerHeight/2;
+ face.animate([{opacity:1},{opacity:0,scale:'.42',filter:'brightness(2)'}],{duration:210*speed,fill:'forwards'});
+ bolt.animate([{opacity:0,translate:'0 0',scale:'.3'},{opacity:1,translate:(dx*.45+35)+'px '+(dy*.45-28)+'px',scale:'1.18',offset:.5},{opacity:1,translate:dx+'px '+dy+'px',scale:'.7'}],{duration:295*speed,easing:'ease-in',fill:'forwards'});
+ await sleep(295*speed)
+ }
+ sheet.remove();
+ markImpact(x,dst,hue);
+ if(motion&&x.id===14)drawTrails(x,dst);
+ if(x.id===12)sfx('hit');else tone(x.id===17?230:780,.16);
+ await sleep(285*speed)
+ }finally{sheet.remove()}
+}
+async function animateSpells(events){
+ casting=true;hideDetails();hideReplies();tell();tip.innerHTML='';
+ const speed=events.length===1?1:Math.max(.45,1.5/events.length);
+ try{
+ for(const x of events){
+ if(document.hidden||stage.hidden)break;
+ await castVisual(x,speed)
+ }
+ }catch(err){console.warn('Animacja zaklęcia',err)}
+ finally{casting=false}
+}
 boot()</script></body></html>
