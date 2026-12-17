@@ -76,8 +76,16 @@ function feastView(event,seat){
  table:event.table.map(u=>({...u,owner:u.owner^seat})),
  mine:event.hands[seat],theirs:event.hands[1-seat].length}
 }
-function biteGap(n){return Math.min(290,Math.floor(1760/Math.max(1,n-1)))}
-function feastDuration(n){return n?1860+(n-1)*biteGap(n):1250}
+function biteGap(n){return Math.max(370,Math.min(590,Math.floor(4100/Math.max(1,n-1))))}
+function feastDuration(n){return n?3540+(n-1)*biteGap(n):2400}
+// Snapshots contain public combatants only. Capture damage before the server removes casualties.
+function strikeCue(u,t,side){
+ return {side,source:u.key,target:t.key,id:u.id,hp:u.hp,
+ damage:u.atk,counter:t.atk||0,falls:u.hp<=(t.atk||0),lethal:t.hp<=u.atk}
+}
+function lastCombatSeq(g){
+ return Math.max(g.strikes?.at(-1)?.seq??0,g.spells?.at(-1)?.seq??0)
+}
 // Hero indices stay identical to the saved profiles. Empty slots are intentional.
 // Record: [audio file stem under voice/, subtitle, milliseconds].
 const gestures=['hi','threat','thanks','well'];
@@ -336,7 +344,7 @@ function step(g,seat,m,now){
  say('Koniec tury');g.turn=e.id;if(!g.turn)g.round++;
  e.used=false;e.mana=Math.min(9,g.round);e.board.forEach(u=>u.ready=true);
  const meal=feast(e,p,msg=>say(msg,e.id));
- if(meal)g.banquet={...meal,afterSpell:g.spells?.at(-1)?.seq??0};
+ if(meal)g.banquet={...meal,afterSpell:lastCombatSeq(g)};
  if(g.round>1)draw(e);
  g.deadline=now+LIMIT+(meal?feastDuration(meal.total):0);
  }else if(m.op==='power'){
@@ -346,6 +354,9 @@ function step(g,seat,m,now){
  const u=p.board.find(x=>x.key===m.unit);
  if(!u?.ready||!foes.includes(target))return false;
  if(e.board.some(guardsHero)&&!guardsHero(target))return false;
+ const strikes=g.strikes??=[];
+ strikes.push({...strikeCue(u,target,seat),seq:lastCombatSeq(g)+1});
+ if(strikes.length>12)strikes.shift();
  u.ready=false;damage(target,u.atk);damage(u,target.atk||0);
  say(cards[u.id].name+' → '+cards[target.id].name+' (−'+u.atk+')')
  }else if(m.op==='play'){
@@ -359,7 +370,7 @@ function step(g,seat,m,now){
  if(![12,13,15,17].includes(id))target=null;
  if(!c.atk){
  const spells=g.spells??=[];
- spells.push({...spellCue(id,p,e,target),seq:(spells.at(-1)?.seq??0)+1});
+ spells.push({...spellCue(id,p,e,target),seq:lastCombatSeq(g)+1});
  if(spells.length>12)spells.shift()
  }
  p.mana-=c.cost;p.hand.splice(m.index,1);
@@ -388,7 +399,7 @@ function view(g,seat,v,now){
  hand:i?Array(p.hand.length).fill(null):p.hand,
  deck:i?Array(p.deck.length).fill(null):[...p.deck].sort((a,b)=>a-b)}
  });
- return {status:'match',banquet:feastView(g.banquet,seat),spells:(g.spells||[]).map(s=>({...s,side:s.side^seat})),reward:g.paid===seat?25:0,opening:g.opening,confirmed:g.ready[seat],players,v,number:g.number,round:g.round,turn:g.turn^seat,left:Math.max(0,g.deadline-now),
+ return {status:'match',strikes:(g.strikes||[]).map(x=>({...x,side:x.side^seat})),banquet:feastView(g.banquet,seat),spells:(g.spells||[]).map(s=>({...s,side:s.side^seat})),reward:g.paid===seat?25:0,opening:g.opening,confirmed:g.ready[seat],players,v,number:g.number,round:g.round,turn:g.turn^seat,left:Math.max(0,g.deadline-now),
  log:g.log.map(([r,s,msg])=>'T'+r+' · '+(s===seat?'Ty':'Rywal')+' — '+msg),finished:g.finished,reason:g.reason,voted:g.votes[seat],invited:g.votes[1-seat]}
 }
 // Dialogue never advances the match revision or overwrites a move in flight.
@@ -478,7 +489,7 @@ async function handle(db,m,token,now){
 export async function onRequest({request,env}){
  const send=(obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'private, no-store'}});
  const db=[env.KEBAB_DB,env.kebab_db,env.kebabszton_alpha,env['kebabszton-alpha']].find(x=>typeof x?.prepare==='function'&&typeof x.batch==='function');
- if(request.method==='GET')return send({version:'0.6.3',d1:!!db});
+ if(request.method==='GET')return send({version:'0.6.4',d1:!!db});
  if(request.method!=='POST'||!request.headers.get('content-type')?.startsWith('application/json'))return send({error:'POST JSON'},405);
  if(!db)return send({error:'binding'},503);
  const raw=await request.text();if(raw.length>32768)return send({error:'size'},413);
