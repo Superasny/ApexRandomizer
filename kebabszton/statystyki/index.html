@@ -129,7 +129,7 @@ function render(){
  })
  }else{
  const names=card?data.names:data.characters;
- rows=names.map((name,i)=>({name,n:0,wins:0,draws:0,...raw.find(r=>r.item===i)})).slice(card?2:0)
+ rows=names.map((name,i)=>({name,n:0,wins:0,draws:0,...raw.find(r=>r.item===i)})).filter((_,i)=>!card||(i>=2&&i!==19))
  }
  const term=q('#search').value.trim().toLocaleLowerCase('pl'),order=q('#sort').value;
  rows=rows.filter(r=>r.n>=+q('#limit').value&&r.name.toLocaleLowerCase('pl').includes(term));

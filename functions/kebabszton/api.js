@@ -1,3 +1,84 @@
+// Card 19 remains the non-collectible AI Slop token.
+const extraCards=[
+ ['Stygnące frytki',3,0,0,'Na koniec tej i następnej twojej tury zadaj 1 obrażenie każdemu wrogiemu stronnikowi.'],
+ ['Kong Strong',1,0,0,'Daj swojemu stronnikowi +2 ataku do końca tej tury.'],
+ ['Snajper wiśniowy',3,0,0,'Daj swoim stronnikom +1/+1. Jako Kondzio dajesz +2/+2 i upijasz się. Przeciw Kondziowi możesz zamiast premii upić go.'],
+ ['Żelazna dupa',1,0,0,'Daj swojemu stronnikowi +2 zdrowia. Kalgon dostaje +4.'],
+ ['Deszcz jajek',2,0,0,'Zadaj 1 obrażenie wszystkim stronnikom po obu stronach stołu.']
+];
+const collectible=id=>Number.isInteger(id)&&id>=2&&id!==19&&id<20+extraCards.length;
+const collectionSize=17+extraCards.length;
+const isAimed=id=>[12,13,15,17,21,23].includes(id);
+const cherryChoice=(p,e)=>p.hero!==3&&e.hero===3;
+function expansionBlock(id,p,e){
+ if((id===21||id===23||id===22&&!cherryChoice(p,e))&&!p.board.length)return 'Najpierw wystaw stronnika.';
+ if(id===24&&!p.board.length&&!e.board.length)return 'Na stole nie ma stronników.';
+ return ''
+}
+function legalExpansion(id,p,e,t,choice){
+ if(expansionBlock(id,p,e))return false;
+ if(id===21||id===23)return p.board.includes(t);
+ if(id!==22)return true;
+ return cherryChoice(p,e)?choice==='drink'||(choice==='buff'&&p.board.length>0):choice==null
+}
+function cheer(p,e){
+ if(!cherryChoice(p,e))return undefined;
+ return !p.board.length||(p.board.length===1&&e.board.length>=3&&!e.pendingDrink)?'drink':'buff'
+}
+function shieldBonus(t){return t.id===16?4:2}
+function expansionEffect(id,p,e,t,choice,say){
+ if(id===20){
+ (p.fries??=[]).push(2);
+ say('Stygnące frytki • dwa uderzenia na koniec twoich tur.')
+ }
+ if(id===21){t.atk+=2;t.rushBonus=(t.rushBonus||0)+2}
+ if(id===22){
+ const drink=choice==='drink',amount=p.hero===3?2:1;
+ if(!drink)for(const u of p.board){u.atk+=amount;u.hp+=amount;u.max+=amount}
+ if(drink||p.hero===3)(drink?e:p).pendingDrink=true;
+ say(drink?'Kondzio będzie pijany w swojej następnej turze.':amount===2?'Twoi stronnicy +2/+2. W następnej turze Kondzio będzie pijany.':'Twoi stronnicy +1/+1.')
+ }
+ if(id===23){const n=shieldBonus(t);t.hp+=n;t.max+=n}
+ if(id===24)for(const u of [...p.board,...e.board])u.hp--
+}
+function waveHit(u,n){return {key:u.key,delta:n,killed:u.hp+n<=0}}
+function expansionCue(id,p,e,t,choice){
+ const drink=choice==='drink';
+ return {choice,bonus:p.hero===3?2:1,
+ wave:id===24?[...p.board,...e.board].map(u=>waveHit(u,-1)):
+ id===22&&!drink?p.board.map(u=>waveHit(u,p.hero===3?2:1)):undefined}
+}
+function endEffects(p,e){
+ p.drunk=false;
+ for(const u of p.board)if(u.rushBonus){u.atk-=u.rushBonus;delete u.rushBonus}
+ const n=p.fries?.length||0;
+ if(!n)return null;
+ const cue={id:20,side:p.id,pulse:n,wave:e.board.map(u=>waveHit(u,-n))};
+ p.fries=p.fries.map(turns=>turns-1).filter(Boolean);
+ for(const u of e.board)u.hp-=n;
+ e.board=e.board.filter(u=>u.hp>0);
+ return cue
+}
+function beginEffects(p){
+ p.drunk=!!p.pendingDrink;
+ p.pendingDrink=false
+}
+function actualTarget(p,e,chosen,roll){
+ if(!p.drunk)return chosen;
+ const guards=e.board.filter(guardsHero);
+ const others=(guards.length?guards:[e,...e.board]).filter(t=>t!==chosen);
+ return others.length&&roll(2)===0?others[roll(others.length)]:chosen
+}
+function hasNewCard(id){return id>=20&&collectible(id)}
+function availableCopies(profile,id){return hasNewCard(id)?2:profile.copies[id]||0}
+function packRoom(p){
+ return (p.opened===0?1:0)+Math.ceil((collectionSize-p.gold.length+(p.opened<2?2:0))/3)
+}
+function friesLog(x){return 'Stygnące frytki • '+(x.wave.length?'−'+x.pulse+' zdrowia, trafieni stronnicy: '+x.wave.length:'brak celów')}
+function eggValue(p,e){
+ const loss=board=>board.reduce((sum,u)=>sum+(u.hp===1?4+u.atk:1),0);
+ return loss(e.board)-loss(p.board)
+}
 const heroes=[
  {name:'Chrzanito',power:'Złota porcja',text:'Przywołaj Falafela 2/2.',cost:2,icon:2,color:'#ffb632'},
  {name:'gAi Gracjanusz',power:'Vibe Code',text:'Zamień wybraną wrogą jednostkę w AI Slop 1/1.',cost:5,targeted:true,icon:19,color:'#56daff'},
@@ -28,7 +109,7 @@ function castPower(p,e,summon,drawCard,target){
  if(p.hero===2){
  const base=cards[target.id];
  target.atk=base.atk;target.max=base.hp;target.hp=Math.min(target.hp,base.hp);
- target.silenced=true;delete target.hungry
+ target.silenced=true;delete target.hungry;delete target.rushBonus
  }
  if(p.hero===3){drawCard(p);p.hp--}
  return true
@@ -41,15 +122,15 @@ function offensiveTargets(enemy){
  return enemy.board.some(guardsHero)?enemy.board:[enemy,...enemy.board]
 }
 // Save only public information from before the spell resolves.
-function spellCue(id,p,e,t){
- return {id,side:p.id,key:t?.key,unit:t?.atk?t.id:null,hero:t&&!t.atk?t.hero:null,
-  delta:id===12?-3:id===13?Math.min(5,t.max-t.hp):id===15?2:0,
+function spellCue(id,p,e,t,choice){
+ return {...expansionCue(id,p,e,t,choice),id,side:p.id,key:t?.key,unit:t?.atk?t.id:null,hero:t&&!t.atk?t.hero:null,
+  delta:id===23?shieldBonus(t):id===12?-3:id===13?Math.min(5,t.max-t.hp):id===15?2:0,
   killed:id===12&&t.hp<=3,banished:id===17&&(t.id===16||e.hand.length>=7),
   drawn:id===14?Math.min(2,p.deck.length,7-p.hand.length+1):0}
 }
 // Lineups are identified by their sorted card ids, including duplicate copies.
 const lineup=list=>JSON.stringify([...list].sort((a,b)=>a-b));
-const trainingDeck=[2,2,5,5,17,7,18,11,12,12,14,15,3,3,4,4,6,8,16,9];
+const trainingDeck=[2,2,5,5,17,7,18,11,12,3,4,6,8,16,9,20,21,22,23,24];
 // Each row is a completed game from one seat's perspective. No player names or profile keys.
 const resultsSchema=`CREATE TABLE IF NOT EXISTS ks_results_07(
  receipt TEXT PRIMARY KEY, mode TEXT NOT NULL, hero INTEGER NOT NULL,
@@ -61,7 +142,7 @@ function lineupName(profile,list){
 }
 function record(db,receipt,mode,hero,deck,label,played,outcome,guard='',args=[]){
  return db.prepare('INSERT OR IGNORE INTO ks_results_07 (receipt,mode,hero,deck,label,played,outcome) SELECT ?,?,?,?,?,?,? '+guard)
- .bind(receipt,mode,hero,lineup(deck),label,JSON.stringify([...new Set(played.filter(id=>id>=2&&id<=18))]),outcome,...args)
+ .bind(receipt,mode,hero,lineup(deck),label,JSON.stringify([...new Set(played.filter(collectible))]),outcome,...args)
 }
 function onlineRecords(db,r,g){
  if(!g.played)return [];
@@ -100,7 +181,7 @@ async function readStats(db,m){
  db.prepare('SELECT mode,deck AS item,MIN(label) AS label,'+summary+' FROM ks_results_07 GROUP BY mode,deck ORDER BY n DESC,deck'),
  cardQuery('deck'),cardQuery('played')]);
  return {heroes:byHero.results,decks:byDeck.results,cards:inDeck.results,played:played.results,
- names:cards.slice(0,19).map(c=>c.name),characters:heroes.map(h=>h.name)}
+ names:cards.map(c=>c.name),characters:heroes.map(h=>h.name)}
 }
 // Public comparison is deliberately restricted to the two computer seats.
 async function botRates(db){
@@ -127,7 +208,7 @@ function evoDeck(memory,opponent){
  // Keep early plays, a guard, removal and one legendary. Learn the remaining slots.
  const deck=[2,5,5,7,11,4,6,12,15,16,17,18];
  const used=id=>deck.filter(k=>k===id).length;
- const options=cards.slice(2,19).map(c=>c.id);
+ const options=cards.filter(c=>collectible(c.id)).map(c=>c.id);
  while(deck.length<20){
  const available=options.filter(id=>used(id)<cardLimit(id)&&
  (cards[id].atk||deck.filter(k=>!cards[k].atk).length<7)&&
@@ -175,10 +256,10 @@ function evoPolicy(p,e,round,memory,last,previousEnemy){
  const unique=new Set();
  p.hand.forEach((id,index)=>{
  const c=cards[id];
- if(unique.has(id)||c.cost>p.mana||(c.atk&&own.length>=5))return;
+ if(expansionBlock(id,p,e)||unique.has(id)||c.cost>p.mana||(c.atk&&own.length>=5))return;
  unique.add(id);
  const candidates=id===12?offensiveTargets(e):id===13?[p,...own].filter(t=>t.hp<t.max):
- id===15?own:id===17?enemy:[null];
+ [15,21,23].includes(id)?own:id===17?enemy:[null];
  for(const t of candidates){
  const action={op:'play',index,target:t?.key};
  const keys=['card/'+id,'matchplay/'+e.hero+'/'+id];
@@ -186,6 +267,25 @@ function evoPolicy(p,e,round,memory,last,previousEnemy){
  if(t)keys.push('target/'+id+'/'+(t===p||t===e?'hero':t.id));
  let score=4+c.cost*.75,win=false;
  switch(id){
+ case 20:
+ if(!enemy.length)continue;
+ score=2+enemy.reduce((n,u)=>n+(u.hp<=2?3:1),0);break;
+ case 21:
+ if(!t.ready)continue;
+ win=!guards.length&&swing+2>=e.hp;
+ score=10+Number(enemy.some(u=>u.hp>t.atk&&u.hp<=t.atk+2))*3;break;
+ case 22:
+ action.choice=cheer(p,e);
+ if(action.choice==='drink'){
+ if(!enemy.length||e.pendingDrink)continue;
+ score=2+2*enemy.length
+ }else{
+ win=!guards.length&&ready.length>0&&swing+ready.length*(p.hero===3?2:1)>=e.hp;
+ score=3+2*own.length+ready.length
+ }
+ keys.push('cherry/'+(action.choice||p.hero));break;
+ case 23:score=t.id===16?13:3+.5*t.atk+(guardsHero(t)?4:0);break;
+ case 24:score=eggValue(p,e);if(score<=0)continue;break;
  case 12:
  win=t===e&&t.hp<=3;
  score=t===e?(t.hp<=swing+3?22:t.hp<=8?5:1.6):t.hp<=3?6+threat(t):1+.46*threat(t);
@@ -278,7 +378,7 @@ async function evolutionStart(db,m,id,now){
 }
 function evoBotTurn(g,memory,now){
  const [human,bot]=g.p;
- const publicFoe={key:human.key,hp:human.hp,hero:human.hero,board:human.board,handCount:human.hand.length};
+ const publicFoe={key:human.key,hp:human.hp,hero:human.hero,pendingDrink:human.pendingDrink,board:human.board,handCount:human.hand.length};
  const {move,keys}=evoPolicy(bot,publicFoe,g.round,memory,g.evo.last,g.evo.enemy);
  const played=move.op==='play'?bot.hand[move.index]:null;
  if(!step(g,1,move,now))return step(g,1,{op:'end'},now);
@@ -435,12 +535,8 @@ function entranceLength(players,first=0){
 }
 const OWNER_DIGEST='a380c614eb9842f80415b9ac3b33a63babdb982bdecdca8f642284e7f7badde1';
 const validAmount=(n,max)=>Number.isInteger(n)&&n>=1&&n<=max;
-const normalize=p=>{p.coins??=0;p.wins??=0;p.hero??=0;return p};
-function remaining(p){
- if(!p.opened)return 8;
- if(p.opened===1)return 7;
- return Math.ceil((17-p.gold.length)/3)
-}
+const normalize=p=>{p.coins??=0;p.wins??=0;p.hero??=0;p.copies[19]=0;extraCards.forEach((_,i)=>p.copies[i+20]=2);return p};
+function remaining(p){return packRoom(p)}
 async function digest(text){
  const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
  return Array.from(new Uint8Array(raw),n=>n.toString(16).padStart(2,'0')).join('')
@@ -482,7 +578,7 @@ async function coupons(db,key,m){
  if(!entry)return {error:'absent'};
  return {profile:normalize(JSON.parse(entry.data)),rev:entry.rev,...(claim?{added:claim.amount}:{error:'invalidCode'})}
 }
-// Kebabsztołn • alpha 0.8. Cloudflare Pages Function, D1 binding KEBAB_DB.
+// Kebabsztołn • alpha 0.9. Cloudflare Pages Function, D1 binding KEBAB_DB.
 const LIMIT=90000, QUEUE=14000, LIVE=900000, RESULT=120000;
 const init=[
  "CREATE TABLE IF NOT EXISTS kebab_v6(id INTEGER PRIMARY KEY, a TEXT UNIQUE NOT NULL, b TEXT UNIQUE, untilms INTEGER NOT NULL, v INTEGER DEFAULT 0, data TEXT, speech0 TEXT, speech1 TEXT)",
@@ -507,7 +603,7 @@ const cards=[
  ['Kalgon',6,8,7,'Na początku twojej następnej tury zjada wszystkie kebaby ze stołu i z rąk obu graczy.'],
  ['Spierdalanie na schodach',1,0,0,'Usuń wrogiego Kalgona lub cofnij inną wrogą postać na rękę.','Schody'],
  ['Natalka',2,2,3,'Po zagraniu usuwa wrogiego Kalgona.'],
- ['AI Slop',1,1,1,'Twór Vibe Code. Bez zdolności.']
+ ['AI Slop',1,1,1,'Twór Vibe Code. Bez zdolności.'],...extraCards
 ].map(([name,cost,atk,hp,desc,short],id)=>({name,cost,atk,hp,desc,short:short||name,id,guard:id===6||id===9,fast:id===5||id===8}))
 
 const isKebab=id=>id===4||id===6||id===9;
@@ -530,25 +626,25 @@ function special(id,p,e,t,say){
 const baseList=()=>[2,2,5,5,13,7,7,11,12,12,14,15,3,3,4,4,6,8,10,9];
 const day=()=>Math.floor(Date.now()/86400000);
 function newProfile(){
- return {hero:0,coins:0,wins:0,name:'Kucharz'+(1000+random(9000)),avatar:0,opened:0,packs:3,last:day(),copies:[0,0,...Array(14).fill(2),0,0,0],gold:[],book:{items:[{name:'Klasyk',list:baseList()}],index:0},lastPack:[]}
+ return {hero:0,coins:0,wins:0,name:'Kucharz'+(1000+random(9000)),avatar:0,opened:0,packs:3,last:day(),copies:[0,0,...Array(14).fill(2),0,0,0,0,...extraCards.map(()=>2)],gold:[],book:{items:[{name:'Klasyk',list:baseList()}],index:0},lastPack:[]}
 }
 function validBook(b,p){
  return b&&Array.isArray(b.items)&&b.items.length>=1&&b.items.length<=100&&Number.isInteger(b.index)&&!!b.items[b.index]&&b.items.every(x=>typeof x?.name==='string'&&x.name.trim().length>0&&x.name.length<=24&&legalDeck(x.list,p))
 }
 function cleanBook(b){return {index:b.index,items:b.items.map(({name,list})=>({name,list}))}}
 function openPack(p){
- if(p.packs<=0||p.gold.length===17)return false;
+ if(p.packs<=0||p.gold.length===collectionSize)return false;
  const rewards=[];
  if(p.opened===0){
  for(const id of mix([16,17,18])){p.copies[id]=1;rewards.push({id,gold:false})}
  }else{
  if(p.opened===1)for(const id of [17,18]){p.copies[id]=2;rewards.push({id,gold:false})}
- const eligible=mix(cards.slice(2,19).map(c=>c.id).filter(k=>!p.gold.includes(k)));
+ const eligible=mix(cards.filter(c=>collectible(c.id)).map(c=>c.id).filter(k=>!p.gold.includes(k)));
  while(rewards.length<3&&eligible.length){
  const id=eligible.pop();p.gold.push(id);rewards.push({id,gold:true})
  }
  }
- p.lastPack=mix(rewards);p.opened++;p.packs=p.gold.length===17?0:p.packs-1;return true
+ p.lastPack=mix(rewards);p.opened++;p.packs=p.gold.length===collectionSize?0:p.packs-1;return true
 }
 async function account(db,key,m){
  const q=(sql,...args)=>db.prepare(sql).bind(...args);
@@ -575,7 +671,7 @@ async function account(db,key,m){
  if(!Number.isInteger(m.hero)||!heroes[m.hero])return {error:'badHero'};
  p.hero=m.hero
  }else if(m.op==='save'){
- if(typeof m.name!=='string'||!/^([\p{L}\p{N}_ -]){2,16}$/u.test(m.name.trim())||!Number.isInteger(m.avatar)||m.avatar<0||m.avatar>18||(m.avatar>=2&&!p.copies[m.avatar]))return {error:'invalidName'};
+ if(typeof m.name!=='string'||!/^([\p{L}\p{N}_ -]){2,16}$/u.test(m.name.trim())||!Number.isInteger(m.avatar)||m.avatar<0||(m.avatar>=2&&!collectible(m.avatar))||(m.avatar>=2&&!p.copies[m.avatar]))return {error:'invalidName'};
  p.name=m.name.trim();p.avatar=m.avatar
  }else if(m.op==='book'){
  if(!validBook(m.book,p))return {error:'invalidBook'};
@@ -607,7 +703,7 @@ function spawn(g,id,owner,ready){
 }
 
 function legalDeck(list,profile){
- return Array.isArray(list)&&list.length===20&&list.every(id=>Number.isInteger(id)&&id>=2&&id<19&&list.filter(x=>x===id).length<=Math.min(cardLimit(id),profile.copies[id]))
+ return Array.isArray(list)&&list.length===20&&list.every(id=>collectible(id)&&list.filter(x=>x===id).length<=Math.min(cardLimit(id),availableCopies(profile,id)))
 }
 function start(now,lists,swap=random(2),number=1){
  const g={round:1,turn:0,uid:0,log:[],deadline:now+45000,swap,number,votes:[false,false],reason:'',finished:false,lists,opening:true,ready:[false,false]};
@@ -657,6 +753,14 @@ function step(g,seat,m,now){
  if(g.turn!==seat)return false;
  let own=[p,...p.board],foes=[e,...e.board],target=[...own,...foes].find(x=>x.key===m.target);
  if(m.op==='end'){
+ const tick=endEffects(p,e);
+ if(tick){
+ const spells=g.spells??=[];
+ spells.push({...tick,seq:lastCombatSeq(g)+1});
+ if(spells.length>12)spells.shift();
+ say(friesLog(tick))
+ }
+ beginEffects(e);
  say('Koniec tury');g.turn=e.id;if(!g.turn)g.round++;
  e.used=false;e.mana=Math.min(9,g.round);e.board.forEach(u=>u.ready=true);
  const meal=feast(e,p,msg=>say(msg,e.id));
@@ -670,11 +774,14 @@ function step(g,seat,m,now){
  const u=p.board.find(x=>x.key===m.unit);
  if(!u?.ready||!foes.includes(target))return false;
  if(e.board.some(guardsHero)&&!guardsHero(target))return false;
+ const chosen=target;
+ target=actualTarget(p,e,chosen,random);
+ const missed=target!==chosen;
  const strikes=g.strikes??=[];
- strikes.push({...strikeCue(u,target,seat),seq:lastCombatSeq(g)+1});
+ strikes.push({...strikeCue(u,target,seat),missed,seq:lastCombatSeq(g)+1});
  if(strikes.length>12)strikes.shift();
  u.ready=false;damage(target,u.atk);damage(u,target.atk||0);
- say(cards[u.id].name+' → '+cards[target.id].name+' (−'+u.atk+')')
+ say((missed?'Pijany Kondzio! Zmiana celu • ':'')+cards[u.id].name+' → '+cards[target.id].name+' (−'+u.atk+')')
  }else if(m.op==='play'){
  if(!Number.isInteger(m.index))return false;
  const id=p.hand[m.index],c=cards[id];
@@ -683,10 +790,12 @@ function step(g,seat,m,now){
  if(id===13&&(!own.includes(target)||target.hp>=target.max))return false;
  if(id===15&&!p.board.includes(target))return false;
  if(id===17&&!e.board.includes(target))return false;
- if(![12,13,15,17].includes(id))target=null;
+ if(!isAimed(id))target=null;
+ const choice=id===22?m.choice:undefined;
+ if(!legalExpansion(id,p,e,target,choice))return false;
  if(!c.atk){
  const spells=g.spells??=[];
- spells.push({...spellCue(id,p,e,target),seq:lastCombatSeq(g)+1});
+ spells.push({...spellCue(id,p,e,target,choice),seq:lastCombatSeq(g)+1});
  if(spells.length>12)spells.shift()
  }
  if(g.played&&!g.played[seat].includes(id))g.played[seat].push(id);
@@ -694,6 +803,7 @@ function step(g,seat,m,now){
  say(c.name+(target?' → '+cards[target.id].name:''));
  if(c.atk)p.board.push(spawn(g,id,seat,c.fast));
  special(id,p,e,target,say);
+ expansionEffect(id,p,e,target,choice,say);
  if(id===7)damage(p,-3);
  if(id===10)p.board.slice(0,-1).forEach(u=>u.atk++);
  if(id===3||id===14)draw(p);
@@ -813,7 +923,7 @@ async function handle(db,m,token,now){
 export async function onRequest({request,env}){
  const send=(obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'private, no-store'}});
  const db=[env.KEBAB_DB,env.kebab_db,env.kebabszton_alpha,env['kebabszton-alpha']].find(x=>typeof x?.prepare==='function'&&typeof x.batch==='function');
- if(request.method==='GET')return send({version:'0.8.2',d1:!!db});
+ if(request.method==='GET')return send({version:'0.9.0',d1:!!db});
  if(request.method!=='POST'||!request.headers.get('content-type')?.startsWith('application/json'))return send({error:'POST JSON'},405);
  if(!db)return send({error:'binding'},503);
  const raw=await request.text();if(raw.length>32768)return send({error:'size'},413);
