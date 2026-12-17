@@ -151,7 +151,7 @@ const cards=[
  ['Czosnkowy',1,0,0,'Przywróć 5 zdrowia sojusznikowi.'],
  ['Tajny Przepis',2,0,0,'Dobierz 2 karty.'],
  ['Podwójny Ser',2,0,0,'Daj postaci +2 ataku i +2 zdrowia.'],
- ['Kalgon',6,8,7,'Na początku twojej następnej tury zjada wszystkie kebaby na planszy i w obu taliach.'],
+ ['Kalgon',6,8,7,'Na początku twojej następnej tury zjada wszystkie kebaby ze stołu i z rąk obu graczy.'],
  ['Spierdalanie na schodach',1,0,0,'Usuń wrogiego Kalgona lub cofnij inną wrogą postać na rękę.','Schody'],
  ['Natalka',2,2,3,'Po zagraniu usuwa wrogiego Kalgona.'],
  ['AI Slop',1,1,1,'Twór Vibe Code. Bez zdolności.']
@@ -180,10 +180,10 @@ function feast(p,e,say){
  k.hungry=false;
  let eaten=0;
  for(const side of [p,e]){
- const before=side.board.length+side.deck.length;
+ const before=side.board.length+side.hand.length;
  side.board=side.board.filter(u=>!isKebab(u.id));
- side.deck=side.deck.filter(id=>!isKebab(id));
- eaten+=before-side.board.length-side.deck.length
+ side.hand=side.hand.filter(id=>!isKebab(id));
+ eaten+=before-side.board.length-side.hand.length
  }
  say('Uczta Kalgona! Zjedzone kebaby – '+eaten)
 }
@@ -457,7 +457,7 @@ async function handle(db,m,token,now){
 export async function onRequest({request,env}){
  const send=(obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'private, no-store'}});
  const db=[env.KEBAB_DB,env.kebab_db,env.kebabszton_alpha,env['kebabszton-alpha']].find(x=>typeof x?.prepare==='function'&&typeof x.batch==='function');
- if(request.method==='GET')return send({version:'0.6.1',d1:!!db});
+ if(request.method==='GET')return send({version:'0.6.2',d1:!!db});
  if(request.method!=='POST'||!request.headers.get('content-type')?.startsWith('application/json'))return send({error:'POST JSON'},405);
  if(!db)return send({error:'binding'},503);
  const raw=await request.text();if(raw.length>32768)return send({error:'size'},413);
@@ -581,7 +581,7 @@ const cards=[
  ['Czosnkowy',1,0,0,'Przywróć 5 zdrowia sojusznikowi.'],
  ['Tajny Przepis',2,0,0,'Dobierz 2 karty.'],
  ['Podwójny Ser',2,0,0,'Daj postaci +2 ataku i +2 zdrowia.'],
- ['Kalgon',6,8,7,'Na początku twojej następnej tury zjada wszystkie kebaby na planszy i w obu taliach.'],
+ ['Kalgon',6,8,7,'Na początku twojej następnej tury zjada wszystkie kebaby ze stołu i z rąk obu graczy.'],
  ['Spierdalanie na schodach',1,0,0,'Usuń wrogiego Kalgona lub cofnij inną wrogą postać na rękę.','Schody'],
  ['Natalka',2,2,3,'Po zagraniu usuwa wrogiego Kalgona.'],
  ['AI Slop',1,1,1,'Twór Vibe Code. Bez zdolności.']
@@ -610,10 +610,10 @@ function feast(p,e,say){
  k.hungry=false;
  let eaten=0;
  for(const side of [p,e]){
- const before=side.board.length+side.deck.length;
+ const before=side.board.length+side.hand.length;
  side.board=side.board.filter(u=>!isKebab(u.id));
- side.deck=side.deck.filter(id=>!isKebab(id));
- eaten+=before-side.board.length-side.deck.length
+ side.hand=side.hand.filter(id=>!isKebab(id));
+ eaten+=before-side.board.length-side.hand.length
  }
  say('Uczta Kalgona! Zjedzone kebaby – '+eaten)
 }
@@ -948,7 +948,7 @@ const cards=[
  ['Czosnkowy',1,0,0,'Przywróć 5 zdrowia sojusznikowi.'],
  ['Tajny Przepis',2,0,0,'Dobierz 2 karty.'],
  ['Podwójny Ser',2,0,0,'Daj postaci +2 ataku i +2 zdrowia.'],
- ['Kalgon',6,8,7,'Na początku twojej następnej tury zjada wszystkie kebaby na planszy i w obu taliach.'],
+ ['Kalgon',6,8,7,'Na początku twojej następnej tury zjada wszystkie kebaby ze stołu i z rąk obu graczy.'],
  ['Spierdalanie na schodach',1,0,0,'Usuń wrogiego Kalgona lub cofnij inną wrogą postać na rękę.','Schody'],
  ['Natalka',2,2,3,'Po zagraniu usuwa wrogiego Kalgona.']
 ].map(([name,cost,atk,hp,desc,short],id)=>({name,cost,atk,hp,desc,short:short||name,id,guard:id===6||id===9,fast:id===5||id===8}))
@@ -976,10 +976,10 @@ function feast(p,e,say){
  k.hungry=false;
  let eaten=0;
  for(const side of [p,e]){
- const before=side.board.length+side.deck.length;
+ const before=side.board.length+side.hand.length;
  side.board=side.board.filter(u=>!isKebab(u.id));
- side.deck=side.deck.filter(id=>!isKebab(id));
- eaten+=before-side.board.length-side.deck.length
+ side.hand=side.hand.filter(id=>!isKebab(id));
+ eaten+=before-side.board.length-side.hand.length
  }
  say('Uczta Kalgona! Zjedzone kebaby – '+eaten)
 }
@@ -1245,7 +1245,7 @@ const cards=[
  ['Czosnkowy',1,0,0,'Przywróć 5 zdrowia sojusznikowi.'],
  ['Tajny Przepis',2,0,0,'Dobierz 2 karty.'],
  ['Podwójny Ser',2,0,0,'Daj postaci +2 ataku i +2 zdrowia.'],
- ['Kalgon',6,8,7,'Na początku twojej następnej tury zjada wszystkie kebaby na planszy i w obu taliach.'],
+ ['Kalgon',6,8,7,'Na początku twojej następnej tury zjada wszystkie kebaby ze stołu i z rąk obu graczy.'],
  ['Spierdalanie na schodach',1,0,0,'Usuń wrogiego Kalgona lub cofnij inną wrogą postać na rękę.','Schody'],
  ['Natalka',2,2,3,'Po zagraniu usuwa wrogiego Kalgona.']
 ].map(([name,cost,atk,hp,desc,short],id)=>({name,cost,atk,hp,desc,short:short||name,id,guard:id===6||id===9,fast:id===5||id===8}))
@@ -1273,10 +1273,10 @@ function feast(p,e,say){
  k.hungry=false;
  let eaten=0;
  for(const side of [p,e]){
- const before=side.board.length+side.deck.length;
+ const before=side.board.length+side.hand.length;
  side.board=side.board.filter(u=>!isKebab(u.id));
- side.deck=side.deck.filter(id=>!isKebab(id));
- eaten+=before-side.board.length-side.deck.length
+ side.hand=side.hand.filter(id=>!isKebab(id));
+ eaten+=before-side.board.length-side.hand.length
  }
  say('Uczta Kalgona! Zjedzone kebaby – '+eaten)
 }

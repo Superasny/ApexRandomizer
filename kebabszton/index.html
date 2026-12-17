@@ -670,7 +670,7 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 <div id="hand"></div>
 <div id="notice" role="status"></div><div id="tip"></div>
 </main><section id="lobby" aria-label="Menu główne">
- <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.6.1</b></div>
+ <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.6.2</b></div>
  <div class="medals">
   <div class="med" id="leftChef"></div>
   <div class="versus">VS</div>
@@ -684,7 +684,7 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 <dialog id="box"><button id="close" aria-label="Zamknij">×</button><div id="content"></div></dialog>
 <template id="rules"><h2>Jak grać?</h2><h3>Podgląd kart i zaklęcia</h3><p>Najedź na odkrytą kartę, aby przeczytać jej opis. Na telefonie przytrzymaj kartę na stole. Przy zagraniu zaklęcia najpierw zobaczysz kartę i cel, a potem efekt. „Na ostro” to osobna premia za trzecią kartę i działa także przy Obrońcy.</p>
 <h3>Bohaterowie i moce</h3><p>Kliknij lewy portret w menu, aby wybrać bohatera. W trakcie pojedynku przy portrecie znajdziesz przycisk „Moc”. Raz na turę możesz użyć mocy za 2 energii, a w przypadku gAi Gracjanusza za 5. „Vibe Code” zmienia wybraną wrogą jednostkę w AI Slop 1/1 bez zdolności. Rafenkos usuwa zdolności i wzmocnienia wrogiej jednostki. Wyciszenie wyłącza obronę i ucztę Kalgona. Wybierz moc, potem podświetlony cel. Ponowne kliknięcie mocy anuluje wybór. Moc nie zwiększa licznika „Na ostro”.</p><h3>Monety i kody</h3><p>Za zwycięstwo w szybkiej grze otrzymujesz 25 monet. W treningu nie zdobywasz monet. Nowy profil ma trzy darmowe paczki, kolejne kosztują 100 monet. W menu „Paczki” wpisz kod bonusowy od organizatora. Każdy profil może wykorzystać dany kod tylko raz. Po zebraniu kompletu 17 złotych kart nie trzeba już kupować paczek.</p>
-<h3>Dialogi</h3><p>Przed wymianą kart zobaczysz, kto z kim gra. Możesz pominąć animację. W pojedynku kliknij swój portret, by otworzyć dymki. Witaj, Groźba, Dziękuję i Pochwała działają także podczas tury rywala. Kolejną kwestię możesz wysłać po 4 sekundach. Gdy wybierasz cel karty, kliknięcie portretu nadal służy do gry. W tej wersji nagrania ma gAi Gracjanusz. Część kwestii zawiera wulgaryzmy. Po wyciszeniu dźwięku zostają napisy.</p><p>„Szybka gra” dobiera drugiego gracza online. Macie po 90 sekund na turę. Po odświeżeniu tej samej karty przeglądarki wrócisz do gry. W treningu grasz bez limitu czasu z komputerem.</p><h3>Uczta Kalgona</h3><p>Kalgon jest legendarny. Do talii możesz włożyć jedną kopię. Na początku twojej następnej tury, przed dobraniem karty, zjada wszystkie kebaby na planszy i w obu taliach. To Rollo, Pancerny Pita i Golem Döner. Karty w ręce są bezpieczne. Uczta odbywa się tylko raz, jeśli Kalgon przeżyje. Rywal może go pokonać, zagrać Natalkę lub użyć zaklęcia „Spierdalanie na schodach”.</p>
+<h3>Dialogi</h3><p>Przed wymianą kart zobaczysz, kto z kim gra. Możesz pominąć animację. W pojedynku kliknij swój portret, by otworzyć dymki. Witaj, Groźba, Dziękuję i Pochwała działają także podczas tury rywala. Kolejną kwestię możesz wysłać po 4 sekundach. Gdy wybierasz cel karty, kliknięcie portretu nadal służy do gry. W tej wersji nagrania ma gAi Gracjanusz. Część kwestii zawiera wulgaryzmy. Po wyciszeniu dźwięku zostają napisy.</p><p>„Szybka gra” dobiera drugiego gracza online. Macie po 90 sekund na turę. Po odświeżeniu tej samej karty przeglądarki wrócisz do gry. W treningu grasz bez limitu czasu z komputerem.</p><h3>Uczta Kalgona</h3><p>Kalgon jest legendarny. Do talii możesz włożyć jedną kopię. Na początku twojej następnej tury, przed dobraniem karty, zjada wszystkie kebaby ze stołu i z rąk obu graczy. To Rollo, Pancerny Pita i Golem Döner. Karty w obu taliach są bezpieczne. Uczta odbywa się tylko raz, jeśli Kalgon przeżyje. Rywal może go pokonać, zagrać Natalkę lub użyć zaklęcia „Spierdalanie na schodach”.</p>
 <p>Zbij zdrowie wrogiego kucharza do zera. Obaj zaczynacie z 22 punktami zdrowia i pustym stołem. W menu „Talie” możesz zapisać własne zestawy po 20 kart. Przed grą wybierz karty do wymiany. Po dobraniu zamienników odłożone karty wrócą do talii. Online masz 45 sekund na decyzję. Jeśli nie zatwierdzisz wyboru na czas, zachowasz wszystkie karty.</p>
 <h3>Zagraj kartę</h3>
 <p>Kliknij kartę w ręce. Na ekranie dotykowym pierwsze dotknięcie powiększa kartę, a drugie ją zagrywa. Niebieski kryształ oznacza koszt w energii. W przypadku zaklęcia wybierz podświetlony cel. Kliknij ponownie lub naciśnij Esc, aby anulować wybór.</p>
@@ -962,7 +962,7 @@ const cards=[
  ['Czosnkowy',1,0,0,'Przywróć 5 zdrowia sojusznikowi.'],
  ['Tajny Przepis',2,0,0,'Dobierz 2 karty.'],
  ['Podwójny Ser',2,0,0,'Daj postaci +2 ataku i +2 zdrowia.'],
- ['Kalgon',6,8,7,'Na początku twojej następnej tury zjada wszystkie kebaby na planszy i w obu taliach.'],
+ ['Kalgon',6,8,7,'Na początku twojej następnej tury zjada wszystkie kebaby ze stołu i z rąk obu graczy.'],
  ['Spierdalanie na schodach',1,0,0,'Usuń wrogiego Kalgona lub cofnij inną wrogą postać na rękę.','Schody'],
  ['Natalka',2,2,3,'Po zagraniu usuwa wrogiego Kalgona.'],
  ['AI Slop',1,1,1,'Twór Vibe Code. Bez zdolności.']
@@ -1298,10 +1298,10 @@ function feast(p,e,say){
  k.hungry=false;
  let eaten=0;
  for(const side of [p,e]){
- const before=side.board.length+side.deck.length;
+ const before=side.board.length+side.hand.length;
  side.board=side.board.filter(u=>!isKebab(u.id));
- side.deck=side.deck.filter(id=>!isKebab(id));
- eaten+=before-side.board.length-side.deck.length
+ side.hand=side.hand.filter(id=>!isKebab(id));
+ eaten+=before-side.board.length-side.hand.length
  }
  say('Uczta Kalgona! Zjedzone kebaby – '+eaten)
 }
@@ -1448,7 +1448,7 @@ const vaultKey='ks-v3-profile',forge=dialogNode('forge'),cabinet=dialogNode('cab
 const owned=id=>profile?.copies[id]??(id<16?2:0);
 const skin=(id,gold)=>' cid'+id+(id===16?' legendary':'')+(gold?' golden':'');
 function handText(c){
- return c.id===16?'Za turę zjada kebaby ze stołu i obu talii.':c.id===17?'Usuń Kalgona lub cofnij wroga na rękę.':c.desc
+ return c.id===16?'Za turę zjada kebaby ze stołu i obu rąk.':c.id===17?'Usuń Kalgona lub cofnij wroga na rękę.':c.desc
 }
 function cardLabel(c){
  return '<i class="type">'+(!owned(c.id)?'🔒 W paczce · ':'')+(profile?.gold.includes(c.id)?'★ ':'')+(c.id===16?'Legendarna · ':isKebab(c.id)?'Kebab · ':c.id>=17?'Kontra · ':'')+(c.id>16&&owned(c.id)===1?'1 kopia · ':'')+'</i>'
@@ -1997,10 +1997,10 @@ function cardFacts(c,u){
  if(c.guard)add('Obrońca',explainGuard);
  if(c.fast)add('Szarża','Może zaatakować już w turze, w której trafia na stół.');
  if([3,7,10,18].includes(c.id))add('Po zagraniu','Efekt działa raz, gdy wystawiasz kartę z ręki.');
- if(c.id===16)add(u&&!u.hungry?'Po uczcie':'Uczta','Zjada Rollo, Pancernego Pitę i Golema Döner. Karty w ręce są bezpieczne.'+(u&&!u.hungry?' Ten Kalgon już zjadł.':''));
+ if(c.id===16)add(u&&!u.hungry?'Po uczcie':'Uczta','Zjada Rollo, Pancernego Pitę i Golema Döner. Karty w obu taliach są bezpieczne.'+(u&&!u.hungry?' Ten Kalgon już zjadł.':''));
  if(c.id===19)add('Przemiana','Poprzednia postać i jej zdolności zostały zastąpione przez AI Slop 1/1.')
  }
- if(isKebab(c.id))add('Kebab','Uczta Kalgona usuwa tę kartę ze stołu i z talii.');
+ if(isKebab(c.id))add('Kebab','Kalgon zjada tę kartę na stole i w ręce. W talii jest bezpieczna.');
  if(c.id===12)add('Cel','Jeśli rywal ma Obrońcę, możesz trafić tylko jednostkę.');
  if(c.id===13)add('Leczenie','Leczy także twojego bohatera, do jego maksymalnego zdrowia.');
  if(c.id===14)add('Dobieranie','Na ręce mieści się 7 kart. Nadmiar przepada.');
