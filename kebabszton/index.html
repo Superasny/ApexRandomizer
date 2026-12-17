@@ -765,7 +765,7 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 <div id="hand"></div>
 <div id="notice" role="status"></div><div id="tip"></div>
 </main><section id="lobby" aria-label="Menu główne">
- <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.8.1</b></div>
+ <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.8.2</b></div>
  <div class="medals">
   <div class="med" id="leftChef"></div>
   <div class="versus">VS</div>
@@ -777,7 +777,7 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 </section>
 <button id="clock" title="Czas na ruch"></button>
 <dialog id="box"><button id="close" aria-label="Zamknij">×</button><div id="content"></div></dialog>
-<template id="rules"><h2>Jak grać?</h2><h3>Dwa rodzaje treningu</h3><p>Wybierz bohaterów obu stron lub zostaw losowego rywala. Wybór dotyczy tylko treningu. Zwykły bot ma stałą talię i strategię, działa też offline. Ewolucja wymaga profilu i połączenia z serwerem. W obu trybach grasz bez monet i bez limitu czasu na ruch.</p><h3>Ewolucja</h3><p>Wszyscy grają z jednym uczącym się botem. Po każdym ukończonym meczu Ewolucji serwer zapamiętuje, które karty, kombinacje i decyzje prowadziły do zwycięstw i porażek. Bot wykorzystuje wspólne doświadczenie do wyboru składu talii i kolejnych ruchów. Na planszy przy nazwie trybu widać liczbę jego wcześniejszych partii. Strategia w trakcie meczu jest stała. Bot nie zna kart w twojej ręce ani kolejności dobierania. Przerwane pojedynki nie są wliczane. Wrócisz do gry po odświeżeniu tej samej karty przeglądarki do 24 godzin od ostatniego ruchu.</p>
+<template id="rules"><h2>Jak grać?</h2><h3>Dwa rodzaje treningu</h3><p>Wybierz bohaterów obu stron lub zostaw losowego rywala. Wybór dotyczy tylko treningu. Zwykły bot ma stałą talię i strategię, działa też offline. Ewolucja wymaga profilu i połączenia z serwerem. W obu trybach grasz bez monet i bez limitu czasu na ruch.</p><h3>Ewolucja</h3><p>Wszyscy grają z jednym uczącym się botem. Bot uczy się tylko po własnej porażce. Jeśli go pokonasz, obniży ocenę wykorzystanych kart, kombinacji i decyzji. Jego wygrane i remisy liczą się wyłącznie do statystyk. Bot wykorzystuje wspólne doświadczenie do wyboru składu talii i kolejnych ruchów. Na planszy przy nazwie trybu widać liczbę jego wcześniejszych partii. Strategia w trakcie meczu jest stała. Bot nie zna kart w twojej ręce ani kolejności dobierania. Przerwane pojedynki nie są wliczane. Wrócisz do gry po odświeżeniu tej samej karty przeglądarki do 24 godzin od ostatniego ruchu.</p>
 
 <h3>Licznik uczty</h3><p>Każdy zjedzony kebab zwiększa wynik Kalgona o jeden. Pod sumą zobaczysz, ile zjadł ze stołu, z twojej ręki i z ręki rywala. Karty rywala wylatują z ręki zakryte. Wynik uczty znajdziesz też w historii ruchów po kliknięciu talii.</p>
 <h3>Podgląd kart i zaklęcia</h3><p>Najedź na odkrytą kartę, aby przeczytać jej opis. Na telefonie przytrzymaj kartę na stole. Przy zagraniu zaklęcia najpierw zobaczysz kartę i cel, a potem efekt.</p>
@@ -2715,7 +2715,7 @@ function chooseTraining(repeat){
  '<button class="cta" id="startTraining">Rozpocznij trening</button><p class="sparFoot">Ten wybór nie zmienia bohatera w grze online.</p>';
  function refresh(){
  for(const b of sparring.querySelectorAll('[data-bot]'))b.setAttribute('aria-pressed',String((b.dataset.bot==='evo')===learning));
- $('#botNote').textContent=learning?'Jeden bot dla wszystkich graczy. Po każdej ukończonej partii uczy się dobierać karty i planować zagrania. Wymaga połączenia z serwerem.':'Stała talia i strategia. Zwykły bot nie uczy się z wyniku i działa również offline.';
+ $('#botNote').textContent=learning?'Jeden bot dla wszystkich graczy. Uczy się tylko wtedy, gdy go pokonasz. Wymaga połączenia z serwerem.':'Stała talia i strategia. Zwykły bot nie uczy się z wyniku i działa również offline.';
  if(learning&&(localOnly||!profile))$('#botNote').textContent='Ewolucja wymaga profilu i połączenia z serwerem. Możesz zagrać ze zwykłym botem.';
  $('#startTraining').disabled=learning&&(localOnly||!profile);
  $('#startTraining').textContent=learning?'Zagraj w Ewolucję':'Rozpocznij trening';
@@ -2764,14 +2764,17 @@ async function finishPracticeRecord(){
 }
 function showEvolutionResult(data,won,draw){
  const progress=data.evo;
- const label=progress.learned?(draw?'Remis!':won?'Wygrana!':'Przegrana'):'Trening przerwany';
- const report=progress.learned?
- '<div class="learned">✦ Zapisano doświadczenie</div><p>Decyzje bota w tej partii · '+progress.decisions+'<br>Rozegrane rundy · '+data.round+'</p>'+
- (progress.updated!=null?'<p>Ukończone partie wspólnego bota · <b>'+progress.updated+'</b></p>':'')+
- '<p>Nowe doświadczenie jest dostępne w kolejnych meczach wszystkich graczy.</p>':
+ const completed=progress.completed??progress.learned;
+ const label=completed?(draw?'Remis!':won?'Wygrana!':'Przegrana'):'Trening przerwany';
+ const feedback=progress.learned?'<div class="learned">✦ Bot uczy się z tej porażki</div>':
+ '<p>'+(draw?'Remis.':'Bot wygrał.')+' Wynik trafił do statystyk. Strategia bota pozostaje bez zmian.</p>';
+ const report=completed?
+ feedback+'<p>Decyzje bota w tej partii · '+progress.decisions+'<br>Rozegrane rundy · '+data.round+'</p>'+
+ (progress.updated!=null?'<p>Ukończone partie · <b>'+progress.updated+'</b></p>':'')+
+ (progress.lessons!=null?'<p>Lekcje z porażek od wersji 0.8.2 · <b>'+progress.lessons+'</b></p>':''):
  '<p>Ta partia nie zmieniła strategii bota.</p>';
  show('<div class="result">'+heroArt(P[won?0:1].hero)+'<h2>'+label+'</h2>'+report+'<button class="cta" id="new">Zagraj jeszcze raz</button><button class="alt" id="home">Menu główne</button></div>'+historyHTML());
- if(progress.learned)sfx(won?'win':'loss')
+ if(completed)sfx(won?'win':'loss')
 }
 async function loadBotRates(){
  // Capture this dialog's nodes. A late response cannot overwrite a newly opened picker.

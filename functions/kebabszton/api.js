@@ -116,8 +116,8 @@ async function botRates(db){
  };
  return {classic:forMode('bot'),evo:forMode('evoBot')}
 }
-// Contextual bandit. Each feature gets one vote per finished match, regardless of repeats.
-// A neutral prior keeps one lucky game from replacing the tactical evaluation.
+// Contextual bandit. Each feature gets one vote per bot loss, regardless of repeats.
+// A neutral prior keeps one unlucky game from replacing the tactical evaluation.
 function preference(memory,key,prior=7){
  const row=memory[key];
  return row?row[1]/(row[0]+prior):0
@@ -243,8 +243,12 @@ function evoPolicy(p,e,round,memory,last,previousEnemy){
 const EVO_TTL=86400000;
 const evoModel='CREATE TABLE IF NOT EXISTS ks_evo_model_v1(feature TEXT PRIMARY KEY, n INTEGER NOT NULL, net INTEGER NOT NULL)';
 const evoSessions='CREATE TABLE IF NOT EXISTS ks_evo_games_v1(id TEXT PRIMARY KEY, v INTEGER NOT NULL, expires INTEGER NOT NULL, state TEXT NOT NULL, memory TEXT NOT NULL)';
+// Match count remains independent of the model, including results before 0.8.2.
+const evoCounts=`SELECT COUNT(*) AS games,
+ COALESCE((SELECT n FROM ks_evo_model_v1 WHERE feature='lossLessons'),0) AS lessons
+ FROM ks_results_07 WHERE mode='evoBot'`;
 function evoView(g,v,now){
- return {...view(g,0,v,now),evo:{games:g.evo.games,learned:!!g.evo.learned,
+ return {...view(g,0,v,now),evo:{games:g.evo.games,completed:!!(g.evo.completed??g.evo.learned),learned:!!g.evo.learned,
  player:g.p[0].hero,bot:g.p[1].hero,decisions:g.evo.decisions}}
 }
 async function evolutionStart(db,m,id,now){
@@ -257,13 +261,13 @@ async function evolutionStart(db,m,id,now){
  const res=await db.batch([db.prepare(evoSessions),db.prepare(evoModel),db.prepare(resultsSchema),
  db.prepare('CREATE INDEX IF NOT EXISTS ks_evo_expiry ON ks_evo_games_v1(expires)'),
  db.prepare('DELETE FROM ks_evo_games_v1 WHERE expires<=?').bind(now),
- db.prepare('SELECT feature,n,net FROM ks_evo_model_v1')]);
+ db.prepare(evoCounts),db.prepare('SELECT feature,n,net FROM ks_evo_model_v1')]);
  const memory=Object.fromEntries(res.at(-1).results.map(row=>[row.feature,[row.n,row.net]]));
  const botList=evoDeck(memory,m.playerHero);
  const g=start(now,[
  {hero:m.playerHero,name:profile.name,portrait:profile.avatar,gold:profile.gold,label:lineupName(profile,m.deck),list:mix([...m.deck])},
  {hero:m.botHero,name:'Ewolucja',portrait:1,gold:[],list:botList}],0);
- g.evo={games:memory.total?.[0]||0,trace:{},decisions:0};
+ g.evo={games:res.at(-2).results[0].games,trace:{},decisions:0};
  const bot=g.p[1];
  replaceHand(g,bot,{op:'choose',indices:bot.hand.flatMap((id,i)=>cards[id].cost>=4||id===13?[i]:[])},now);
  g.deadline=now+EVO_TTL;
@@ -288,22 +292,23 @@ function evoBotTurn(g,memory,now){
 function evolutionWrites(db,g,id,v){
  const [human,bot]=g.p;
  const result=human.hp>0?1:bot.hp>0?-1:0;
- const hero=human.hero;
- rememberChoices(g,['total','opponent/'+hero,'hero/'+bot.hero,
- ...g.played[0].map(k=>'faced/'+hero+'/'+k)]);
- for(const k of g.lists[1].list)rememberChoices(g,['deck/'+k,'match/'+hero+'/'+k]);
  const guard='WHERE EXISTS (SELECT 1 FROM ks_evo_games_v1 WHERE id=? AND v=?)';
- const keys=Object.keys(g.evo.trace);
- g.evo.learned=true;
- // Add all deltas within the same revision-guarded batch as the game result.
- // Simultaneous games add their evidence instead of overwriting one another.
- return [
- db.prepare(`INSERT INTO ks_evo_model_v1(feature,n,net)
- SELECT value,1,? FROM json_each(?) ${guard}
- ON CONFLICT(feature) DO UPDATE SET n=n+1,net=net+excluded.net`).bind(-result,JSON.stringify(keys),id,v),
+ const writes=[
  record(db,id+'/evo-player','evoPlayer',human.hero,g.lists[0].list,g.lists[0].label,g.played[0],result,guard,[id,v]),
  record(db,id+'/evo-bot','evoBot',bot.hero,g.lists[1].list,'Ewolucja',g.played[1],-result,guard,[id,v])
- ]
+ ];
+ // A human victory is the only result that changes any policy or opponent feature.
+ g.evo.completed=true;
+ g.evo.learned=result===1;
+ if(!g.evo.learned)return writes;
+ const hero=human.hero;
+ rememberChoices(g,['lossLessons','opponent/'+hero,'hero/'+bot.hero,
+ ...g.played[0].map(k=>'faced/'+hero+'/'+k)]);
+ for(const k of g.lists[1].list)rememberChoices(g,['deck/'+k,'match/'+hero+'/'+k]);
+ writes.push(db.prepare(`INSERT INTO ks_evo_model_v1(feature,n,net)
+ SELECT value,1,-1 FROM json_each(?) ${guard}
+ ON CONFLICT(feature) DO UPDATE SET n=n+1,net=net-1`).bind(JSON.stringify(Object.keys(g.evo.trace)),id,v));
+ return writes
 }
 async function evolutionGame(db,m,id,now){
  if(m.op==='join'){
@@ -328,18 +333,22 @@ async function evolutionGame(db,m,id,now){
  }
  if(!changed)return evoView(g,v,now);
  g.deadline=now+EVO_TTL;
- const learn=g.finished&&m.op!=='quit'&&m.op!=='cancel';
- const writes=learn?evolutionWrites(db,g,id,v):[];
+ const completed=g.finished&&m.op!=='quit'&&m.op!=='cancel';
+ const writes=completed?evolutionWrites(db,g,id,v):[];
  if(g.finished)delete g.evo.trace;
  writes.push(db.prepare('UPDATE ks_evo_games_v1 SET state=?,v=v+1,expires=? WHERE id=? AND v=? RETURNING v')
  .bind(JSON.stringify(g),now+(g.finished?RESULT:EVO_TTL),id,v));
- if(learn)writes.push(db.prepare("SELECT n FROM ks_evo_model_v1 WHERE feature='total'"));
+ if(completed)writes.push(db.prepare(evoCounts));
  const res=await db.batch(writes);
- if(!res[learn?res.length-2:res.length-1].results.length){
+ if(!res[completed?res.length-2:res.length-1].results.length){
  const latest=await read();return latest?evoView(JSON.parse(latest.state),latest.v,now):{status:'gone'}
  }
  const reply=evoView(g,v+1,now);
- if(learn)reply.evo.updated=res.at(-1).results[0]?.n;
+ if(completed){
+ const counts=res.at(-1).results[0];
+ reply.evo.updated=counts.games;
+ reply.evo.lessons=counts.lessons
+ }
  return reply
 }
 // Resolve once, before the turn draw. Keep the pre-draw slots for the animation.
@@ -804,7 +813,7 @@ async function handle(db,m,token,now){
 export async function onRequest({request,env}){
  const send=(obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'private, no-store'}});
  const db=[env.KEBAB_DB,env.kebab_db,env.kebabszton_alpha,env['kebabszton-alpha']].find(x=>typeof x?.prepare==='function'&&typeof x.batch==='function');
- if(request.method==='GET')return send({version:'0.8.1',d1:!!db});
+ if(request.method==='GET')return send({version:'0.8.2',d1:!!db});
  if(request.method!=='POST'||!request.headers.get('content-type')?.startsWith('application/json'))return send({error:'POST JSON'},405);
  if(!db)return send({error:'binding'},503);
  const raw=await request.text();if(raw.length>32768)return send({error:'size'},413);
