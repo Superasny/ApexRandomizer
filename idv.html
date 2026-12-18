@@ -210,12 +210,40 @@
         .up-kind[data-kind=other] { color:#ffd0df }
         .up-card, .up-info { display:flex; flex-direction:column }
         .up-info { flex:1; padding-bottom:14px }
-        .up-info p { margin-bottom:13px }
+        .up-info p { margin-bottom:3px }
         .up-art { flex:none }
-        .up-source, .up-footer a, #upReset { color:#ceb6fb; font:600 13px/1.5 system-ui }
-        .up-source { margin-top:auto; width:fit-content }
-        .up-source i { margin-left:3px; font-size:10px }
-        .up-source:hover, .up-footer a:hover, #upReset:hover { text-decoration:underline; color:white }
+        #upReset { color:#ceb6fb; font:600 13px/1.5 system-ui }
+        #upReset:hover { text-decoration:underline; color:white }
+        #upMonth { color-scheme:dark; background:#0b0e1e; color:#e4daf5; border:1px solid #55436e; border-radius:12px; padding:11px 12px; font:14px/1.5 system-ui; min-height:45px }
+        .up-character {
+            --accent: #c6a9ff; --glow:#534079; --base:#231937;
+            aspect-ratio:1.75; flex:none; position:relative; isolation:isolate; overflow:hidden;
+            display:flex; align-items:center; justify-content:space-between; container-type:inline-size;
+            background:radial-gradient(ellipse at 29% 56%, var(--glow),transparent 66%),linear-gradient(120deg,var(--base),#10101f);
+            border-bottom:1px solid #ffffff20;
+        }
+        .up-character[data-style=birthday] { --accent:#ffda8b; --glow:#926139; --base:#392339 }
+        .up-character::before, .up-character::after {
+            content:""; position:absolute; z-index:-1; left:4%; top:5%; width:51%; aspect-ratio:1;
+            border:1px solid var(--accent); opacity:.4; border-radius:50%;
+        }
+        .up-character::after { transform:scale(.91); opacity:.25; border-style:dashed }
+        .up-portraits { position:relative; width:59%; height:100% }
+        .up-portraits img {
+            position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+            width:87%; height:90%; object-fit:contain; object-position:bottom;
+            filter:drop-shadow(0 6px 9px #090616aa);
+        }
+        .up-portraits img:not(:only-child) { width:68%; left:31%; height:74% }
+        .up-portraits img + img:not(:only-child) { left:72%; height:83% }
+        .up-character time { width:40%; padding-right:5%; color:var(--accent); display:grid; justify-items:center; line-height:1 }
+        .up-character time strong { font:normal 18cqw/.96 Georgia,serif; color:#fff9ed }
+        .up-character time span { font:600 3.5cqw/1.6 system-ui; text-transform:uppercase; letter-spacing:.08em }
+        .up-character time small { display:flex; gap:7px; align-items:center; color:#eddfd7; font:500 3.4cqw/1.6 system-ui }
+        .up-character time small::before, .up-character time small::after { content:""; width:6cqw; height:1px; background:var(--accent); opacity:.6 }
+        .up-when b { font:600 13px/1.4 system-ui; color:#d5c9e8 }
+        @media(max-width:960px) { #upMonth { flex:1; font-size:16px } }
+        @media(max-width:700px) { #upMonth { width:100%; flex:auto } }
         .up-gallery { display:flex; justify-content:center; align-items:center; gap:10px; padding:10px }
         .up-gallery button { flex:none; background:#302340; border:1px solid #7d6699; border-radius:50%; width:44px; height:44px; font:28px/1 system-ui }
         .up-gallery button:hover { border-color:#fbc75b }
@@ -268,7 +296,8 @@
 
         <section id="upcoming" hidden aria-labelledby="upcomingTitle">
             <div class="up-toolbar">
-                <h2 id="upcomingTitle">Nadchodzące premiery</h2>
+                <h2 id="upcomingTitle">Premiery i wydarzenia</h2>
+                <select id="upMonth" aria-label="Miesiąc wydarzenia"><option value="">Wszystkie miesiące</option><option value="01">Styczeń</option><option value="02">Luty</option><option value="03">Marzec</option><option value="04">Kwiecień</option><option value="05">Maj</option><option value="06">Czerwiec</option><option value="07">Lipiec</option><option value="08">Sierpień</option><option value="09">Wrzesień</option><option value="10">Październik</option><option value="11">Listopad</option><option value="12">Grudzień</option><option value="tbd">Bez daty</option></select>
                 <label class="up-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="upSearch" type="search" aria-label="Szukaj postaci lub premiery" placeholder="Postać lub premiera"></label>
                 <button id="upAdd" hidden type="button" class="up-action">+ Dodaj zapowiedź</button>
             </div>
@@ -287,7 +316,7 @@
             <p id="upEmpty" hidden>Brak pasujących zapowiedzi. <button id="upReset" type="button">Wyczyść filtry</button></p>
             <button type="button" id="upMore" class="up-action" hidden>Pokaż więcej</button>
             <div class="up-footer">
-                <span>Grafiki © NetEase Games · Odliczanie według czasu polskiego · <a href="https://x.com/idvlogic" target="_blank" rel="noopener noreferrer">@idvlogic</a></span>
+                <span>Grafiki © NetEase Games · Odliczanie według czasu polskiego</span>
                 <button type="button" id="upClose">Zwiń <i class="fa-solid fa-chevron-up" aria-hidden="true"></i></button>
             </div>
         </section>
@@ -303,10 +332,16 @@
                     <div class="up-when"><time></time><span></span></div>
                     <h3></h3>
                     <p></p>
-                    <a class="up-source" rel="noopener noreferrer" target="_blank" hidden>@idvlogic <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
                     <button type="button" class="up-edit" hidden>Edytuj zapowiedź</button>
                 </div>
             </article>
+        </template>
+
+        <template id="upCharacter">
+            <div class="up-character">
+                <div class="up-portraits"></div>
+                <time><strong></strong><span></span><small></small></time>
+            </div>
         </template>
 
         <dialog id="upViewer" aria-labelledby="upCaption">
@@ -1048,7 +1083,6 @@
     "kind": "skin",
     "title": "Alicia in the Vortex",
     "detail": "Faro Lady · Klasa A · Deduction Star. Na stałe w sklepie za Echoes lub Fragments.",
-    "post": "2133443693168537998",
     "gallery": [
       "idv-upcoming/HZuDkjaXMAAwoOO.webp",
       "idv-upcoming/HZuDt2lWcAAofHK.webp"
@@ -1060,7 +1094,6 @@
     "kind": "essence",
     "title": "Powrót COA III–IX",
     "detail": "Wracają esencje poprzednich edycji Call of the Abyss oraz wybrane skiny i akcesoria.",
-    "post": "2133868270218518809",
     "gallery": [
       "idv-upcoming/HZ0F3eoWwAALEm4.webp",
       "idv-upcoming/HZ0F3elXcAAUZnG.webp",
@@ -1074,8 +1107,7 @@
     "date": "2026-12-24",
     "kind": "event",
     "title": "Świąteczny tryb 1 na 4",
-    "detail": "Bożonarodzeniowy wariant rozgrywki 1 na 4. W poście znajdziesz zwiastun wydarzenia.",
-    "post": "2133421360617525598",
+    "detail": "Bożonarodzeniowy wariant rozgrywki 1 na 4.",
     "gallery": [
       "idv-upcoming/HZtva65W8AAd-kB.webp"
     ]
@@ -1085,7 +1117,6 @@
     "kind": "other",
     "title": "ACT · Summer 2026",
     "detail": "Uniwersalny pupil klasy A na cześć mistrzów letniego IVL. W Illusion Hall za Echoes.",
-    "post": "2130553718538137699",
     "gallery": [
       "idv-upcoming/HZE-i-MXIAAChBH.webp"
     ],
@@ -1096,7 +1127,6 @@
     "kind": "event",
     "title": "Finały IVL · Kolekcje",
     "detail": "Na miejscu podczas finałów do 3 stycznia. Pluszaki, Gallery Corridor i Journey Through the Four Seasons.",
-    "post": "2133907658453193009",
     "gallery": [
       "idv-upcoming/HZ0ppc4XMAAJ_Zx.webp",
       "idv-upcoming/HZ0ppcrXIAAyUcm.webp",
@@ -1108,7 +1138,6 @@
     "kind": "essence",
     "title": "Call of the Abyss X",
     "detail": "Sezon 45 · Esencja 3. Klasa S — Bloody Queen. Klasa A — Archer, Lanternist, Matador i Meteorologist.",
-    "post": "2133868270218518809",
     "gallery": [
       "idv-upcoming/HZ0F3emXYAM6UNr.webp",
       "idv-upcoming/HZ0F3emXMAAh1I0.webp"
@@ -1122,7 +1151,6 @@
     "kind": "skin",
     "title": "Batter · Deduction Star",
     "detail": "Skin klasy A inspirowany kapitanem Nemo.",
-    "post": "2121557624747610136",
     "gallery": [
       "idv-upcoming/HXFJSbxWcAAo1K2.webp"
     ],
@@ -1133,7 +1161,6 @@
     "kind": "skin",
     "title": "PerVade.Vera",
     "detail": "Perfumer · Klasa A · Idol Series. Czasowo w Illusion Hall za Echoes.",
-    "post": "2133879848674398301",
     "gallery": [
       "idv-upcoming/HZ0QWk5X0AA2izW.webp"
     ]
@@ -1143,7 +1170,6 @@
     "kind": "event",
     "title": "COA X · Nagrody",
     "detail": "Do zdobycia m.in. skiny dla Escapologist (A) i Antiquarian (B), pupil i esencje COA X.",
-    "post": "2133868270218518809",
     "gallery": [
       "idv-upcoming/HZ0F3enWQAAZaIc.webp",
       "idv-upcoming/HZ0F3emXMAAh1I0.webp"
@@ -1157,7 +1183,6 @@
     "kind": "other",
     "title": "1000 Inspirations",
     "detail": "Rekompensata za przesunięcie crossoveru Sanrio Characters. Odbierz ją w skrzynce w grze.",
-    "post": "2133854320214823112",
     "gallery": [
       "idv-upcoming/HZz5IsoWoAABCzg.webp",
       "idv-upcoming/HZz5IssWMAAIh54.webp"
@@ -1168,7 +1193,6 @@
     "kind": "skin",
     "title": "Axe Boy · Whimsy",
     "detail": "Skin klasy S. Czasowo w Illusion Hall za Echoes lub Fragments.",
-    "post": "2133875394726314263",
     "gallery": [
       "idv-upcoming/HZ0MW_bWkAAqPpk.webp"
     ],
@@ -1179,7 +1203,6 @@
     "kind": "skin",
     "title": "Forward · Once",
     "detail": "Skin klasy A. Czasowo w Illusion Hall za Echoes.",
-    "post": "2133875005003854167",
     "gallery": [
       "idv-upcoming/HZ0Lov5XUAAn5OA.webp"
     ],
@@ -1190,7 +1213,6 @@
     "kind": "skin",
     "title": "Hullabaloo · Deduction Star",
     "detail": "Skin klasy A inspirowany postacią Willy’ego Wonki.",
-    "post": "2121557624747610136",
     "gallery": [
       "idv-upcoming/HXFJSbvXYAEEjPe.webp"
     ],
@@ -1201,7 +1223,6 @@
     "kind": "cross",
     "title": "Maltese",
     "detail": "Powrót współpracy Identity V × Maltese.",
-    "post": "2133898574454816856",
     "gallery": [
       "idv-upcoming/HZ0hX2tWYAApuCt.webp"
     ]
@@ -1211,7 +1232,6 @@
     "kind": "skin",
     "title": "Gamekeeper",
     "detail": "Klasa S · Zaloguj się przez 5 dni do 5 lutego, by odebrać skin za darmo. Od 6 lutego w Event Shop.",
-    "post": "2133876451632091230",
     "gallery": [
       "idv-upcoming/HZ0NPvOWAAA020b.webp"
     ]
@@ -1221,7 +1241,6 @@
     "kind": "cross",
     "title": "White Cat Legend II",
     "detail": "Sculptor jako Wu Mingkong i Knight jako Qiu Shenji za Echoes. Darmowy skin dla Enchantress jako Lang Bailing. Wszystkie klasy A.",
-    "post": "2133886994610811101",
     "gallery": [
       "idv-upcoming/HZ0W4-yWAAE7aFf.webp"
     ],
@@ -1234,7 +1253,6 @@
     "kind": "skin",
     "title": "Embalmer · Esports",
     "detail": "Skin klasy A w Illusion Hall i sklepie turniejowym. Do zdobycia za Echoes, Fragments lub Golden Apples.",
-    "post": "2133881330022965663",
     "gallery": [
       "idv-upcoming/HZ0RrA3WcAAiP8Q.webp"
     ],
@@ -1245,7 +1263,6 @@
     "kind": "skin",
     "title": "Shadow Courier",
     "detail": "Postman · Klasa A · Seria Copycat. Oferta czasowa za 688 Echoes.",
-    "post": "2133877835852841229",
     "gallery": [
       "idv-upcoming/HZ0OIIqX0AAolv6.webp"
     ],
@@ -1256,7 +1273,6 @@
     "kind": "skin",
     "title": "PerVade.Fiona",
     "detail": "Priestess · Klasa A · Idol Series. Czasowo w Illusion Hall za Echoes.",
-    "post": "2133879848674398301",
     "gallery": [
       "idv-upcoming/HZ0QWkzWYAEfdfB.webp"
     ]
@@ -1266,7 +1282,6 @@
     "kind": "cross",
     "title": "The Promised Neverland",
     "detail": "Powrót crossoveru z The Promised Neverland. W galerii znajdziesz również planszę z nagrodami.",
-    "post": "2133898574454816856",
     "gallery": [
       "idv-upcoming/HZ0hX2sW4AAfq56.webp",
       "idv-upcoming/HZ0hX2sWIAAZ3Bx.webp"
@@ -1277,7 +1292,6 @@
     "kind": "other",
     "title": "Powrót mebli noworocznych",
     "detail": "Do sklepu wracają dekoracje z poprzednich obchodów chińskiego Nowego Roku.",
-    "post": "2133874157251424392",
     "gallery": [
       "idv-upcoming/HZ0LMxAXoAAbbhn.webp",
       "idv-upcoming/HZ0LMwbWMAAemqJ.webp",
@@ -1289,7 +1303,6 @@
     "kind": "event",
     "title": "Noworoczne bonusy",
     "detail": "Początek zbierania zniżek na skin Puppeteera, karta odblokowania skina klasy A i reset wyboru nagród Memory Sphere.",
-    "post": "2133872431228232009",
     "gallery": [
       "idv-upcoming/HZ0JgWrXoAEpJxr.webp",
       "idv-upcoming/HZ0JgWIXMAAHIPd.webp"
@@ -1300,7 +1313,6 @@
     "kind": "essence",
     "title": "Sezon 46 · Esencja 1",
     "detail": "Klasa S — Cheerleader. Klasa A — Disciple i Entomologist.",
-    "post": "2133883332605989287",
     "gallery": [
       "idv-upcoming/HZ0TkE-W0AAtOQW.webp"
     ],
@@ -1313,7 +1325,6 @@
     "kind": "skin",
     "title": "Bloody Queen · Nymph Awards",
     "detail": "Resplendence · Klasa S. Na stałe w Illusion Hall za Echoes lub Fragments.",
-    "post": "2133878674025849002",
     "gallery": [
       "idv-upcoming/HZ0PKWRXMAATU5Y.webp"
     ]
@@ -1323,7 +1334,6 @@
     "kind": "skin",
     "title": "Photographer · Nymph Awards",
     "detail": "Resplendence · Klasa S. Na stałe w Illusion Hall za Echoes lub Fragments.",
-    "post": "2133878674025849002",
     "gallery": [
       "idv-upcoming/HZ0PKWfWgAAmqFL.webp"
     ]
@@ -1333,7 +1343,6 @@
     "kind": "skin",
     "title": "Prisoner · Nymph Awards",
     "detail": "Resplendence · Klasa S. Na stałe w Illusion Hall za Echoes lub Fragments.",
-    "post": "2133878674025849002",
     "gallery": [
       "idv-upcoming/HZ0PKWRXAAANH0A.webp"
     ]
@@ -1343,7 +1352,6 @@
     "kind": "skin",
     "title": "Knight · Nymph Awards",
     "detail": "Resplendence · Klasa S. Na stałe w Illusion Hall za Echoes lub Fragments.",
-    "post": "2133878674025849002",
     "gallery": [
       "idv-upcoming/HZ0PKWhWEAAzjGA.webp"
     ]
@@ -1353,7 +1361,6 @@
     "kind": "skin",
     "title": "Wu Chang · Ivory Tower",
     "detail": "Skin klasy B. Czasowo w Illusion Hall za Echoes.",
-    "post": "2133878127910883588",
     "gallery": [
       "idv-upcoming/HZ0O0F8XYAAsr1c.webp"
     ],
@@ -1364,7 +1371,6 @@
     "kind": "cross",
     "title": "Dream of the Red Chamber",
     "detail": "Shanghai Yue Opera House · Journalist jako Jia Baoyu i Doctor jako Lin Daiyu. Skiny klasy A za Echoes.",
-    "post": "2133888382556332299",
     "gallery": [
       "idv-upcoming/HZ0YK0NWwAAKf1A.webp"
     ],
@@ -1377,7 +1383,6 @@
     "kind": "skin",
     "title": "Mad Eyes · Logic Path",
     "detail": "Skin klasy A ze ścieżki Logic Path. W sezonie 46 także po 10 esencji z pierwszej i drugiej serii.",
-    "post": "2133885937021325572",
     "gallery": [
       "idv-upcoming/HZ0V6PnXgAAT_Mx.webp",
       "idv-upcoming/HZ0V6PlWkAA8Ys3.webp"
@@ -1389,7 +1394,6 @@
     "kind": "other",
     "title": "Sezon 46 · Rank Treasure",
     "detail": "Akcesoria rankingowe dla Fool’s Gold (S), Dentist (A) i Mime Artist (A).",
-    "post": "2133885937021325572",
     "gallery": [
       "idv-upcoming/HZ0V6PpWkAAamM6.webp"
     ]
@@ -1399,7 +1403,6 @@
     "kind": "event",
     "title": "Chiński Nowy Rok · Mapa",
     "detail": "Nowa mapa publiczna i nagrody za udział w wydarzeniu. Drugi plakat przedstawia przedmioty do zdobycia.",
-    "post": "2133872801920540675",
     "gallery": [
       "idv-upcoming/HZ0J_TNWEAA2B99.webp",
       "idv-upcoming/HZ0J_TOWoAAqgO2.webp"
@@ -1410,7 +1413,6 @@
     "kind": "event",
     "title": "Noworoczne wnętrza",
     "detail": "Nowe meble w sklepie i konkurs na wystrój pokoju.",
-    "post": "2133874157251424392",
     "gallery": [
       "idv-upcoming/HZ0LMwbWMAEwRlK.webp",
       "idv-upcoming/HZ0LMwgWEAAmuLS.webp"
@@ -1421,7 +1423,6 @@
     "kind": "skin",
     "title": "Gardener · Penrose Maze",
     "detail": "Nowy skin klasy SS dla Gardener, pasujące akcesorium klasy S i dodatkowe przedmioty.",
-    "post": "2133881853673435184",
     "gallery": [
       "idv-upcoming/HZ0SFYbXgAAuROV.webp"
     ],
@@ -1432,7 +1433,6 @@
     "kind": "skin",
     "title": "PerVade.Margaretha",
     "detail": "Female Dancer · Klasa A · Idol Series. Czasowo w Illusion Hall za Echoes.",
-    "post": "2133879848674398301",
     "gallery": [
       "idv-upcoming/HZ0QWk6XMAAKR41.webp"
     ]
@@ -1442,7 +1442,6 @@
     "kind": "cross",
     "title": "Fei Ren Zai I",
     "detail": "Wersja globalna · Journalist jako Xiao Yu, Mechanic jako Jiu Yue i Professor jako Ao Lie. Skiny klasy A za Echoes.",
-    "post": "2133891553160831370",
     "gallery": [
       "idv-upcoming/HZ0bAjjWoAA0bT_.webp"
     ],
@@ -1455,7 +1454,6 @@
     "kind": "cross",
     "title": "Fei Ren Zai II",
     "detail": "Prodigy jako Nezha, Toy Merchant jako Jingwei i Seer jako Sun Wukong. Skiny klasy A za Echoes.",
-    "post": "2133950106558750992",
     "gallery": [
       "idv-upcoming/HZ1QTW3WMAAsPq3.webp",
       "idv-upcoming/HZ1QTWzW0AAL0Uj.webp",
@@ -1471,7 +1469,6 @@
     "kind": "other",
     "title": "Mini Survivor",
     "detail": "Pupile klasy A — Lucky Guy, Doctor, Lawyer, Thief, Gardener i Magician. Na stałe za Echoes lub Fragments.",
-    "post": "2133882651207733315",
     "gallery": [
       "idv-upcoming/HZ0S6-QXsAAas8K.webp"
     ]
@@ -1481,7 +1478,6 @@
     "kind": "skin",
     "title": "Little Girl · Nowy Rok",
     "detail": "Limitowany skin i akcesorium klasy S. W Illusion Hall za Echoes lub Fragments.",
-    "post": "2133869152423104967",
     "gallery": [
       "idv-upcoming/HZ0GqrEWIAAThp3.webp"
     ]
@@ -1491,7 +1487,6 @@
     "kind": "skin",
     "title": "Night Watch · Nowy Rok",
     "detail": "Skin i akcesorium klasy S. Czasowo w Illusion Hall za Echoes lub Fragments.",
-    "post": "2133869152423104967",
     "gallery": [
       "idv-upcoming/HZ0GqrRWcAAwcQ2.webp"
     ]
@@ -1501,7 +1496,6 @@
     "kind": "skin",
     "title": "Puppeteer · Nowy Rok",
     "detail": "Skin i akcesorium klasy S. Zniżki za codzienne logowanie od 21 stycznia mogą pokryć cenę skina.",
-    "post": "2133869152423104967",
     "gallery": [
       "idv-upcoming/HZ0GqrFWEAAyEhg.webp"
     ]
@@ -1511,7 +1505,6 @@
     "kind": "event",
     "title": "Noworoczne nagrody",
     "detail": "10 Memory Spheres z poprzednich sezonów oraz dodatkowe premie za logowanie i codzienną aktywność.",
-    "post": "2133872431228232009",
     "gallery": [
       "idv-upcoming/HZ0JgWKWMAAx9G7.webp",
       "idv-upcoming/HZ0JgWIXMAAHIPd.webp"
@@ -1522,7 +1515,6 @@
     "kind": "skin",
     "title": "Gamekeeper · Event Shop",
     "detail": "Po zakończeniu bezpłatnego wydarzenia skin klasy S trafi na stałe do sklepu wydarzeń.",
-    "post": "2133876451632091230",
     "gallery": [
       "idv-upcoming/HZ0NPvOWAAA020b.webp"
     ]
@@ -1532,7 +1524,6 @@
     "kind": "cross",
     "title": "Shanghai Animation Film Studio",
     "detail": "Hermit i Barmaid otrzymają skiny klasy A. Do kupienia w Illusion Hall za Echoes.",
-    "post": "2133893241514639438",
     "gallery": [
       "idv-upcoming/HZ0ccm4XIAAuyD_.webp"
     ],
@@ -1545,7 +1536,6 @@
     "kind": "essence",
     "title": "Sezon 46 · Esencja 2",
     "detail": "Limitowany skin klasy S dla Moirai oraz skiny klasy A dla Novelist i Cowboy.",
-    "post": "2133884480142127195",
     "gallery": [
       "idv-upcoming/HZ0Um43XoAA24Jj.webp"
     ],
@@ -1558,7 +1548,6 @@
     "kind": "other",
     "title": "Moirai · Lacey Vionnet",
     "detail": "Nowa łowczyni dołącza do gry wraz z drugą esencją sezonu 46.",
-    "post": "2133883889005305875",
     "gallery": [
       "idv-upcoming/HZ0UFd-WEAEuwni.webp"
     ]
@@ -1568,7 +1557,6 @@
     "kind": "cross",
     "title": "Time Raiders II",
     "detail": "Mercenary (S), Antiquarian i Composer (A) w sklepie. Darmowy skin klasy A i akcesorium dla First Officer.",
-    "post": "2133964977371594962",
     "gallery": [
       "idv-upcoming/HZ1cVyaXwAAmMtg.webp",
       "idv-upcoming/HZ1cTA3XoAASROu.webp",
@@ -1585,7 +1573,6 @@
     "kind": "event",
     "title": "Time Raiders · Cryptic Notes",
     "detail": "Nowe lokacje, przedmioty, Classics i anomalie w trybie Cryptic Notes.",
-    "post": "2133897232332050552",
     "gallery": [
       "idv-upcoming/HZ0fqSuWQAAmeoa.webp"
     ],
@@ -1598,7 +1585,6 @@
     "kind": "skin",
     "title": "SRE.NORTON",
     "detail": "Prospector · Skin klasy A oraz akcesorium Everlight klasy S. Czasowo w Illusion Hall za Echoes.",
-    "post": "2133880696242360566",
     "gallery": [
       "idv-upcoming/HZ0RLG-W4AAULGj.webp"
     ],
@@ -1609,7 +1595,6 @@
     "kind": "cross",
     "title": "Sanrio Characters",
     "detail": "Premiera została przesunięta. Nowy termin nie został jeszcze ogłoszony.",
-    "post": "2133854320214823112",
     "gallery": [
       "idv-upcoming/HZz5IssWMAAIh54.webp",
       "idv-upcoming/HZz5IsoWoAABCzg.webp"
@@ -1620,7 +1605,6 @@
     "kind": "skin",
     "title": "Nowy Rok · Powroty",
     "detail": "Powrót strojów i dodatków do Illusion Hall oraz sklepu wydarzeń. Pełna lista na planszach w galerii.",
-    "post": "2133872431228232009",
     "gallery": [
       "idv-upcoming/HZ0JgWQXsAAFtxu.webp",
       "idv-upcoming/HZ0JgWLWIAEsr4l.webp",
@@ -1631,22 +1615,849 @@
     ],
     "until": "2027-02-05"
   },
-  "days": {
-    "date": "2026-12-21",
+  "char-soul-weaver": {
     "kind": "event",
-    "title": "Dni postaci · Grudzień",
-    "detail": "21 XII · Gardener i Hell Ember. 22 XII · Entomologist. 25 XII · Postman. 27 XII · Cowboy.",
-    "post": "2127587234123493808",
+    "title": "Soul Weaver",
+    "detail": "Violetta",
+    "annual": "01-02",
+    "birthday": false,
     "gallery": [
-      "idv-upcoming/HYa0_KFWcAA2Sbq.webp"
-    ],
-    "dates": [
-      "2026-12-21",
-      "2026-12-22",
-      "2026-12-25",
-      "2026-12-27"
-    ],
-    "keywords": "Emma Woods Leo Beck Melly Plinius Victor Grantz Kevin Ayuso"
+      "idv-upcoming/characters/soul-weaver.png"
+    ]
+  },
+  "char-enchantress": {
+    "kind": "event",
+    "title": "Enchantress",
+    "detail": "Patricia Dorval",
+    "annual": "01-03",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/enchantress.png"
+    ]
+  },
+  "char-lawyer": {
+    "kind": "event",
+    "title": "Lawyer",
+    "detail": "Freddy Riley",
+    "annual": "01-12",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/lawyer.png"
+    ]
+  },
+  "char-the-minds-eye": {
+    "kind": "event",
+    "title": "The Mind's Eye",
+    "detail": "Helena Adams",
+    "annual": "01-13",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/the-minds-eye.png"
+    ]
+  },
+  "char-clerk": {
+    "kind": "event",
+    "title": "Clerk",
+    "detail": "Keigan",
+    "annual": "01-21",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/clerk.png"
+    ]
+  },
+  "char-the-feaster": {
+    "kind": "event",
+    "title": "The Feaster",
+    "detail": "Hastur",
+    "annual": "01-24",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/the-feaster.png"
+    ]
+  },
+  "char-priestess": {
+    "kind": "event",
+    "title": "Priestess",
+    "detail": "Fiona Gilman",
+    "annual": "02-01",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/priestess.png"
+    ]
+  },
+  "char-meteorologist": {
+    "kind": "event",
+    "title": "Meteorologist",
+    "detail": "Wendy Foote",
+    "annual": "02-11",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/meteorologist.png"
+    ]
+  },
+  "char-grave-keeper": {
+    "kind": "event",
+    "title": "Grave Keeper",
+    "detail": "Andrew Kreiss",
+    "annual": "02-13",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/grave-keeper.png"
+    ]
+  },
+  "char-barmaid": {
+    "kind": "event",
+    "title": "Barmaid",
+    "detail": "Demi Bourbon",
+    "annual": "02-14",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/barmaid.png"
+    ]
+  },
+  "char-geisha": {
+    "kind": "event",
+    "title": "Geisha",
+    "detail": "Michiko",
+    "annual": "02-18",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/geisha.png"
+    ]
+  },
+  "char-explorer": {
+    "kind": "event",
+    "title": "Explorer",
+    "detail": "Kurt Frank",
+    "annual": "03-01",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/explorer.png"
+    ]
+  },
+  "char-photographer": {
+    "kind": "event",
+    "title": "Photographer",
+    "detail": "Joseph",
+    "annual": "03-11",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/photographer.png"
+    ]
+  },
+  "char-doctor": {
+    "kind": "event",
+    "title": "Doctor",
+    "detail": "Emily Dyer",
+    "annual": "03-17",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/doctor.png"
+    ]
+  },
+  "char-prospector": {
+    "kind": "event",
+    "title": "Prospector / Fool's Gold",
+    "detail": "Norton Campbell",
+    "annual": "03-19",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/prospector.png",
+      "idv-upcoming/characters/fools-gold.png"
+    ]
+  },
+  "char-novelist": {
+    "kind": "event",
+    "title": "Novelist / Nightmare",
+    "detail": "Orpheus",
+    "annual": "04-02",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/novelist.png",
+      "idv-upcoming/characters/nightmare.png"
+    ]
+  },
+  "char-antiquarian": {
+    "kind": "event",
+    "title": "Antiquarian",
+    "detail": "Qi Shiyi",
+    "annual": "04-02",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/antiquarian.png"
+    ]
+  },
+  "char-naiad": {
+    "kind": "event",
+    "title": "Naiad",
+    "detail": "Grace",
+    "annual": "04-02",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/naiad.png"
+    ]
+  },
+  "char-coordinator": {
+    "kind": "event",
+    "title": "Coordinator",
+    "detail": "Martha Behamfil",
+    "annual": "04-03",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/coordinator.png"
+    ]
+  },
+  "char-wax-artist": {
+    "kind": "event",
+    "title": "Wax Artist",
+    "detail": "Philippe",
+    "annual": "04-16",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/wax-artist.png"
+    ]
+  },
+  "char-hermit": {
+    "kind": "event",
+    "title": "Hermit",
+    "detail": "Alva Lorenz",
+    "annual": "04-20",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/hermit.png"
+    ]
+  },
+  "char-painter": {
+    "kind": "event",
+    "title": "Painter",
+    "detail": "Edgar Valden",
+    "annual": "04-23",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/painter.png"
+    ]
+  },
+  "char-axe-boy": {
+    "kind": "event",
+    "title": "Axe Boy",
+    "detail": "Robbie White",
+    "annual": "04-25",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/axe-boy.png"
+    ]
+  },
+  "char-wildling": {
+    "kind": "event",
+    "title": "Wildling",
+    "detail": "Murro",
+    "annual": "04-30",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/wildling.png"
+    ]
+  },
+  "char-fire-investigator": {
+    "kind": "event",
+    "title": "Fire Investigator",
+    "detail": "Florian Brand",
+    "annual": "05-02",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/fire-investigator.png"
+    ]
+  },
+  "char-journalist": {
+    "kind": "event",
+    "title": "Journalist",
+    "detail": "Alice DeRoss",
+    "annual": "05-05",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/journalist.png"
+    ]
+  },
+  "char-thief": {
+    "kind": "event",
+    "title": "Thief",
+    "detail": "Kreacher Pierson",
+    "annual": "05-07",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/thief.png"
+    ]
+  },
+  "char-embalmer": {
+    "kind": "event",
+    "title": "Embalmer",
+    "detail": "Aesop Carl",
+    "annual": "05-11",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/embalmer.png"
+    ]
+  },
+  "char-forward": {
+    "kind": "event",
+    "title": "Forward",
+    "detail": "William Ellis",
+    "annual": "05-15",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/forward.png"
+    ]
+  },
+  "char-undead": {
+    "kind": "event",
+    "title": "Undead",
+    "detail": "Percy",
+    "annual": "05-18",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/undead.png"
+    ]
+  },
+  "char-composer": {
+    "kind": "event",
+    "title": "Composer",
+    "detail": "Frederick Kreiburg",
+    "annual": "05-21",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/composer.png"
+    ]
+  },
+  "char-gamekeeper": {
+    "kind": "event",
+    "title": "Gamekeeper",
+    "detail": "Bane Perez",
+    "annual": "05-21",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/gamekeeper.png"
+    ]
+  },
+  "char-puppeteer": {
+    "kind": "event",
+    "title": "Puppeteer",
+    "detail": "Matthias Czernin",
+    "annual": "05-25",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/puppeteer.png"
+    ]
+  },
+  "char-batter": {
+    "kind": "event",
+    "title": "Batter",
+    "detail": "Ganji Gupta",
+    "annual": "05-29",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/batter.png"
+    ]
+  },
+  "char-acrobat": {
+    "kind": "event",
+    "title": "Acrobat / Hullabaloo",
+    "detail": "Mike Morton",
+    "annual": "06-01",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/acrobat.png",
+      "idv-upcoming/characters/hullabaloo.png"
+    ]
+  },
+  "char-aeroplanist": {
+    "kind": "event",
+    "title": "Aeroplanist",
+    "detail": "Charles Holt",
+    "annual": "06-05",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/aeroplanist.png"
+    ]
+  },
+  "char-female-dancer": {
+    "kind": "event",
+    "title": "Female Dancer",
+    "detail": "Margaretha Zelle",
+    "annual": "06-09",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/female-dancer.png"
+    ]
+  },
+  "char-peddler": {
+    "kind": "event",
+    "title": "Peddler",
+    "detail": "Valentina Yaga Vasilieva",
+    "annual": "06-22",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/peddler.png"
+    ]
+  },
+  "char-magician": {
+    "kind": "event",
+    "title": "Magician",
+    "detail": "Servais Le Roy",
+    "annual": "07-04",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/magician.png"
+    ]
+  },
+  "char-prisoner": {
+    "kind": "event",
+    "title": "Prisoner",
+    "detail": "Luca Balsa",
+    "annual": "07-10",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/prisoner.png"
+    ]
+  },
+  "char-faro-lady": {
+    "kind": "event",
+    "title": "Faro Lady",
+    "detail": "Evelyn Mora",
+    "annual": "07-12",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/faro-lady.png"
+    ]
+  },
+  "char-mercenary": {
+    "kind": "event",
+    "title": "Mercenary",
+    "detail": "Naib Subedar",
+    "annual": "07-23",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/mercenary.png"
+    ]
+  },
+  "char-archer": {
+    "kind": "event",
+    "title": "Archer",
+    "detail": "Brynhildr Vilulf",
+    "annual": "07-30",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/archer.png"
+    ]
+  },
+  "char-weeping-clown": {
+    "kind": "event",
+    "title": "Weeping Clown / Smiley Face",
+    "detail": "Joker",
+    "annual": "08-04",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/weeping-clown.png",
+      "idv-upcoming/characters/smiley-face.png"
+    ]
+  },
+  "char-the-ripper": {
+    "kind": "event",
+    "title": "The Ripper",
+    "detail": "Jack",
+    "annual": "08-07",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/the-ripper.png"
+    ]
+  },
+  "char-guard-26": {
+    "kind": "event",
+    "title": "Guard 26",
+    "detail": "Bonbon",
+    "annual": "08-08",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/guard-26.png"
+    ]
+  },
+  "char-disciple": {
+    "kind": "event",
+    "title": "Disciple",
+    "detail": "Ann",
+    "annual": "08-11",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/disciple.png"
+    ]
+  },
+  "char-perfumer": {
+    "kind": "event",
+    "title": "Perfumer",
+    "detail": "Vera Nair",
+    "annual": "08-25",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/perfumer.png"
+    ]
+  },
+  "char-wu-chang": {
+    "kind": "event",
+    "title": "Wu Chang",
+    "detail": "Xie Bi’an i Fan Wujiu",
+    "annual": {
+      "2025": "09-06",
+      "2026": "08-27",
+      "2027": "08-16",
+      "2028": "09-03",
+      "2029": "08-24",
+      "2030": "08-13",
+      "2031": "09-01",
+      "2032": "08-20",
+      "2033": "08-09",
+      "2034": "08-28",
+      "2035": "08-18",
+      "2036": "09-05",
+      "2037": "08-25",
+      "2038": "08-15",
+      "2039": "09-03",
+      "2040": "08-22",
+      "2041": "08-11",
+      "2042": "08-30",
+      "2043": "08-19",
+      "2044": "08-08",
+      "2045": "08-27",
+      "2046": "08-16",
+      "2047": "09-04",
+      "2048": "08-24",
+      "2049": "08-13",
+      "2050": "08-31",
+      "2051": "08-20",
+      "2052": "08-09",
+      "2053": "08-28",
+      "2054": "08-18",
+      "2055": "09-06",
+      "2056": "08-25",
+      "2057": "08-14",
+      "2058": "09-02",
+      "2059": "08-22",
+      "2060": "08-10",
+      "2061": "08-29",
+      "2062": "08-19",
+      "2063": "08-09",
+      "2064": "08-27",
+      "2065": "08-16",
+      "2066": "09-04",
+      "2067": "08-24",
+      "2068": "08-12",
+      "2069": "08-31",
+      "2070": "08-20",
+      "2071": "08-10",
+      "2072": "08-28",
+      "2073": "08-18",
+      "2074": "09-05",
+      "2075": "08-26",
+      "2076": "08-14",
+      "2077": "09-01",
+      "2078": "08-22",
+      "2079": "08-11",
+      "2080": "08-29",
+      "2081": "08-19",
+      "2082": "08-08",
+      "2083": "08-27",
+      "2084": "08-16",
+      "2085": "09-03",
+      "2086": "08-23",
+      "2087": "08-13",
+      "2088": "08-31",
+      "2089": "08-20",
+      "2090": "08-10",
+      "2091": "08-29",
+      "2092": "08-17",
+      "2093": "09-05",
+      "2094": "08-25",
+      "2095": "08-14",
+      "2096": "09-01",
+      "2097": "08-21",
+      "2098": "08-11",
+      "2099": "08-30",
+      "2100": "08-20"
+    },
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/wu-chang.png"
+    ]
+  },
+  "char-knight": {
+    "kind": "event",
+    "title": "Knight",
+    "detail": "Richard Sterling",
+    "annual": "09-08",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/knight.png"
+    ]
+  },
+  "char-mechanic": {
+    "kind": "event",
+    "title": "Mechanic",
+    "detail": "Tracy Reznik",
+    "annual": "09-13",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/mechanic.png"
+    ]
+  },
+  "char-little-girl": {
+    "kind": "event",
+    "title": "Little Girl",
+    "detail": "Memory",
+    "annual": "09-13",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/little-girl.png"
+    ]
+  },
+  "char-first-officer": {
+    "kind": "event",
+    "title": "First Officer",
+    "detail": "Jose Baden",
+    "annual": "09-24",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/first-officer.png"
+    ]
+  },
+  "char-opera-singer": {
+    "kind": "event",
+    "title": "Opera Singer",
+    "detail": "Sangria",
+    "annual": "09-28",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/opera-singer.png"
+    ]
+  },
+  "char-dream-witch": {
+    "kind": "event",
+    "title": "Dream Witch",
+    "detail": "Yidhra",
+    "annual": "10-02",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/dream-witch.png"
+    ]
+  },
+  "char-goatman": {
+    "kind": "event",
+    "title": "Goatman",
+    "detail": "Jeffrey Bonavita",
+    "annual": "10-04",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/goatman.png"
+    ]
+  },
+  "char-psychologist": {
+    "kind": "event",
+    "title": "Psychologist",
+    "detail": "Ada Mesmer",
+    "annual": "10-10",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/psychologist.png"
+    ]
+  },
+  "char-patient": {
+    "kind": "event",
+    "title": "Patient / Herztier",
+    "detail": "Emil",
+    "annual": "10-10",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/patient.png",
+      "idv-upcoming/characters/herztier.png"
+    ]
+  },
+  "char-lanternist": {
+    "kind": "event",
+    "title": "Lanternist",
+    "detail": "Amanda Gaddis",
+    "annual": "10-19",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/lanternist.png"
+    ]
+  },
+  "char-the-shadow": {
+    "kind": "event",
+    "title": "The Shadow",
+    "detail": "Ivy",
+    "annual": "10-21",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/the-shadow.png"
+    ]
+  },
+  "char-violinist": {
+    "kind": "event",
+    "title": "Violinist",
+    "detail": "Antonio",
+    "annual": "10-27",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/violinist.png"
+    ]
+  },
+  "char-seer": {
+    "kind": "event",
+    "title": "Seer",
+    "detail": "Eli Clark",
+    "annual": "10-31",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/seer.png"
+    ]
+  },
+  "char-bloody-queen": {
+    "kind": "event",
+    "title": "Bloody Queen",
+    "detail": "Mary",
+    "annual": "11-02",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/bloody-queen.png"
+    ]
+  },
+  "char-professor": {
+    "kind": "event",
+    "title": "Professor / Evil Reptilian",
+    "detail": "Luchino Diruse",
+    "annual": "11-13",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/professor.png",
+      "idv-upcoming/characters/evil-reptilian.png"
+    ]
+  },
+  "char-cheerleader": {
+    "kind": "event",
+    "title": "Cheerleader",
+    "detail": "Lily Barriere",
+    "annual": "11-13",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/cheerleader.png"
+    ]
+  },
+  "char-sculptor": {
+    "kind": "event",
+    "title": "Sculptor",
+    "detail": "Galatea",
+    "annual": "11-17",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/sculptor.png"
+    ]
+  },
+  "char-lucky-guy": {
+    "kind": "event",
+    "title": "Lucky Guy",
+    "detail": "Deduction Substitute",
+    "annual": "11-22",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/lucky-guy.png"
+    ]
+  },
+  "char-the-breaking-wheel": {
+    "kind": "event",
+    "title": "The Breaking Wheel",
+    "detail": "The Will Brothers",
+    "annual": "11-25",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/the-breaking-wheel.png"
+    ]
+  },
+  "char-mad-eyes": {
+    "kind": "event",
+    "title": "Mad Eyes",
+    "detail": "Burke Lapadura",
+    "annual": "11-27",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/mad-eyes.png"
+    ]
+  },
+  "char-toy-merchant": {
+    "kind": "event",
+    "title": "Toy Merchant",
+    "detail": "Anne Lester",
+    "annual": "11-29",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/toy-merchant.png"
+    ]
+  },
+  "char-night-watch": {
+    "kind": "event",
+    "title": "Night Watch",
+    "detail": "Ithaqua",
+    "annual": "12-07",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/night-watch.png"
+    ]
+  },
+  "char-gardener": {
+    "kind": "event",
+    "title": "Gardener",
+    "detail": "Emma Woods",
+    "annual": "12-21",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/gardener.png"
+    ]
+  },
+  "char-hell-ember": {
+    "kind": "event",
+    "title": "Hell Ember",
+    "detail": "Leo Beck",
+    "annual": "12-21",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/hell-ember.png"
+    ]
+  },
+  "char-entomologist": {
+    "kind": "event",
+    "title": "Entomologist / Queen Bee",
+    "detail": "Melly Plinius",
+    "annual": "12-22",
+    "birthday": false,
+    "gallery": [
+      "idv-upcoming/characters/entomologist.png",
+      "idv-upcoming/characters/queen-bee.png"
+    ]
+  },
+  "char-postman": {
+    "kind": "event",
+    "title": "Postman",
+    "detail": "Victor Grantz",
+    "annual": "12-25",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/postman.png"
+    ]
+  },
+  "char-cowboy": {
+    "kind": "event",
+    "title": "Cowboy",
+    "detail": "Kevin Ayuso",
+    "annual": "12-27",
+    "birthday": true,
+    "gallery": [
+      "idv-upcoming/characters/cowboy.png"
+    ]
   }
 }</script>
     <script>
@@ -1656,6 +2467,7 @@
             const releases = JSON.parse(byId('upReleases').textContent);
             const kinds = {skin:'Skin', essence:'Esencja', cross:'Crossover', event:'Wydarzenie', other:'Pozostałe'};
             const search = byId('upSearch'), more = byId('upMore'), pageSize = 9;
+            const month = byId('upMonth');
             let limit = pageSize;
             const normalize = s => s.toLowerCase().normalize('NFD').replace(/ł/g,'l').replace(/[^a-z0-9]/g,'');
             const panel = byId('upcoming'), toggle = byId('upToggle'), viewer = byId('upViewer');
@@ -1693,6 +2505,30 @@
                 viewer.showModal();
             }
 
+            function characterHeader(original, item, node) {
+                const header = byId('upCharacter').content.firstElementChild.cloneNode(true);
+                const date = header.querySelector('time');
+                const [year, , day] = item.date.split('-');
+                const monthName = formatted.formatToParts(new Date(item.date)).find(part => part.type === 'month').value;
+                date.dateTime = item.date;
+                date.setAttribute('aria-label', formatted.format(new Date(item.date)));
+                date.querySelector('strong').textContent = Number(day);
+                date.querySelector('span').textContent = monthName;
+                date.querySelector('small').textContent = year;
+                header.dataset.style = original.birthday ? 'birthday' : 'anniversary';
+                for (const url of original.gallery) {
+                    const portrait = new Image();
+                    portrait.alt = '';
+                    portrait.loading = 'lazy';
+                    portrait.src = url;
+                    header.querySelector('.up-portraits').append(portrait);
+                }
+                node.querySelector('.up-art').replaceWith(header);
+                const label = document.createElement('b');
+                label.textContent = original.birthday ? 'Urodziny' : 'Dzień postaci';
+                node.querySelector('.up-when time').replaceWith(label);
+            }
+
             function card(id, item, days) {
                 const node = byId('upTemplate').content.firstElementChild.cloneNode(true);
                 const get = selector => node.querySelector(selector);
@@ -1709,35 +2545,43 @@
                 art.setAttribute('aria-label', 'Powiększ grafikę · ' + label + ' · ' + item.title);
                 img.onerror = () => { img.hidden = true; art.disabled = true; art.setAttribute('aria-label', 'Grafika niedostępna'); };
                 img.style.objectPosition = item.image ? 'center' : releases[id]?.position || 'center';
-                img.src = urls[0];
+                if (!original?.annual || item.image) img.src = urls[0];
                 if (urls.length > 1) get('.up-zoom span').textContent = '1 / ' + urls.length;
                 art.onclick = () => showGallery(item.title, urls);
-                if (original?.post && !item.image) {
-                    const link = get('.up-source');
-                    link.hidden = false;
-                    link.href = 'https://x.com/idvlogic/status/' + original.post;
-                    link.setAttribute('aria-label', 'Post @idvlogic · ' + item.title);
-                }
+                if (original?.annual && item.date && !item.image) characterHeader(original, item, node);
                 get('.up-edit').hidden = !admin;
                 get('.up-edit').onclick = () => edit(id, item);
                 return node;
+            }
+
+            function occurrence(id, item) {
+                const original = releases[id];
+                if (!original?.annual || !item) return item;
+                const schedule = item !== original && item.date ? item.date.slice(5) : original.annual;
+                const year = Number(renderedDay.slice(0,4));
+                for (const y of [year,year+1]) {
+                    const md = typeof schedule === 'string' ? schedule : schedule[y];
+                    if (md && y + '-' + md >= renderedDay) return {...item,date:y + '-' + md};
+                }
+                return null;
+            }
+
+            function matchesSearch(id, item, query) {
+                const original = releases[id];
+                const tags = original?.annual ? 'dni postaci dzień postaci ' + (original.birthday ? 'urodziny' : 'rocznica') : '';
+                return normalize([item.title,item.detail,tags,kinds[item.kind]].join(' ')).includes(query);
             }
 
             function render() {
                 renderedDay = today();
                 const query = normalize(search.value);
                 const visible = Object.entries({ ...releases, ...changes })
-                    .map(([id,item]) => {
-                        if (item === releases[id] && item?.dates) {
-                            const date = item.dates.find(day => day >= renderedDay);
-                            return [id, date ? {...item, date} : null];
-                        }
-                        return [id,item];
-                    })
-                    .filter(([id, item]) => valid(item,id) && (!item.date || item.date >= renderedDay)
+                    .map(([id,item]) => [id,occurrence(id,item)])
+                    .filter(([id, item]) => id !== 'days' && valid(item,id) && (!item.date || item.date >= renderedDay)
+                        && (!month.value || month.value === (item.date.slice(5,7) || 'tbd'))
                         && (item.date || !releases[id]?.until || releases[id].until >= renderedDay)
                         && (filter === 'all' || filter === item.kind || releases[id]?.also?.includes(filter))
-                        && normalize([item.title,item.detail,releases[id]?.keywords,kinds[item.kind]].join(' ')).includes(query))
+                        && matchesSearch(id,item,query))
                     .sort((a,b) => (a[1].date || '9999').localeCompare(b[1].date || '9999'));
                 // Odejmujemy daty kalendarzowe, aby zmiana czasu nie przesuwała odliczania.
                 const start = Date.parse(renderedDay);
@@ -1779,8 +2623,9 @@
             byId('upClose').onclick = () => setOpen(false);
             function resetList() { limit = pageSize; render(); }
             search.oninput = resetList;
+            month.onchange = resetList;
             filters.forEach(button => button.onclick = () => { filter = button.dataset.type; resetList(); });
-            byId('upReset').onclick = () => { search.value = ''; filter = 'all'; resetList(); search.focus(); };
+            byId('upReset').onclick = () => { search.value = ''; month.value = ''; filter = 'all'; resetList(); search.focus(); };
             more.onclick = () => {
                 const firstNew = limit;
                 limit += pageSize;
@@ -1800,6 +2645,8 @@
                 byId('upDelete').hidden = !id;
                 form.reset();
                 form.elements.date.min = today();
+                form.elements.date.required = !!releases[id]?.annual;
+                form.elements.date.readOnly = typeof releases[id]?.annual === 'object';
                 const builtin = Object.hasOwn(releases, id);
                 form.elements.image.required = !builtin;
                 form.elements.image.placeholder = builtin ? 'Puste pole przywraca oryginalną grafikę' : 'https://…';
@@ -1824,6 +2671,7 @@
                     await storeRef.set({ entries:{ [id]:entry } }, { mergeFields:[new firebase.firestore.FieldPath('entries',id)] });
                     if (entry && filter !== 'all') filter = entry.kind;
                     search.value = '';
+                    month.value = '';
                     resetList();
                     editor.close();
                 } catch {
@@ -1839,6 +2687,7 @@
                 event.preventDefault();
                 const item = Object.fromEntries(new FormData(form));
                 for (const key of Object.keys(item)) item[key] = item[key].trim();
+                if (typeof releases[editing]?.annual === 'object') item.date = '';
                 save(item);
             };
         })();
