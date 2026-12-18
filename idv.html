@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gambling postaci dla dzieci z demencją</title>
+    <title>Identity V · Losowanie postaci i wydarzenia | Szopflix</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -29,89 +29,11 @@
                  url("https://db.onlinewebfonts.com/t/32441506567156636049eb850b53f02a.woff2") format("woff2"),
                  url("https://db.onlinewebfonts.com/t/32441506567156636049eb850b53f02a.woff") format("woff"),
                  url("https://db.onlinewebfonts.com/t/32441506567156636049eb850b53f02a.ttf") format("truetype");
-            font-style: italic;
+            font-style: italic; font-display: swap;
         }
 
-        body {
-            background-color: #050408;
-            color: #e2e8f0;
-            font-family: "Essay Text W01 Italic", Georgia, serif;
-            background-image: 
-                radial-gradient(circle at 50% 0%, rgba(76, 29, 149, 0.25) 0%, transparent 60%),
-                radial-gradient(circle at 85% 20%, rgba(217, 119, 6, 0.12) 0%, transparent 50%);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
 
-        .font-idv {
-            font-family: "Essay Text W01 Italic", Georgia, serif;
-        }
 
-        /* KARTA WOW 3D */
-        .idv-hero-card {
-            transform-style: preserve-3d;
-            transform: perspective(1000px);
-            background: radial-gradient(circle at 50% 35%, #261b3d 0%, #0d0a14 70%, #060509 100%);
-            border: 2px solid rgba(217, 119, 6, 0.45);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95), inset 0 0 30px rgba(139, 92, 246, 0.15);
-            transition: border-color 0.4s ease, box-shadow 0.4s ease;
-        }
-
-        .idv-hero-card:hover {
-            border-color: #fbbf24;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(245, 158, 11, 0.3), inset 0 0 35px rgba(245, 158, 11, 0.15);
-        }
-
-        /* EFEKT PODCZAS KRĘCENIA RULETKĄ */
-        .card-spinning {
-            border-color: #a855f7 !important;
-            box-shadow: 0 0 40px rgba(168, 85, 247, 0.6), inset 0 0 40px rgba(168, 85, 247, 0.3) !important;
-        }
-
-        /* EFEKT FINAŁOWEGO TRAFIENIA */
-        @keyframes finalReveal {
-            0% { transform: scale(0.92); filter: brightness(2.2); }
-            50% { transform: scale(1.05); filter: brightness(1.3); }
-            100% { transform: scale(1); filter: brightness(1); }
-        }
-
-        .card-revealed {
-            animation: finalReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            border-color: #fbbf24 !important;
-            box-shadow: 0 0 50px rgba(251, 191, 36, 0.55), inset 0 0 35px rgba(251, 191, 36, 0.25) !important;
-        }
-
-        /* Głębia warstw 3D */
-        .layer-top     { transform: translateZ(40px); }
-        .layer-render  { transform: translateZ(55px); }
-        .layer-bottom  { transform: translateZ(45px); }
-
-        .render-glow {
-            filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 20px rgba(245, 158, 11, 0.25));
-        }
-
-        .spinning-img-blur {
-            filter: drop-shadow(0 0 25px rgba(168, 85, 247, 0.8)) brightness(1.15);
-            transition: transform 0.08s ease;
-        }
-
-        /* Ozdobne gotyckie narożniki */
-        .gothic-corner {
-            position: absolute;
-            width: 18px;
-            height: 18px;
-            border-color: rgba(251, 191, 36, 0.7);
-            pointer-events: none;
-            z-index: 20;
-        }
-        .corner-tl { top: 10px; left: 10px; border-top: 2px solid; border-left: 2px solid; }
-        .corner-tr { top: 10px; right: 10px; border-top: 2px solid; border-right: 2px solid; }
-        .corner-bl { bottom: 10px; left: 10px; border-bottom: 2px solid; border-left: 2px solid; }
-        .corner-br { bottom: 10px; right: 10px; border-bottom: 2px solid; border-right: 2px solid; }
-
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #0f0d15; }
-        ::-webkit-scrollbar-thumb { background: #3b3054; border-radius: 3px; }
         /* Upcoming Content */
         .idv-actions, .up-toolbar, .up-filters, .up-footer, .up-when, #upForm > div {
             display:flex; align-items:center; flex-wrap:wrap; gap:12px;
@@ -121,11 +43,6 @@
             min-height:46px; display:flex; align-items:center; justify-content:center;
             gap:9px; white-space:nowrap; padding:10px 16px; border-radius:12px;
         }
-        #upToggle, .up-action {
-            background:linear-gradient(120deg,#4c287b,#312453);
-            color:#fff5da; border:1px solid #ae82ec; font-weight:bold;
-        }
-        #upToggle:hover, #upToggle[aria-expanded=true], .up-action:hover { border-color:#fbbf24; background:#4d2e75 }
         #upToggle i:first-child, .up-edit, #upClose { color:#fbc75b }
         #upToggle i:last-child, #upClose i { font-size:11px }
         #upToggle[aria-expanded=true] i:last-child { transform:rotate(180deg) }
@@ -203,7 +120,7 @@
         @media (prefers-reduced-motion:reduce) { .up-art:hover img { transform:none } }
         .up-search { display:flex; gap:10px; align-items:center; background:#0b0e1e; color:#bda2ec; border:1px solid #55436e; border-radius:12px; padding:11px 14px; width:min(100%,320px); font:14px/1.5 system-ui }
         .up-search:focus-within { border-color:#ffcf74 }
-        #upSearch { color:white; background:none; outline:none; flex:1; min-width:0; color-scheme:dark }
+        #upSearch { color:white; background:none; flex:1; min-width:0; color-scheme:dark }
         .up-zoom:has(span:not(:empty)) { width:auto; padding:0 10px; border-radius:8px; grid-auto-flow:column; gap:8px; font:600 13px/1 system-ui }
         .up-kind[data-kind=cross] { color:#a0ecff }
         .up-kind[data-kind=event] { color:#b1f5d6 }
@@ -260,39 +177,287 @@
             .up-search { width:100%; font-size:16px }
         }
 
+/* Szopflix · Identity V */
+:root {
+    color-scheme:dark;
+    --ink:#f7f1e7; --muted:#b7afbb; --gold:#ecc890; --edge:#3a333d; --pane:#1b181f;
+    --title:"Essay Text W01 Italic",Georgia,serif;
+}
+body { margin:0; background:#0f0d12; color:var(--ink); font:15px/1.5 "Segoe UI",system-ui,sans-serif; min-height:100vh }
+.page { width:min(1224px,92%); margin:auto; container: layout / inline-size }
+button,input,select { font:inherit }
+button { transition:background-color .18s,border-color .18s,color .18s }
+body :is(button,input,select):focus-visible { outline:2px solid var(--gold); outline-offset:3px }
+header,.brand,.team-info,.roll-actions,.pool-tools,.pool-line,.pool-controls,.pool-search,#playerPoolTabs,footer { display:flex; align-items:center }
+header { min-height:88px; justify-content:space-between; gap:12px }
+.brand { gap:12px; color:var(--gold) }
+.brand h1 { font:normal 29px/1.05 var(--title); color:var(--ink); white-space:nowrap }
+.brand span { display:block; font-size:10px; text-transform:uppercase; font-weight:600; letter-spacing:.29em; margin-top:3px }
+header .idv-actions { flex-direction:row; width:auto; margin:0; gap:14px; align-items:center }
+header .idv-actions button,.pool-controls button,.pool-search,.up-search,#upMonth,.up-action {
+    font-size:14px; background:var(--pane); border:1px solid var(--edge); color:var(--ink);
+    border-radius:8px; padding:9px 15px; min-height:42px; font-weight:500;
+}
+#upToggle { background:#211c21; border-color:#564536; color:var(--gold); font-weight:600 }
+#upToggle i:first-child { color:inherit; font-size:15px }
+#upToggle:hover,#upToggle[aria-expanded=true] { border-color:var(--gold); background:#322729 }
+#adminBtn { background:transparent; color:var(--muted); border-color:transparent; padding-right:0 }
+#adminBtn i { font-size:12px }
+#adminBtn:hover { color:white }
+.scene {
+    background:#1b141d; min-height:clamp(236px,22vw,294px); position:relative; isolation:isolate;
+    display:flex; align-items:center; justify-content:flex-end; overflow:hidden; border-radius:15px;
+    box-shadow:inset 0 0 0 1px #edd8ac30;
+}
+.scene:before { content:""; position:absolute; inset:0; z-index:-1;
+    background:linear-gradient(90deg,transparent 23%,#1b141d15 35%,#1b141df7 64%,#1b141d 72%),
+    url("idv-upcoming/HZ0F3emXYAM6UNr.webp") left 51% / 68% auto no-repeat; 
+}
+.scene:after { content:""; pointer-events:none; position:absolute; inset:9px; border:1px solid #e8c59244; border-radius:9px; mask-image:linear-gradient(90deg,#000,transparent 35%,#000) }
+.scene-controls { width:48%; padding:28px 3% 28px 0; text-align:center }
+#rollTitle { font:400 clamp(36px,4.25vw,59px)/1.13 var(--title); letter-spacing:-.025em; text-shadow:0 2px 6px #0005 }
+.roll-actions { margin-top:26px; flex-direction:column-reverse; gap:8px }
+#rollBtn {
+    display:flex; justify-content:center; align-items:center; gap:12px; color:#281817;
+    background:linear-gradient(110deg,#f7ddaa,#e0af72); border-radius:8px; border:1px solid #ffe6af;
+    padding:13px 22px; min-width:min(268px,100%); font-size:17px; font-weight:700; box-shadow:0 3px 12px #08050655;
+}
+#rollBtnIcon { font-size:21px }
+#rollBtn:hover { filter:brightness(1.09) }
+#rollBtn:active { transform:translateY(1px) }
+.roll-actions label { display:flex; align-items:center; justify-content:center; gap:9px; font-size:14px; min-height:38px; color:#d5ccd3; cursor:pointer }
+#noDuplicatesToggle { cursor:pointer; width:17px; height:17px; accent-color:var(--gold) }
+.team { margin:26px 0 36px }
+.team-info { gap:15px; margin-bottom:15px }
+.team-info h2,.pool h2,.up-toolbar h2,#upForm h3 { font:normal 34px/1.2 var(--title); letter-spacing:-.01em }
+.players-count { color:var(--gold); display:flex; align-items:center; gap:7px; font-size:15px }
+.players-count i { font-size:13px }
+.rule { height:1px; background:var(--edge); flex:1 }
+#dbStatus { font-size:13px; font-weight:500; color:var(--muted); display:flex; align-items:center; gap:9px }
+#dbStatus:before { content:""; height:7px; width:7px; background:var(--gold); border-radius:100% }
+#dbStatus.text-emerald-400:before { background:#7bc9a4 }
+#resultsContainer { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,264px),1fr)); gap:16px }
+#resultsContainer:empty:after { content:"Po losowaniu zobaczysz tu postać każdego gracza."; color:var(--muted); grid-column:1/-1 }
+.idv-hero-card {
+    --tone:#664349; position:relative; display:flex; align-items:center; isolation:isolate; overflow:hidden;
+    min-height:185px; border:1px solid color-mix(in srgb,var(--tone),#ece0bd 16%); border-radius:12px;
+    background:radial-gradient(ellipse 75% 125% at 82% 55%,var(--tone),transparent 90%),#1c181e;
+    container-type:inline-size;
+}
+.idv-hero-card:nth-child(4n+2) { --tone:#32495b }
+.idv-hero-card:nth-child(4n+3) { --tone:#625039 }
+.idv-hero-card:nth-child(4n) { --tone:#4a405f }
+.portrait { position:absolute; z-index:-1; right:-3%; bottom:0; width:53%; height:100%; display:flex; justify-content:center; align-items:end }
+.portrait:before,.portrait:after {
+    content:""; position:absolute; width:90%; aspect-ratio:1; top:54%; left:50%; transform:translate(-50%,-50%);
+    border:1px solid #f8d4984a; border-radius:50%;
+}
+.portrait:after { width:83%; border-style:dashed; opacity:.65 }
+.portrait img { position:relative; z-index:1; width:100%; height:94%; object-fit:contain; object-position:bottom; filter:drop-shadow(-4px 5px 8px #0005) }
+.assignment { padding:18px 0 14px 6%; width:56%; overflow-wrap:anywhere; text-shadow:0 1px 5px #100e11 }
+.assignment h3 { color:var(--gold); font-size:14px; font-weight:600 }
+.assignment h4 { font:400 clamp(23px,8cqw,35px)/1.08 var(--title); margin:5px 0 14px }
+.assignment button { display:flex; align-items:center; gap:6px; color:#d9d0d5; font-size:13px; min-height:34px; text-align:left }
+.assignment button i { font-size:11px }
+.assignment button:hover { color:var(--gold); text-decoration:underline }
+@keyframes reveal { from {opacity:.4;translate:0 6px} to {opacity:1;translate:0 0} }
+.card-revealed { animation:reveal .35s ease-out }
+.pool { margin-top:32px }
+.pool-tools,.pool-line { justify-content:space-between; gap:14px; flex-wrap:wrap }
+.pool-tools p { font-size:14px; color:var(--muted); margin-top:4px }
+.pool-controls { gap:10px; flex-wrap:wrap }
+.pool-controls button { background:transparent; color:#d7cfd9 }
+.pool-controls button:hover,.up-action:hover { border-color:#85746b; background:#272126; color:var(--ink) }
+.pool-search,.up-search,#upMonth { color:var(--muted); font-weight:400; gap:10px; height:42px; min-height:42px; min-width:0 }
+.pool-search i,.up-search i { font-size:13px }
+#charSearch { background:none; color:var(--ink); width:170px; min-width:0 }
+.pool-search:focus-within,.up-search:focus-within { border-color:var(--gold); box-shadow:0 0 0 1px var(--gold) }
+.pool-search #charSearch:focus-visible,.up-search #upSearch:focus-visible { outline-color:transparent }
+.pool-line { margin:21px 0 18px; border-bottom:1px solid var(--edge); align-items:center }
+#playerPoolTabs { flex-wrap:wrap; gap:0 12px; min-width:0 }
+#playerPoolTabs button { padding:11px 12px 13px; font-weight:600; color:var(--muted); border-bottom:2px solid transparent; overflow-wrap:anywhere }
+#playerPoolTabs button[aria-pressed=true] { color:var(--gold); border-color:var(--gold) }
+#playerPoolTabs button:hover { color:white }
+#playerPoolTabs span { margin-left:6px; color:inherit; font-size:12px; font-weight:400; font-variant-numeric:tabular-nums }
+#playerPoolCounter,#upCount { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums }
+#characterPoolGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(125px,1fr)); gap:12px }
+#characterPoolGrid p { grid-column:1/-1; color:var(--muted); padding:16px 0 }
+.choice { position:relative; min-width:0 }
+.pick { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; background:#1b191f; border:1px solid #332e37; border-radius:9px; overflow:hidden }
+.pick img { width:100%; height:116px; padding-top:10px; background:radial-gradient(ellipse at bottom,#41363e,transparent 78%); object-fit:contain; object-position:bottom; transition:transform .25s }
+.pick span { position:relative; flex:1; width:100%; display:grid; place-items:center; font-size:14px; line-height:1.2; min-height:38px; padding:7px 3px; background:var(--pane); overflow-wrap:anywhere; font-weight:500; border-top:1px solid #ffffff0a }
+.pick i { position:absolute; top:10px; right:10px; color:#ceb58c; font-size:11px }
+.pick[aria-pressed=false] img { filter:grayscale(1); opacity:.38 }
+.pick[aria-pressed=false] span { color:var(--muted); text-decoration:line-through }
+.pick[aria-pressed=false] i { color:#f59b98; font-size:14px }
+.pick:hover { border-color:var(--gold) }
+.pick:hover img { transform:translateY(-3px) }
+.edit-image { position:absolute; top:3px; left:3px; background:#100d12de; border-radius:6px; width:36px; height:36px; font-size:14px }
+.edit-image.custom,.edit-image:hover { color:var(--gold) }
+footer { margin:42px 0 26px; gap:16px; font-size:12px; color:var(--muted) }
+#upcoming { background:none; padding:24px 0 32px; border:none; border-top:1px solid var(--edge); border-bottom:1px solid var(--edge); border-radius:0; box-shadow:none; margin-bottom:30px }
+#upcomingTitle { color:var(--ink); font-size:clamp(30px,3vw,42px) }
+.up-filters { background:none; border:none; padding:0; gap:5px }
+.up-filters button { color:var(--muted); font-size:14px; padding:10px 15px; border-radius:7px; font-weight:500; min-height:42px }
+.up-filters button:hover { background:#252129 }
+.up-filters button[aria-pressed=true] { background:var(--gold); color:#271817; font-weight:600 }
+.up-card,#upViewer,#upEditor,#loginModal>div,#adminAddPlayer { background:var(--pane); border:1px solid var(--edge); border-radius:12px; color:var(--ink) }
+.up-card:hover { border-color:#806446 }
+.up-info { padding:18px 20px }
+.up-info h3 { font:400 27px/1.1 var(--title); margin:12px 0 7px }
+.up-info p,.up-when,.up-when b,.up-footer,#upForm label { color:var(--muted) }
+.up-when span,#upReset,#upClose,.up-edit { color:var(--gold) }
+.up-character { --accent:#dfc4ef; --glow:#514361; --base:#2f2838 }
+.up-character[data-style=birthday] { --glow:#885042; --base:#362329 }
+.up-gallery button,#upForm input,#upForm select,#loginModal input,#loginModal button:last-child,#newPlayerName,#adminPlayersChips>div { background:#131116; border:1px solid var(--edge); color:var(--ink); border-radius:8px }
+#adminAddPlayer { margin-bottom:24px }
+#adminAddPlayer h2,#loginModal h3 { font:400 24px/1.1 var(--title); color:var(--ink) }
+#loginModal i { color:var(--gold) }
+#loginModal button:first-child,#adminAddPlayer button[onclick="addPlayer()"] { background:var(--gold); color:#211820; border-radius:8px; font-weight:600 }
+#adminPlayersChips button { min-width:28px; min-height:30px; color:var(--muted) }
+#adminPlayersChips button:hover { color:#ffa799 }
+#adminAddPlayer>div,#adminAddPlayer>div>div:first-child { flex-wrap:wrap }
+#newPlayerName { min-width:100px; flex:1 }
+.up-character:has(img:only-child):before,.up-character:has(img:only-child):after { display:none }
+.up-portraits:has(img:only-child) { width:min(45%,154px); height:auto; aspect-ratio:1; margin-left:8%; border:1px solid #f5d39988; border-radius:50%; overflow:hidden; outline:1px dashed #f5d39955; outline-offset:6px; background:#0d0a1333 }
+.up-portraits img:only-child { width:100%; height:96% }
+.portrait { max-width:222px }
+.portrait img { max-height:160px }
+.assignment button { min-height:40px }
+.assignment h4 { margin-bottom:9px }
+#adminBtn { min-width:42px }
+@media(max-width:1180px){
+    #resultsContainer:has(>:nth-child(4)) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .pool-controls { width:100% }
+    .pool-search,#charSearch { flex:1 }
+}
+@media(max-width:910px){
+    .team-info h2,.pool h2 { font-size:30px }
+    #resultsContainer { gap:10px; grid-template-columns:repeat(3,minmax(0,1fr)) }
+    .idv-hero-card { min-height:158px }
+    .assignment { width:60% }
+    .assignment h3 { font-size:13px }
+    .assignment h4 { font-size:22px }
+    .assignment button { font-size:12px }
+    .portrait { width:55%; right:-6% }
+    .pool-line { gap:8px; margin-top:14px }
+    #playerPoolCounter { margin-bottom:8px }
+    #playerPoolTabs button { padding:9px 5px }
+    .scene { min-height:220px }
+    .roll-actions { margin-top:16px }
+    #rollBtn { min-width:235px; padding:12px 14px; font-size:16px }
+    .up-toolbar h2 { width:100% }
+    .up-search { flex:1 }
+}
+@container layout (max-width:700px){
+    header { min-height:72px; gap:6px }
+    header .idv-actions { gap:6px }
+    header .idv-actions button { padding:9px 11px; font-size:13px; gap:7px }
+    #adminBtn { width:40px; padding:0; border:1px solid var(--edge); flex:none }
+    #adminBtn i { font-size:14px }
+    #adminBtnText { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+    body:has(#adminAddPlayer:not(.hidden)) #adminBtn { color:var(--gold); border-color:var(--gold) }
+    .brand { gap:6px }
+    .brand svg { width:32px }
+    .brand h1 { font-size:22px!important }
+    .brand span { font-size:8px }
+    #upToggle i:last-child { display:none }
+    #resultsContainer,#resultsContainer:has(>:nth-child(4)) { grid-template-columns:minmax(0,1fr) }
+    .idv-hero-card { min-height:116px }
+    .portrait { width:140px; right:1% }
+    .assignment { padding:12px 0 6px 5%; width:64% }
+    .assignment h4 { font-size:26px; margin:3px 0 1px }
+    .assignment button { min-height:40px; font-size:13px }
+    .team { margin:20px 0 26px }
+    .team-info { margin-bottom:12px; gap:11px }
+    .team-info h2,.pool h2 { font-size:28px }
+    .pool-tools,.pool-line { display:block }
+    .pool-controls { gap:8px; margin-top:14px }
+    .pool-controls button { flex:auto; padding:8px; font-size:13px; min-height:44px }
+    .pool-search { flex:1 0 100%; height:44px }
+    #charSearch { font-size:16px }
+    .pool-line { position:relative; margin-bottom:14px; padding-top:24px }
+    #playerPoolCounter { position:absolute; top:0 }
+    #playerPoolTabs { gap:3px 9px }
+    #playerPoolTabs button { font-size:14px; min-height:44px }
+    #playerPoolTabs span { margin-left:3px }
+    #characterPoolGrid { grid-template-columns:repeat(auto-fill,minmax(102px,1fr)); gap:8px }
+    .pick img { height:96px }
+    .pick span { font-size:13px }
+    .pick i { top:7px; right:7px }
+    .up-filters button { padding:8px 2px; font-size:13px }
+    .up-search { flex:1 0 100% }
+    .up-search,#upMonth { font-size:16px; height:46px }
+    .up-info { padding:15px }
+    .up-info h3 { font-size:24px }
+    #loginModal h3 { font-size:20px }
+}
+@container layout (max-width:626px){
+    .scene { min-height:0; padding:clamp(84px,37cqw,195px) 16px 13px; display:block }
+    .scene:before { background:linear-gradient(180deg,transparent 15%,#1b141d33 31%,#1b141dfa 58%,#1b141d 62%),url("idv-upcoming/HZ0F3emXYAM6UNr.webp") center -4cqw / 108% auto no-repeat }
+    .scene:after { inset:6px; mask-image:linear-gradient(#000,transparent 40%,#000) }
+    .scene-controls { width:100%; padding:0 }
+    #rollTitle { font-size:clamp(26px,9.6cqw,40px) }
+    .roll-actions { margin-top:14px; gap:3px }
+    .roll-actions label { min-height:42px; font-size:13px }
+    #rollBtn { width:min(280px,96%) }
+}
+@container layout (max-width:387px) {
+    header .idv-actions button { font-size:12px; padding:8px; min-height:42px }
+    #upToggle i:first-child { font-size:13px }
+    .brand h1 { font-size:20px!important }
+    .brand svg { width:27px }
+    #adminBtn { width:36px }
+    #playerPoolTabs { gap:0 6px }
+    #playerPoolTabs button { font-size:13px; padding-inline:2px }
+}
+@container layout (max-width:336px) {
+    .brand svg,#upToggle i:first-child { display:none }
+    #characterPoolGrid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+    .portrait { width:114px }
+    .pool-controls button { font-size:12px; padding:8px 4px }
+}
+@container layout (max-width:285px) {
+    header { flex-wrap:wrap; padding:10px 0 }
+    header .idv-actions { flex:auto; flex-wrap:wrap; justify-content:space-between }
+    .team-info,footer { flex-wrap:wrap; gap:6px }
+    #rollBtn { min-width:0; flex-wrap:wrap; gap:4px; padding:10px 6px }
+    #rollTitle,.roll-actions,#upcomingTitle { overflow-wrap:anywhere }
+    .idv-hero-card { flex-direction:column; text-align:center }
+    .portrait { position:relative; height:108px; margin:auto }
+    .assignment { width:100%; padding:10px }
+    .assignment button { margin:auto }
+    #characterPoolGrid,.up-filters { grid-template-columns:repeat(auto-fit,minmax(94px,1fr)) }
+    .pool-line { padding-top:0 }
+    #playerPoolCounter { position:static }
+    #upMonth { max-width:100% }
+}
+@media(prefers-reduced-motion:reduce) {
+    *,*:before,*:after { animation:none!important; transition:none!important }
+    .pick:hover img,.card-spinning img { transform:none!important }
+}
     </style>
 </head>
-<body class="p-4 md:p-8">
-
-    <div class="max-w-7xl mx-auto space-y-8">
-
-        <!-- HEADER -->
-        <header class="flex flex-col md:flex-row md:gap-5 justify-between items-center bg-slate-900/85 backdrop-blur-md p-6 rounded-2xl border border-amber-500/30 shadow-2xl">
-            <div class="flex items-center gap-4">
-                <div class="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br from-amber-500/20 to-purple-950 border border-amber-500/50 flex items-center justify-center text-amber-400 text-3xl shadow-lg">
-                    <i class="fa-solid fa-mask"></i>
-                </div>
-                <div>
-                    <h1 class="font-idv text-3xl md:text-4xl xl:text-[40px] font-bold tracking-wide text-white">
-                        Gambling postaci dla dzieci z <span class="text-amber-400 drop-shadow-[0_0_15px_rgba(245,158,11,0.5)]">demencją</span>
-                    </h1>
-                    <p class="text-slate-400 text-sm tracking-widest flex items-center gap-2 mt-0.5">
-                        • Status: <span id="dbStatus" class="text-yellow-400 font-bold">Łączenie...</span>
-                        <span class="text-slate-600">|</span>
-                        <span> <strong id="totalPlayersCount" class="text-amber-400">0</strong></span>
-                    </p>
-                </div>
-            </div>
-
-            <div class="idv-actions">
-                <button id="upToggle" type="button" aria-expanded="false" aria-controls="upcoming">
-                    <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Upcoming Content <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-                </button>
-                <button id="adminBtn" onclick="handleAdminAuthButton()" class="font-idv tracking-wider px-5 py-2.5 bg-slate-800/90 hover:bg-slate-700 rounded-xl text-base border border-amber-500/30 font-bold transition flex items-center gap-2">
-                    <i class="fa-solid fa-lock text-amber-400"></i> <span id="adminBtnText">Zaloguj Admina</span>
-                </button>
-            </div>
-        </header>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 48 52" width="44" height="48" aria-hidden="true" fill="none" stroke="currentColor">
+          <path d="M24 2L45 26 24 50 3 26Z M8 14l16-9 16 9M9 39l15 8 15-8"/>
+          <path d="M24 16c-7-4-15-1-22-5 3 5 1 17 10 20 7 3 9-1 12 7 3-8 5-4 12-7 9-3 7-15 10-20-7 4-15 1-22 5zm-15 3q10 1 11 8-8 1-11-8zm30 0q-10 1-11 8 8 1 11-8z" fill="currentColor" fill-rule="evenodd" stroke="none"/>
+          <path d="M24 8l2 3-2 3-2-3zM24 39l2 3-2 3-2-3z" fill="currentColor"/>
+        </svg>
+        <div><h1>Identity V</h1><span>Szopflix</span></div>
+      </div>
+      <div class="idv-actions">
+        <button id="upToggle" type="button" aria-expanded="false" aria-controls="upcoming">
+          <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Upcoming Content <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+        <button id="adminBtn" onclick="handleAdminAuthButton()">
+          <i class="fa-solid fa-lock" aria-hidden="true"></i> <span id="adminBtnText">Zaloguj Admina</span>
+        </button>
+      </div>
+    </header>
 
         <section id="upcoming" hidden aria-labelledby="upcomingTitle">
             <div class="up-toolbar">
@@ -375,7 +540,7 @@
                     <h2 class="font-idv text-xl font-bold text-amber-400 whitespace-nowrap flex items-center gap-2">
                         <i class="fa-solid fa-user-plus"></i> Dodaj Gracza:
                     </h2>
-                    <input type="text" id="newPlayerName" onkeypress="if(event.key==='Enter') addPlayer()" placeholder="Wpisz nick osoby..." class="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2 text-white w-full md:w-64 text-base outline-none focus:border-amber-500 transition">
+                    <input type="text" id="newPlayerName" aria-label="Nick gracza" onkeypress="if(event.key==='Enter') addPlayer()" placeholder="Wpisz nick osoby..." class="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2 text-white w-full md:w-64 text-base outline-none focus:border-amber-500 transition">
                     <button onclick="addPlayer()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-5 py-2 rounded-xl text-base transition shadow-lg whitespace-nowrap">
                         Dodaj do Ekipy
                     </button>
@@ -387,13 +552,13 @@
         </div>
 
         <!-- MODAL LOGOWANIA ADMINA -->
-        <div id="loginModal" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden flex items-center justify-center p-4 z-50">
+        <div id="loginModal" role="dialog" aria-modal="true" aria-label="Dostęp administratora" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden flex items-center justify-center p-4 z-50">
             <div class="bg-slate-900 p-6 rounded-2xl border border-amber-500/40 max-w-sm w-full space-y-4 shadow-2xl">
                 <h3 class="font-idv text-2xl font-bold text-white flex items-center gap-2">
                     <i class="fa-solid fa-shield text-amber-500"></i> Dostęp Administratora
                 </h3>
-                <input type="email" id="adminEmail" placeholder="E-mail admina" class="w-full bg-slate-800 border border-slate-700 p-3 rounded-xl text-white text-base outline-none focus:border-amber-500 transition">
-                <input type="password" id="adminPassword" onkeypress="if(event.key==='Enter') loginAdmin()" placeholder="Hasło" class="w-full bg-slate-800 border border-slate-700 p-3 rounded-xl text-white text-base outline-none focus:border-amber-500 transition">
+                <input type="email" id="adminEmail" aria-label="E-mail admina" autocomplete="username" placeholder="E-mail admina" class="w-full bg-slate-800 border border-slate-700 p-3 rounded-xl text-white text-base outline-none focus:border-amber-500 transition">
+                <input type="password" id="adminPassword" aria-label="Hasło" autocomplete="current-password" onkeypress="if(event.key==='Enter') loginAdmin()" placeholder="Hasło" class="w-full bg-slate-800 border border-slate-700 p-3 rounded-xl text-white text-base outline-none focus:border-amber-500 transition">
                 <div class="flex gap-2 pt-2">
                     <button onclick="loginAdmin()" class="w-full bg-amber-600 hover:bg-amber-500 font-bold py-2.5 rounded-xl text-base text-white transition">Zaloguj</button>
                     <button onclick="closeLoginModal()" class="w-full bg-slate-800 hover:bg-slate-700 font-bold py-2.5 rounded-xl text-base text-slate-300 transition">Anuluj</button>
@@ -401,85 +566,55 @@
             </div>
         </div>
 
-        <!-- GŁÓWNA SCENA LOSOWANIA (PEŁNA SZEROKOŚĆ) -->
-        <div class="bg-slate-900/80 backdrop-blur-md p-6 md:p-8 rounded-3xl border border-purple-900/40 shadow-2xl space-y-8 relative overflow-hidden">
-            
-            <!-- Pasek kontrolny losowania -->
-            <div class="flex flex-col md:flex-row justify-between items-center gap-4 border-b border-slate-800/80 pb-6">
-                <div>
-                    <h2 class="font-idv text-3xl md:text-4xl font-bold tracking-wider text-white flex items-center gap-3">
-                        <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Wylosowani Survivorzy
-                    </h2>
-                    <p class="text-slate-400 text-sm mt-0.5">
-                        
-                    </p>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-4 w-full md:w-auto justify-end">
-                    <label class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-800 cursor-pointer">
-                        <input type="checkbox" id="noDuplicatesToggle" checked class="w-4 h-4 accent-amber-500 rounded">
-                        <span class="text-sm text-slate-300">Bez powtórek w drużynie</span>
-                    </label>
-
-                    <button id="rollBtn" onclick="rollCharactersWithSlotAnimation()" class="w-full md:w-auto px-8 py-4 bg-gradient-to-r from-amber-600 via-amber-500 to-purple-700 hover:from-amber-500 hover:to-purple-600 text-white font-idv font-bold rounded-2xl text-2xl tracking-wider transition shadow-[0_0_30px_rgba(245,158,11,0.35)] flex justify-center items-center gap-3 group">
-                        <i id="rollBtnIcon" class="fa-solid fa-dice-d20 text-2xl group-hover:rotate-180 transition duration-500"></i>
-                        <span id="rollBtnText">Losuj Survivorów</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- KARTY WYLOSOWANYCH POSTACI (WOW 3D GRID) -->
-            <div id="resultsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 min-h-[420px]">
-                <div class="col-span-full flex flex-col items-center justify-center py-24 text-slate-500">
-                    <i class="fa-solid fa-dice-d20 text-6xl mb-4 opacity-30 animate-bounce text-amber-400"></i>
-                    <p class="font-idv text-3xl tracking-wider text-slate-400">Kliknij "Losuj Survivorów", aby rozpocząć ruletkę postaci!</p>
-                </div>
-            </div>
-
+<main>
+      <section class="scene" aria-labelledby="rollTitle">
+        <div class="scene-controls">
+          <h2 id="rollTitle">Losowanie postaci</h2>
+          <div class="roll-actions">
+            <label><input type="checkbox" id="noDuplicatesToggle" checked>Bez powtórek w drużynie</label>
+            <button id="rollBtn" onclick="rollCharactersWithSlotAnimation()">
+              <i id="rollBtnIcon" class="fa-solid fa-dice-d20" aria-hidden="true"></i>
+              <span id="rollBtnText">Losuj Survivorów</span>
+            </button>
+          </div>
         </div>
+      </section>
 
-        <!-- DOLNY PANEL: INDYWIDUALNA PULA POSTACI DLA KAŻDEGO GRACZA -->
-        <div class="bg-slate-900/90 p-6 rounded-3xl border border-slate-800 shadow-2xl space-y-5">
-            <div class="flex flex-col md:flex-row justify-between md:items-center gap-4 border-b border-slate-800 pb-4">
-                <div>
-                    <h2 class="font-idv text-3xl font-bold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-user-gear text-amber-500"></i> Indywidualna Pula Survivorów
-                    </h2>
-                    <p class="text-sm text-slate-400 mt-0.5">
-                        Wybierz gracza i kliknij na kartę postaci, aby <span class="text-red-400 font-semibold">wykluczyć ją z jego losowań</span>.
-                    </p>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2">
-                    <input type="text" id="charSearch" oninput="renderCharacterPool()" placeholder="Szukaj Survivora..." class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-1.5 text-sm text-white outline-none focus:border-amber-500">
-                    
-                    <button onclick="toggleAllForSelectedPlayer(true)" class="px-3.5 py-1.5 rounded-xl text-sm font-bold bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 hover:bg-emerald-900 transition">
-                        Przywróć wszystkie
-                    </button>
-                    <button onclick="toggleAllForSelectedPlayer(false)" class="px-3.5 py-1.5 rounded-xl text-sm font-bold bg-red-950/80 border border-red-700/60 text-red-300 hover:bg-red-900 transition">
-                        Wyłącz wszystkie
-                    </button>
-                </div>
-            </div>
-
-            <!-- ZAKŁADKI WYBORU GRACZA -->
-            <div class="flex flex-wrap items-center gap-2.5" id="playerPoolTabs"></div>
-
-            <!-- Informacja o stanie puli wybranego gracza -->
-            <div class="flex justify-between items-center bg-slate-950/80 px-4 py-2.5 rounded-xl border border-slate-800">
-                <span class="text-base text-slate-300">
-                    Edytujesz pulę gracza: <strong id="currentEditingPlayerName" class="text-amber-400 text-lg">-</strong>
-                </span>
-                <span id="playerPoolCounter" class="text-sm text-purple-300 font-bold">
-                    Dostępne: 0 / 45
-                </span>
-            </div>
-
-            <!-- Siatka wszystkich Survivorów z renderami -->
-            <div id="characterPoolGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 max-h-[540px] overflow-y-auto pr-1"></div>
+      <section class="team">
+        <div class="team-info">
+          <h2>Drużyna</h2>
+          <span class="players-count" aria-label="Liczba graczy"><i class="fa-solid fa-user-group" aria-hidden="true"></i> <strong id="totalPlayersCount">0</strong></span>
+          <span class="rule"></span>
+          <span id="dbStatus" role="status">Łączenie…</span>
         </div>
+        <div id="resultsContainer" aria-live="polite" aria-atomic="true"></div>
+      </section>
 
-    </div>
+      <section class="pool" aria-labelledby="poolHeading">
+        <div class="pool-tools">
+          <div>
+            <h2 id="poolHeading">Pula postaci</h2>
+            <p>Wybierz gracza i kliknij postać, aby ją wykluczyć lub przywrócić.</p>
+          </div>
+          <div class="pool-controls">
+            <label class="pool-search">
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <input type="search" id="charSearch" oninput="renderCharacterPool()" placeholder="Szukaj postaci" aria-label="Szukaj postaci">
+            </label>
+            <button onclick="toggleAllForSelectedPlayer(true)">Przywróć wszystkie</button>
+            <button onclick="toggleAllForSelectedPlayer(false)">Wyłącz wszystkie</button>
+          </div>
+        </div>
+        <div class="pool-line">
+          <div id="playerPoolTabs" role="group" aria-label="Wybierz gracza"></div>
+          <span class="sr-only">Pula gracza <strong id="currentEditingPlayerName">–</strong></span>
+          <span id="playerPoolCounter" role="status"></span>
+        </div>
+        <div id="characterPoolGrid"></div>
+      </section>
+    </main>
+    <footer><span>Szopflix</span><span class="rule"></span>Identity V &nbsp;·&nbsp; © NetEase Games</footer>
+  </div>
 
     <script>
         let currentUser = null;
@@ -489,10 +624,10 @@
         let isRollingAnimation = false;
 
         let players = [
-            { id: "demo1", name: "Survivor_1", disabledChars: [] },
-            { id: "demo2", name: "Survivor_2", disabledChars: [] },
-            { id: "demo3", name: "Survivor_3", disabledChars: [] },
-            { id: "demo4", name: "Survivor_4", disabledChars: [] }
+            { id: "demo1", name: "Gracz 1", disabledChars: [] },
+            { id: "demo2", name: "Gracz 2", disabledChars: [] },
+            { id: "demo3", name: "Gracz 3", disabledChars: [] },
+            { id: "demo4", name: "Gracz 4", disabledChars: [] }
         ];
 
         // LISTA 45 SURVIVORÓW
@@ -607,11 +742,11 @@
 
         function handleAdminAuthButton() {
             if (currentUser) auth.signOut();
-            else document.getElementById('loginModal').classList.remove('hidden');
+            else { document.getElementById('loginModal').classList.remove('hidden'); document.getElementById('adminEmail').focus(); }
         }
 
         function closeLoginModal() {
-            document.getElementById('loginModal').classList.add('hidden');
+            document.getElementById('loginModal').classList.add('hidden'); document.getElementById('adminBtn').focus();
         }
 
         async function loginAdmin() {
@@ -660,7 +795,7 @@
 
         // NASŁUCHIWANIE KOLEKCJI GRACZY IDV
         db.collection("idv_players").onSnapshot((snapshot) => {
-            document.getElementById('dbStatus').innerText = "Działa";
+            document.getElementById('dbStatus').innerText = "Online";
             document.getElementById('dbStatus').className = "text-emerald-400 font-bold";
 
             if (!snapshot.empty) {
@@ -685,7 +820,7 @@
             renderCharacterPool();
             if (lastRolledResults.length > 0 && !isRollingAnimation) renderResults(lastRolledResults);
         }, () => {
-            document.getElementById('dbStatus').innerText = "Tryb Lokalny";
+            document.getElementById('dbStatus').innerText = "Tryb lokalny";
             document.getElementById('dbStatus').className = "text-amber-400 font-bold";
             document.getElementById('totalPlayersCount').innerText = players.length;
             renderAdminChips();
@@ -740,7 +875,7 @@
             if (!container) return;
             container.innerHTML = players.map(p => `
                 <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl text-sm">
-                    <span class="text-slate-200 font-bold">${p.name}</span>
+                    <span class="text-slate-200 font-bold">${escapeText(p.name)}</span>
                     <button onclick="deletePlayer('${p.id}')" class="text-slate-500 hover:text-red-400 transition" title="Usuń osobę">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
@@ -842,32 +977,15 @@
 
             // Karty w trakcie kręcenia (TYLKO NICK, ZDJĘCIE I NAZWA POSTACI)
             const container = document.getElementById('resultsContainer');
+            container.setAttribute('aria-busy','true');
             container.innerHTML = finalResults.map((item, idx) => `
-                <div id="slot-card-${idx}" class="idv-hero-card card-spinning rounded-3xl p-6 flex flex-col justify-between min-h-[430px] relative overflow-hidden">
-                    <div class="gothic-corner corner-tl"></div>
-                    <div class="gothic-corner corner-tr"></div>
-                    <div class="gothic-corner corner-bl"></div>
-                    <div class="gothic-corner corner-br"></div>
-
-                    <div class="absolute inset-0 bg-gradient-to-b from-purple-600/20 via-transparent to-black/90 pointer-events-none"></div>
-
-                    <!-- Góra karty: Tylko Nick -->
-                    <div class="relative z-20 flex flex-col items-center text-center border-b border-amber-500/20 pb-3">
-                        <h3 class="font-idv text-3xl md:text-4xl font-bold text-white tracking-wider drop-shadow">${item.playerName}</h3>
+                <article class="idv-hero-card card-spinning">
+                    <div class="portrait"><img id="slot-img-${idx}" alt="" referrerpolicy="no-referrer"></div>
+                    <div class="assignment">
+                      <h3>${escapeText(item.playerName)}</h3>
+                      <h4 id="slot-name-${idx}">…</h4>
                     </div>
-
-                    <!-- Środek: Zdjęcie postaci -->
-                    <div class="relative z-10 my-auto flex items-center justify-center h-64 py-2">
-                        <img id="slot-img-${idx}" src="" alt="Rolling..." referrerpolicy="no-referrer" class="max-h-60 w-auto object-contain spinning-img-blur">
-                    </div>
-
-                    <!-- Dół: Tylko nazwa postaci -->
-                    <div class="relative z-20 text-center pt-3 border-t border-white/10">
-                        <h4 id="slot-name-${idx}" class="font-idv text-3xl md:text-4xl font-bold text-amber-300 truncate">
-                            ???
-                        </h4>
-                    </div>
-                </div>
+                </article>
             `).join('');
 
             const totalTicks = 18;
@@ -881,8 +999,8 @@
                     const nameEl = document.getElementById(`slot-name-${idx}`);
 
                     if (imgEl && nameEl) {
-                        imgEl.src = getCharacterImageUrl(randomChar);
-                        imgEl.onerror = function() { this.src = getFallbackImageUrl(randomChar); };
+                        imgEl.src = dbCustomImages[randomChar.id] ? getCharacterImageUrl(randomChar) : portrait(randomChar);
+                        imgEl.onerror = function() { this.onerror = null; this.src = portrait(randomChar); };
                         imgEl.style.transform = `scale(${tick % 2 === 0 ? 1.06 : 0.95})`;
                         nameEl.innerText = randomChar.name;
                     }
@@ -916,161 +1034,112 @@
         }
 
         // =========================================================================
-        // RENDEROWANIE KART "WOW" PO WYLOSOWANIU (TYLKO NICK, ZDJĘCIE I NAZWA)
-        // =========================================================================
-        function renderResults(results, triggerRevealAnim = false) {
-            const container = document.getElementById('resultsContainer');
-            container.innerHTML = '';
-
-            results.forEach((item) => {
-                const c = SURVIVORS_DATA.find(s => s.id === (item.characterId || item.character?.id)) || SURVIVORS_DATA[0];
-                const imgUrl = getCharacterImageUrl(c);
-                const fallbackUrl = getFallbackImageUrl(c);
-
-                const playerObj = players.find(p => p.id === item.playerId || p.name === item.playerName);
-                const isAlreadyBanned = playerObj && (playerObj.disabledChars || []).includes(c.id);
-
-                container.innerHTML += `
-                    <div class="idv-hero-card ${triggerRevealAnim ? 'card-revealed' : ''} rounded-3xl p-6 flex flex-col justify-between min-h-[440px] relative overflow-hidden group"
-                         data-tilt data-tilt-max="12" data-tilt-speed="400" data-tilt-glare="true" data-tilt-max-glare="0.3" data-tilt-scale="1.03">
-                        
-                        <!-- Gotyckie złote narożniki -->
-                        <div class="gothic-corner corner-tl"></div>
-                        <div class="gothic-corner corner-tr"></div>
-                        <div class="gothic-corner corner-bl"></div>
-                        <div class="gothic-corner corner-br"></div>
-
-                        <!-- Aura w tle -->
-                        <div class="absolute inset-0 bg-gradient-to-b from-purple-600/15 via-transparent to-black/95 pointer-events-none"></div>
-                        <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-                        <!-- GÓRA KARTY: TYLKO NICK GRACZA -->
-                        <div class="relative z-20 layer-top flex flex-col items-center text-center border-b border-amber-500/25 pb-3">
-                            <h3 class="font-idv text-3xl md:text-4xl font-bold text-white tracking-wider drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
-                                ${item.playerName}
-                            </h3>
-                        </div>
-
-                        <!-- ŚRODEK KARTY: DUŻY RENDER 3D SURVIVORA -->
-                        <div class="relative z-10 layer-render my-auto flex items-center justify-center h-64 py-2">
-                            <img src="${imgUrl}" 
-                                 alt="${c.name}" 
-                                 referrerpolicy="no-referrer"
-                                 onerror="if(this.src!=='${fallbackUrl}'){this.src='${fallbackUrl}';}else{this.src='https://placehold.co/240x320/161324/f59e0b?text=${encodeURIComponent(c.name).replace(/'/g, '%27')}';}"
-                                 class="max-h-60 w-auto object-contain render-glow transition-transform duration-500 group-hover:scale-110">
-                        </div>
-
-                        <!-- DÓŁ KARTY: TYLKO NAZWA POSTACI + PRZYCISK PULI -->
-                        <div class="relative z-20 layer-bottom text-center space-y-3 pt-3 border-t border-amber-500/20">
-                            <h4 class="font-idv text-3xl md:text-4xl font-bold text-amber-400 tracking-wide drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
-                                ${c.name}
-                            </h4>
-
-                            ${playerObj ? `
-                                <button onclick="toggleCharForPlayer('${playerObj.id}', '${c.id}')" 
-                                    class="w-full text-xs py-2 px-3 rounded-xl border font-bold tracking-wider transition flex items-center justify-center gap-1.5 ${isAlreadyBanned ? 'bg-emerald-950/80 border-emerald-600/70 text-emerald-300 hover:bg-emerald-900' : 'bg-black/70 border-red-800/60 text-red-300 hover:bg-red-950/90 hover:border-red-500'}">
-                                    <i class="fa-solid ${isAlreadyBanned ? 'fa-rotate-left' : 'fa-ban'}"></i>
-                                    ${isAlreadyBanned ? 'Przywróć do puli gracza' : 'Usuń z puli tego gracza'}
-                                </button>
-                            ` : ''}
-                        </div>
-                    </div>
-                `;
-            });
-
-            setTimeout(() => {
-                if (window.VanillaTilt) {
-                    VanillaTilt.init(document.querySelectorAll(".idv-hero-card"), {
-                        max: 12,
-                        speed: 400,
-                        glare: true,
-                        "max-glare": 0.3,
-                        scale: 1.03
-                    });
-                }
-            }, 50);
+function escapeText(text) {
+            const node = document.createElement('span');
+            node.textContent = text;
+            return node.innerHTML.replaceAll('"', '&quot;').replaceAll("'", '&#39;');
         }
 
-        // RENDEROWANIE ZAKŁADEK GRACZY NAD PULĄ POSTACI
+        function portrait(c) {
+            return 'idv-upcoming/characters/' + c.name.toLowerCase().replace(/['"]/g,'').replaceAll(' ','-') + '.png';
+        }
+
+        function portraitAttributes(c) {
+            const url = dbCustomImages[c.id] ? getCharacterImageUrl(c) : portrait(c);
+            return `src="${escapeText(url)}" data-character="${c.id}" referrerpolicy="no-referrer"`;
+        }
+
+        function retryPortrait(img) {
+            const c = SURVIVORS_DATA.find(s => s.id === img.dataset.character);
+            img.onerror = null;
+            if (dbCustomImages[c.id]) img.src = portrait(c);
+            else if (window.SparkMD5) img.src = getCharacterImageUrl(c);
+            else img.hidden = true;
+        }
+
+        function renderResults(results, triggerRevealAnim = false) {
+            const container = document.getElementById('resultsContainer');
+            const focus = container.querySelector('button:focus')?.id;
+            container.setAttribute('aria-busy','false');
+            container.innerHTML = results.map((item, idx) => {
+                const c = SURVIVORS_DATA.find(s => s.id === (item.characterId || item.character?.id)) || SURVIVORS_DATA[0];
+                const playerObj = players.find(p => p.id === item.playerId || p.name === item.playerName);
+                const isAlreadyBanned = playerObj && (playerObj.disabledChars || []).includes(c.id);
+                return `
+                  <article class="idv-hero-card ${triggerRevealAnim ? 'card-revealed' : ''}">
+                    <div class="portrait"><img alt="" ${portraitAttributes(c)} onerror="if(this.dataset.character) retryPortrait(this)"></div>
+                    <div class="assignment">
+                      <h3>${escapeText(item.playerName)}</h3>
+                      <h4>${escapeText(c.name)}</h4>
+                      ${playerObj ? `<button id="assignment-${idx}" onclick="toggleCharForPlayer('${playerObj.id}', '${c.id}')"
+                           aria-label="${isAlreadyBanned ? 'Przywróć do puli' : 'Usuń z puli'} · ${escapeText(c.name)} · ${escapeText(item.playerName)}">
+                         <i class="fa-solid ${isAlreadyBanned ? 'fa-rotate-left' : 'fa-minus'}" aria-hidden="true"></i>
+                         ${isAlreadyBanned ? 'Przywróć do puli' : 'Usuń z puli'}
+                      </button>` : ''}
+                    </div>
+                  </article>`;
+            }).join('');
+            if (focus) document.getElementById(focus)?.focus({preventScroll:true});
+            if (window.VanillaTilt && matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) {
+                VanillaTilt.init(container.querySelectorAll('.idv-hero-card'), {max:3, speed:450, scale:1.008});
+            }
+        }
+
         function renderPoolTabs() {
             const tabsContainer = document.getElementById('playerPoolTabs');
+            const focus = tabsContainer.querySelector(':focus')?.id;
             tabsContainer.innerHTML = players.map(p => {
                 const isSelected = p.id === selectedPlayerIdForPool;
                 const availCount = SURVIVORS_DATA.length - (p.disabledChars ? p.disabledChars.length : 0);
-                const btnStyle = isSelected
-                    ? "bg-amber-600 text-white border-amber-400 shadow-lg shadow-amber-950/50"
-                    : "bg-slate-950 text-slate-400 border-slate-800 hover:text-white hover:border-slate-700";
-
-                return `
-                    <button onclick="selectPlayerForPool('${p.id}')" class="px-4 py-2 rounded-xl border text-base font-bold transition flex items-center gap-2 ${btnStyle}">
-                        <i class="fa-solid fa-user text-xs"></i>
-                        <span>${p.name}</span>
-                        <span class="text-xs px-2 py-0.5 rounded-full bg-black/40">${availCount}</span>
-                    </button>
-                `;
+                return `<button id="player-${p.id}" onclick="selectPlayerForPool('${p.id}')" aria-pressed="${isSelected}">
+                    ${escapeText(p.name)} <span>${availCount}</span>
+                </button>`;
             }).join('');
+            if (focus) document.getElementById(focus)?.focus({preventScroll:true});
         }
 
-        // RENDEROWANIE SIATKI SURVIVORÓW W PULI (TYLKO ZDJĘCIE I NAZWA)
         function renderCharacterPool() {
             const grid = document.getElementById('characterPoolGrid');
+            const focus = grid.querySelector(':focus')?.id;
             const search = document.getElementById('charSearch').value.toLowerCase();
             const currentPlayer = players.find(p => p.id === selectedPlayerIdForPool) || players[0];
-
             if (!currentPlayer) {
-                grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500">Brak graczy na liście.</div>`;
+                grid.innerHTML = '<p>Brak graczy na liście.</p>';
+                document.getElementById('playerPoolCounter').textContent = '';
                 return;
             }
-
             const disabledSet = new Set(currentPlayer.disabledChars || []);
             const activeTotal = SURVIVORS_DATA.length - disabledSet.size;
-
             document.getElementById('currentEditingPlayerName').innerText = currentPlayer.name;
             document.getElementById('playerPoolCounter').innerText = `Dostępne w puli: ${activeTotal} / ${SURVIVORS_DATA.length}`;
-
             const filtered = SURVIVORS_DATA.filter(c => c.name.toLowerCase().includes(search));
-
             grid.innerHTML = filtered.map(c => {
                 const isDisabled = disabledSet.has(c.id);
-                const imgUrl = getCharacterImageUrl(c);
-                const fallbackUrl = getFallbackImageUrl(c);
                 const hasCustomImg = !!(dbCustomImages[c.id] || c.customImg);
-
-                const activeStyle = 'bg-gradient-to-b from-purple-950/50 to-slate-950/90 border-purple-700/50 text-purple-100 hover:border-amber-500/70';
-                const disabledStyle = 'bg-slate-950/40 border-slate-800/50 text-slate-600 opacity-35 grayscale hover:opacity-65';
-
-                return `
-                    <div onclick="toggleCharForPlayer('${currentPlayer.id}', '${c.id}')" class="cursor-pointer p-3 rounded-2xl border text-center transition flex flex-col items-center justify-between gap-2 relative group ${isDisabled ? disabledStyle : activeStyle}">
-                        
-                        ${currentUser ? `
-                            <button onclick="setCustomCharacterImage(event, '${c.id}', '${c.name.replace(/'/g, "\\'").replace(/"/g, "&quot;")}')" 
-                                title="Zmień zdjęcie tej postaci (Custom URL)"
-                                class="absolute top-2 left-2 w-6 h-6 rounded-full ${hasCustomImg ? 'bg-amber-600 text-white' : 'bg-black/70 text-slate-300 hover:text-amber-400'} flex items-center justify-center z-20 transition">
-                                <i class="fa-solid fa-image text-[10px]"></i>
-                            </button>
-                        ` : ''}
-
-                        <div class="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/60 flex items-center justify-center">
-                            <i class="fa-solid ${isDisabled ? 'fa-ban text-red-500' : 'fa-check text-emerald-400'} text-xs"></i>
-                        </div>
-
-                        <div class="h-24 w-full flex items-center justify-center overflow-hidden pt-1">
-                            <img src="${imgUrl}" 
-                                 alt="${c.name}" 
-                                 loading="lazy"
-                                 referrerpolicy="no-referrer"
-                                 onerror="if(this.src!=='${fallbackUrl}'){this.src='${fallbackUrl}';}else{this.src='https://placehold.co/150x200/161324/f59e0b?text=${encodeURIComponent(c.name).replace(/'/g, '%27')}';}"
-                                 class="max-h-24 w-auto object-contain render-glow group-hover:scale-105 transition-transform">
-                        </div>
-
-                        <div class="w-full truncate pt-1.5 border-t border-white/5">
-                            <div class="text-base font-bold truncate ${isDisabled ? 'line-through' : 'text-amber-300'}">${c.name}</div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+                return `<div class="choice">
+                    <button class="pick" id="pick-${c.id}" onclick="toggleCharForPlayer('${currentPlayer.id}', '${c.id}')" aria-pressed="${!isDisabled}">
+                      <img alt="" loading="lazy" ${portraitAttributes(c)} onerror="if(this.dataset.character) retryPortrait(this)">
+                      <span>${escapeText(c.name)}</span>
+                      <i class="fa-solid ${isDisabled ? 'fa-ban' : 'fa-check'}" aria-hidden="true"></i>
+                    </button>
+                    ${currentUser ? `
+                      <button id="edit-${c.id}" onclick="setCustomCharacterImage(event, '${c.id}', '${c.name.replace(/'/g, "\\'").replace(/"/g, "&quot;")}')"
+                         title="Zmień zdjęcie postaci" aria-label="Zmień zdjęcie · ${escapeText(c.name)}" class="edit-image ${hasCustomImg?'custom':''}">
+                        <i class="fa-solid fa-image" aria-hidden="true"></i>
+                      </button>` : ''}
+                </div>`;
+            }).join('') || '<p role="status">Brak pasujących postaci. Zmień wyszukiwaną nazwę.</p>';
+            if (focus) document.getElementById(focus)?.focus({preventScroll:true});
         }
 
+        document.getElementById('loginModal').addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeLoginModal();
+            if (event.key !== 'Tab') return;
+            const first = document.getElementById('adminEmail');
+            const last = document.querySelector('#loginModal button:last-child');
+            if (event.shiftKey && event.target === first) {event.preventDefault(); last.focus();}
+            if (!event.shiftKey && event.target === last) {event.preventDefault(); first.focus();}
+        });
         // START
         document.getElementById('totalPlayersCount').innerText = players.length;
         renderAdminChips();
@@ -2616,7 +2685,7 @@
                 if (open) {
                     render();
                     connect();
-                    if (matchMedia('(max-width:767px)').matches) panel.scrollIntoView({block:'start'});
+                    
                 } else toggle.focus();
             }
             toggle.onclick = () => setOpen(panel.hidden);
