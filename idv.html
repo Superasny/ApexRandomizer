@@ -236,30 +236,90 @@ header .idv-actions button,.pool-controls button,.pool-search,.up-search,#upMont
 #dbStatus { font-size:13px; font-weight:500; color:var(--muted); display:flex; align-items:center; gap:9px }
 #dbStatus:before { content:""; height:7px; width:7px; background:var(--gold); border-radius:100% }
 #dbStatus.text-emerald-400:before { background:#7bc9a4 }
-#resultsContainer { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,264px),1fr)); gap:16px }
-#resultsContainer:empty:after { content:"Po losowaniu zobaczysz tu postać każdego gracza."; color:var(--muted); grid-column:1/-1 }
+/* Karty wylosowanych postaci */
+#resultsContainer {
+    --card-gap:clamp(12px,1.6cqw,22px);
+    --slots:3;
+    display:flex; flex-wrap:wrap; justify-content:center; gap:var(--card-gap);
+}
+#resultsContainer:has(>:nth-child(4)) { --slots:4 }
+#resultsContainer:empty:after { content:"Po losowaniu zobaczysz tu postać każdego gracza."; color:var(--muted); margin-right:auto }
 .idv-hero-card {
-    --tone:#664349; position:relative; display:flex; align-items:center; isolation:isolate; overflow:hidden;
-    min-height:185px; border:1px solid color-mix(in srgb,var(--tone),#ece0bd 16%); border-radius:12px;
-    background:radial-gradient(ellipse 75% 125% at 82% 55%,var(--tone),transparent 90%),#1c181e;
-    container-type:inline-size;
+    position:relative; isolation:isolate; display:flex; flex-direction:column; text-align:center;
+    width:min(356px,calc((100% + var(--card-gap))/var(--slots) - var(--card-gap)));
+    min-width:0; container: player / inline-size;
+    background:linear-gradient(160deg,#191612,#0b0a0a 40%,#0a0909 72%,#15120e) padding-box,
+               linear-gradient(147deg,#ecd195,#75512b 29%,#b99051 70%,#ffe4a8) border-box;
+    border:1px solid transparent; border-radius:13px;
+    box-shadow:inset 0 0 16px #000b,0 6px 15px #0003;
 }
-.idv-hero-card:nth-child(4n+2) { --tone:#32495b }
-.idv-hero-card:nth-child(4n+3) { --tone:#625039 }
-.idv-hero-card:nth-child(4n) { --tone:#4a405f }
-.portrait { position:absolute; z-index:-1; right:-3%; bottom:0; width:53%; height:100%; display:flex; justify-content:center; align-items:end }
-.portrait:before,.portrait:after {
-    content:""; position:absolute; width:90%; aspect-ratio:1; top:54%; left:50%; transform:translate(-50%,-50%);
-    border:1px solid #f8d4984a; border-radius:50%;
+.idv-hero-card:before,.idv-hero-card:after {
+    content:""; position:absolute; pointer-events:none; inset:7px; border-radius:7px; border:1px solid #b7935461;
 }
-.portrait:after { width:83%; border-style:dashed; opacity:.65 }
-.portrait img { position:relative; z-index:1; width:100%; height:94%; object-fit:contain; object-position:bottom; filter:drop-shadow(-4px 5px 8px #0005) }
-.assignment { padding:18px 0 14px 6%; width:56%; overflow-wrap:anywhere; text-shadow:0 1px 5px #100e11 }
-.assignment h3 { color:var(--gold); font-size:14px; font-weight:600 }
-.assignment h4 { font:400 clamp(23px,8cqw,35px)/1.08 var(--title); margin:5px 0 14px }
-.assignment button { display:flex; align-items:center; gap:6px; color:#d9d0d5; font-size:13px; min-height:34px; text-align:left }
+.idv-hero-card:after {
+    --etch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23e4c283' stroke-width='1'%3E%3Cpath d='M1 43V15Q13 13 15 1H43M5 32V19Q17 17 19 5H32'/%3E%3Cpath d='M1 1L11 5L5 11Z M23 1l4 2.5L31 1M1 23l2.5 4L1 31' fill='%23e4c283'/%3E%3C/svg%3E");
+    background:var(--etch) left top/36px no-repeat,var(--etch) right bottom/36px no-repeat;
+    border:none; border-radius:0; inset:7px;
+    background-image:var(--etch),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23e4c283' stroke-width='1'%3E%3Cg transform='rotate(180 24 24)'%3E%3Cpath d='M1 43V15Q13 13 15 1H43M5 32V19Q17 17 19 5H32'/%3E%3Cpath d='M1 1L11 5L5 11Z M23 1l4 2.5L31 1M1 23l2.5 4L1 31' fill='%23e4c283'/%3E%3C/g%3E%3C/svg%3E");
+}
+.idv-hero-card h3 {
+    color:var(--gold); font-weight:600; font-size:clamp(15px,5.7cqw,20px); line-height:1.28;
+    margin:clamp(17px,7cqw,25px) 11% 0; display:flex; gap:10px; align-items:center;
+    justify-content:center; overflow-wrap:anywhere; letter-spacing:.01em;
+}
+.idv-hero-card h3:before,.idv-hero-card h3:after {
+    content:""; height:10px; flex:1; min-width:9px;
+    background:linear-gradient(90deg,transparent 0%,#bb9454 100%) left center/calc(100% - 5px) 1px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L6.5 3.5L10 5L6.5 6.5L5 10L3.5 6.5L0 5L3.5 3.5Z' fill='%23e5c080'/%3E%3C/svg%3E") right center/10px no-repeat;
+}
+.idv-hero-card h3:after { transform:scaleX(-1) }
+.portrait {
+    position:relative; display:grid; place-items:center; margin:auto 4% 0;
+    height:clamp(190px,99cqw,328px); padding:clamp(10px,4cqw,15px) 0 5px;
+    background:radial-gradient(ellipse 52% 55% at 50% 49%,#917046aa,#63482977 41%,transparent 93%);
+}
+.portrait:before {
+    content:""; position:absolute; width:86%; aspect-ratio:1; max-width:284px; opacity:.72;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300' stroke='%23d2ac68' fill='none'%3E%3Cg opacity='.5'%3E%3Ccircle cx='150' cy='150' r='127'/%3E%3Ccircle cx='150' cy='150' r='120' stroke-width='3' stroke-dasharray='1 6.54'/%3E%3Cpath d='M150 3L253 150L150 297L47 150Z M3 150L150 47L297 150L150 253Z' stroke-width='.7'/%3E%3C/g%3E%3Cpath d='M2 150l17-4 4-14 4 14 17 4-17 4-4 14-4-14zm254 0 17-4 4-14 4 14 17 4-17 4-4 14-4-14z' fill='%23d2ac68'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.portrait:after { content:""; position:absolute; bottom:0; width:58%; height:9%; background:radial-gradient(ellipse,#ad854f57,transparent 68%) }
+.portrait img {
+    z-index:1; position:absolute; width:96%; height:93%; bottom:2%; object-fit:contain; object-position:center bottom;
+    filter:brightness(1.12) drop-shadow(0 3px 4px #0009);
+}
+.assignment { padding:5px 8% clamp(17px,6.6cqw,24px); display:grid; justify-items:center; gap:12px; overflow-wrap:anywhere }
+.assignment h4 { font:400 clamp(22px,9.8cqw,34px)/1.12 var(--title); color:#fff1d2; text-wrap:balance }
+.assignment button {
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    min-height:40px; padding:6px 17px; font-size:14px; color:#e4c48d;
+    border-radius:6px; border:1px solid #a981485e; background:#b384350d;
+}
 .assignment button i { font-size:11px }
-.assignment button:hover { color:var(--gold); text-decoration:underline }
+.assignment button:hover,.assignment button:focus-visible { background:#43321c; color:#ffe7b2; border-color:#c49b63 }
+.card-spinning .assignment:after { content:""; height:40px }
+@container layout (max-width:780px) {
+    #resultsContainer:has(>:nth-child(4)) { --slots:2 }
+}
+@container layout (max-width:590px) {
+    #resultsContainer { --slots:2; --card-gap:10px }
+    #resultsContainer:has(>:only-child) { --slots:1 }
+}
+@container layout (max-width:289px) {
+    #resultsContainer,#resultsContainer:has(>:nth-child(4)) { --slots:1 }
+}
+@container player (max-width:249px) {
+    .idv-hero-card h3 { gap:5px }
+    .assignment { padding:5px max(16px,8%) 21px; gap:7px; grid-template-columns:minmax(0,1fr) }
+    .assignment h4 { min-height:2.24em; display:grid; align-items:center; font-size:clamp(17px,10.5cqw,23px) }
+    .assignment button { font-size:13px; padding:4px 5px; min-height:42px; gap:5px; width:min(147px,100%) }
+    .card-spinning .assignment:after { height:42px }
+}
+@container player (max-width:166px) {
+    .idv-hero-card h3 { font-size:14px; gap:3px }
+    .assignment button { font-size:12px; padding-inline:3px }
+    .assignment button i { display:none }
+}
+
 @keyframes reveal { from {opacity:.4;translate:0 6px} to {opacity:1;translate:0 0} }
 .card-revealed { animation:reveal .35s ease-out }
 .pool { margin-top:32px }
@@ -321,25 +381,13 @@ footer { margin:42px 0 26px; gap:16px; font-size:12px; color:var(--muted) }
 .up-character:has(img:only-child):before,.up-character:has(img:only-child):after { display:none }
 .up-portraits:has(img:only-child) { width:min(45%,154px); height:auto; aspect-ratio:1; margin-left:8%; border:1px solid #f5d39988; border-radius:50%; overflow:hidden; outline:1px dashed #f5d39955; outline-offset:6px; background:#0d0a1333 }
 .up-portraits img:only-child { width:100%; height:96% }
-.portrait { max-width:222px }
-.portrait img { max-height:160px }
-.assignment button { min-height:40px }
-.assignment h4 { margin-bottom:9px }
 #adminBtn { min-width:42px }
 @media(max-width:1180px){
-    #resultsContainer:has(>:nth-child(4)) { grid-template-columns:repeat(2,minmax(0,1fr)) }
     .pool-controls { width:100% }
     .pool-search,#charSearch { flex:1 }
 }
 @media(max-width:910px){
     .team-info h2,.pool h2 { font-size:30px }
-    #resultsContainer { gap:10px; grid-template-columns:repeat(3,minmax(0,1fr)) }
-    .idv-hero-card { min-height:158px }
-    .assignment { width:60% }
-    .assignment h3 { font-size:13px }
-    .assignment h4 { font-size:22px }
-    .assignment button { font-size:12px }
-    .portrait { width:55%; right:-6% }
     .pool-line { gap:8px; margin-top:14px }
     #playerPoolCounter { margin-bottom:8px }
     #playerPoolTabs button { padding:9px 5px }
@@ -362,12 +410,6 @@ footer { margin:42px 0 26px; gap:16px; font-size:12px; color:var(--muted) }
     .brand h1 { font-size:22px!important }
     .brand span { font-size:8px }
     #upToggle i:last-child { display:none }
-    #resultsContainer,#resultsContainer:has(>:nth-child(4)) { grid-template-columns:minmax(0,1fr) }
-    .idv-hero-card { min-height:116px }
-    .portrait { width:140px; right:1% }
-    .assignment { padding:12px 0 6px 5%; width:64% }
-    .assignment h4 { font-size:26px; margin:3px 0 1px }
-    .assignment button { min-height:40px; font-size:13px }
     .team { margin:20px 0 26px }
     .team-info { margin-bottom:12px; gap:11px }
     .team-info h2,.pool h2 { font-size:28px }
@@ -414,7 +456,6 @@ footer { margin:42px 0 26px; gap:16px; font-size:12px; color:var(--muted) }
 @container layout (max-width:336px) {
     .brand svg,#upToggle i:first-child { display:none }
     #characterPoolGrid { grid-template-columns:repeat(3,minmax(0,1fr)) }
-    .portrait { width:114px }
     .pool-controls button { font-size:12px; padding:8px 4px }
 }
 @container layout (max-width:285px) {
@@ -423,10 +464,6 @@ footer { margin:42px 0 26px; gap:16px; font-size:12px; color:var(--muted) }
     .team-info,footer { flex-wrap:wrap; gap:6px }
     #rollBtn { min-width:0; flex-wrap:wrap; gap:4px; padding:10px 6px }
     #rollTitle,.roll-actions,#upcomingTitle { overflow-wrap:anywhere }
-    .idv-hero-card { flex-direction:column; text-align:center }
-    .portrait { position:relative; height:108px; margin:auto }
-    .assignment { width:100%; padding:10px }
-    .assignment button { margin:auto }
     #characterPoolGrid,.up-filters { grid-template-columns:repeat(auto-fit,minmax(94px,1fr)) }
     .pool-line { padding-top:0 }
     #playerPoolCounter { position:static }
@@ -980,9 +1017,9 @@ footer { margin:42px 0 26px; gap:16px; font-size:12px; color:var(--muted) }
             container.setAttribute('aria-busy','true');
             container.innerHTML = finalResults.map((item, idx) => `
                 <article class="idv-hero-card card-spinning">
+                    <h3>${escapeText(item.playerName)}</h3>
                     <div class="portrait"><img id="slot-img-${idx}" alt="" referrerpolicy="no-referrer"></div>
                     <div class="assignment">
-                      <h3>${escapeText(item.playerName)}</h3>
                       <h4 id="slot-name-${idx}">…</h4>
                     </div>
                 </article>
@@ -999,9 +1036,9 @@ footer { margin:42px 0 26px; gap:16px; font-size:12px; color:var(--muted) }
                     const nameEl = document.getElementById(`slot-name-${idx}`);
 
                     if (imgEl && nameEl) {
-                        imgEl.src = dbCustomImages[randomChar.id] ? getCharacterImageUrl(randomChar) : portrait(randomChar);
+                        imgEl.src = cardImage(randomChar);
                         imgEl.onerror = function() { this.onerror = null; this.src = portrait(randomChar); };
-                        imgEl.style.transform = `scale(${tick % 2 === 0 ? 1.06 : 0.95})`;
+                        imgEl.style.transform = `scale(${tick % 2 === 0 ? 1 : 0.95})`;
                         nameEl.innerText = randomChar.name;
                     }
                 });
@@ -1044,6 +1081,11 @@ function escapeText(text) {
             return 'idv-upcoming/characters/' + c.name.toLowerCase().replace(/['"]/g,'').replaceAll(' ','-') + '.png';
         }
 
+        // NetEase character illustrations from Identity V BWiki (wiki.biligame.com/dwrg).
+        function cardImage(c) {
+            return 'idv-cards/' + c.id + '.webp';
+        }
+
         function portraitAttributes(c) {
             const url = dbCustomImages[c.id] ? getCharacterImageUrl(c) : portrait(c);
             return `src="${escapeText(url)}" data-character="${c.id}" referrerpolicy="no-referrer"`;
@@ -1067,9 +1109,9 @@ function escapeText(text) {
                 const isAlreadyBanned = playerObj && (playerObj.disabledChars || []).includes(c.id);
                 return `
                   <article class="idv-hero-card ${triggerRevealAnim ? 'card-revealed' : ''}">
-                    <div class="portrait"><img alt="" ${portraitAttributes(c)} onerror="if(this.dataset.character) retryPortrait(this)"></div>
+                    <h3>${escapeText(item.playerName)}</h3>
+                    <div class="portrait"><img alt="" src="${cardImage(c)}" onerror="this.onerror=null;this.src='${portrait(c)}'"></div>
                     <div class="assignment">
-                      <h3>${escapeText(item.playerName)}</h3>
                       <h4>${escapeText(c.name)}</h4>
                       ${playerObj ? `<button id="assignment-${idx}" onclick="toggleCharForPlayer('${playerObj.id}', '${c.id}')"
                            aria-label="${isAlreadyBanned ? 'Przywróć do puli' : 'Usuń z puli'} · ${escapeText(c.name)} · ${escapeText(item.playerName)}">
