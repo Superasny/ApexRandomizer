@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Szopflix</title>
-    <!-- Czcionki Google: Bebas Neue (logo Szoplix), Inter (UI), Boogaloo + Lilita One (tytuł filmu w stylu Asterixa) -->
+    <!-- Czcionki Google: Bebas Neue (logo Szopflix), Inter (UI), Boogaloo + Lilita One (tytuł filmu w stylu Asterixa) -->
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Boogaloo&family=Inter:wght@400;600;700&family=Lilita+One&display=swap" rel="stylesheet">
     
     <style>
@@ -13,6 +13,10 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
@@ -346,7 +350,6 @@
                 0 5px 14px rgba(0, 0, 0, 0.9);
         }
 
-        /* Mniejsza wersja tytułu w oknie "Więcej informacji" */
         .info-title {
             margin-bottom: 14px;
         }
@@ -466,19 +469,40 @@
         }
 
         /* ==========================================
-           SEKCJA Z KAFELKAMI
+           SEKCJE Z KAFELKAMI (FILMY + GRY)
         ========================================== */
         .row {
-            padding: 20px 4% 60px;
+            padding: 20px 4% 50px;
             position: relative;
             z-index: 20;
             margin-top: -90px;
+            scroll-margin-top: 90px;
+        }
+
+        .row + .row {
+            margin-top: 0;
+            padding-top: 10px;
+            padding-bottom: 70px;
         }
 
         .row-title {
             font-size: 1.4rem;
             font-weight: 700;
-            margin-bottom: 15px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .row-badge {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            background-color: #E50914;
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: 700;
         }
 
         .cards-container {
@@ -544,6 +568,114 @@
         .card.coming-soon:hover {
             transform: none;
             box-shadow: none;
+        }
+
+        /* ==========================================
+           KAFELKI GIER (STYL NETFLIX GAMES)
+        ========================================== */
+        .games-container {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .game-card {
+            display: flex;
+            flex-direction: column;
+            width: 190px;
+            text-decoration: none;
+            color: #ffffff;
+            transition: transform 0.25s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-6px) scale(1.03);
+        }
+
+        .game-icon-box {
+            width: 190px;
+            height: 190px;
+            border-radius: 22px;
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(145deg, #282828, #181818);
+            border: 1px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .game-card:hover .game-icon-box {
+            border-color: rgba(255, 255, 255, 0.7);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.9);
+        }
+
+        .game-icon-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Tymczasowa ikona (dopóki nie wstawisz własnego obrazka) */
+        .game-placeholder-icon {
+            font-size: 4.2rem;
+            user-select: none;
+        }
+
+        /* Małe czerwone logo "S" w lewym górnym rogu jak w Netflix Games */
+        .game-s-badge {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            line-height: 1;
+            color: #E50914;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+            z-index: 2;
+        }
+
+        /* Przycisk "Zagraj" pojawiający się po najechaniu */
+        .game-hover-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            z-index: 3;
+        }
+
+        .game-card:hover .game-hover-overlay {
+            opacity: 1;
+        }
+
+        .game-play-pill {
+            background-color: #ffffff;
+            color: #000000;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 8px 18px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-title {
+            margin-top: 12px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #ffffff;
+        }
+
+        .game-genre {
+            margin-top: 3px;
+            font-size: 0.8rem;
+            color: #999;
         }
 
         /* ==========================================
@@ -892,6 +1024,9 @@
             .hero-controls { bottom: 10%; }
             .row { margin-top: 0; }
             .card { width: 100%; height: 180px; }
+            .game-card { width: 145px; }
+            .game-icon-box { width: 145px; height: 145px; border-radius: 18px; }
+            .game-placeholder-icon { font-size: 3.2rem; }
             .info-grid { grid-template-columns: 1fr; }
             .nf-top-bar, .nf-bottom-bar { padding: 15px 18px; }
             .nf-controls-center, .nf-volume-slider { display: none; }
@@ -947,9 +1082,10 @@
         <div class="nav-left">
             <a href="#" class="logo">SZOPFLIX</a>
             <ul class="nav-links">
-                <li><a href="#" class="active">Strona główna</a></li>
-                <li><a href="#filmy">Filmy</a></li>
-                <li><a href="#" onclick="openInfo()">O produkcji</a></li>
+                <li><a href="#" class="active" onclick="setActiveNav(this)">Strona główna</a></li>
+                <li><a href="#filmy" onclick="setActiveNav(this)">Filmy</a></li>
+                <li><a href="#gry" onclick="setActiveNav(this)">Gry</a></li>
+                <li><a href="javascript:void(0)" onclick="openInfo()">O produkcji</a></li>
             </ul>
         </div>
         <div class="nav-right" onclick="showProfiles()" title="Kliknij, aby zmienić profil">
@@ -980,7 +1116,6 @@
                 <span>S</span> ORIGINAL
             </div>
 
-            <!-- TYTUŁ W STYLU KOMIKSOWYM -->
             <h1 class="movie-title">
                 <span class="title-main">Kalgon <span class="amp">&amp;</span> Rafenko</span>
                 <span class="title-sub">12 PRAC SEMESTRALNYCH</span>
@@ -1015,7 +1150,7 @@
         </div>
     </section>
 
-    <!-- RZĄD Z FILMAMI -->
+    <!-- RZĄD 1: FILMY -->
     <section class="row" id="filmy">
         <h2 class="row-title">Dostępne na Szopflix</h2>
         <div class="cards-container">
@@ -1039,6 +1174,52 @@
                 <strong>Kolejne produkcje</strong>
                 <span style="font-size: 0.8rem;">W przygotowaniu...</span>
             </div>
+
+        </div>
+    </section>
+
+    <!-- RZĄD 2: GRY SZOPFLIX -->
+    <section class="row" id="gry">
+        <h2 class="row-title">
+            Gry Szopflix
+            <span class="row-badge">Gry</span>
+        </h2>
+
+        <div class="games-container">
+            
+            <!-- GRA 1: KEBABSZTOŁN -->
+            <a href="https://szopflix.com/kebabszton/" class="game-card">
+                <div class="game-icon-box">
+                    <span class="game-s-badge">S</span>
+                    
+                    <!-- TUTAJ DODASZ SWOJĄ IKONKĘ: usuń poniższy <span> i odkomentuj <img> -->
+                    <span class="game-placeholder-icon">🥙</span>
+                    <!-- <img src="TUTAJ_LINK_DO_IKONKI_KEBABSZTOLN.png" alt="Kebabsztołn"> -->
+
+                    <div class="game-hover-overlay">
+                        <span class="game-play-pill">▶ Zagraj</span>
+                    </div>
+                </div>
+                <div class="game-title">Kebabsztołn</div>
+                <div class="game-genre">Szopflix Games</div>
+            </a>
+
+            <!-- GRA 2: INFORMATYCZNE STARCIE -->
+            <a href="https://szopflix.com/is" class="game-card">
+                <div class="game-icon-box">
+                    <span class="game-s-badge">S</span>
+                    
+                    <!-- TUTAJ DODASZ SWOJĄ IKONKĘ: usuń poniższy <span> i odkomentuj <img> -->
+                    <span class="game-placeholder-icon">💻</span>
+                    <!-- <img src="TUTAJ_LINK_DO_IKONKI_IS.png" alt="Informatyczne Starcie"> -->
+
+                    <div class="game-hover-overlay">
+                        <span class="game-play-pill">▶ Zagraj</span>
+                    </div>
+                </div>
+                <div class="game-title">Informatyczne Starcie</div>
+                <div class="game-genre">Szopflix Games</div>
+            </a>
 
         </div>
     </section>
@@ -1185,6 +1366,11 @@
         const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
         const ICON_VOL_ON = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
         const ICON_VOL_OFF = '<svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>';
+
+        function setActiveNav(clickedLink) {
+            document.querySelectorAll('.nav-links a').forEach(link => link.classList.remove('active'));
+            clickedLink.classList.add('active');
+        }
 
         function selectProfile(imgUrl, name) {
             navProfileImg.src = imgUrl;
