@@ -62,7 +62,7 @@ h2{font-size:clamp(22px,4vh,36px);text-transform:uppercase;letter-spacing:1px;te
 #clock{font-size:1.45em;padding:3px 10px;background:#151238;border:2px solid #595386}
 #blue{color:var(--cyan)}#red{color:var(--rose)}
 #field{position:relative;flex:1;min-height:0;width:100%}
-#board{position:absolute;inset:0;margin:auto;cursor:crosshair;touch-action:none}
+#board{-webkit-touch-callout:none;position:absolute;inset:0;margin:auto;cursor:crosshair;touch-action:none}
 #tip{font:bold clamp(13px,1.7vh,19px) Consolas,monospace;text-align:center;color:#fff;height:1.3em}
 
 #deck{display:flex;align-items:center;justify-content:center;gap:1.75vmin;margin-top:.7vmin}
@@ -313,15 +313,15 @@ const data=[
  {name:'Bit',art:'bot',cost:3,hp:245,dmg:47,speed:57,range:35,rate:.76,desc:'Robot do walki wręcz. Osłania strzelców.'},
  {name:'Dron',art:'drone',cost:3,hp:118,dmg:27,speed:54,range:155,rate:.72,desc:'Strzela z dystansu. Trzymaj go za robotem.'},
  {name:'Bastion',art:'tank',cost:5,hp:565,dmg:72,speed:33,range:39,rate:1.26,desc:'Wolny kolos. Ignoruje jednostki i atakuje budynki.'},
- {name:'Przegrzew',art:'fire',cost:4,spell:1,desc:'Zadaje 175 obrażeń wrogom i 70 budynkowi na trasie.'},
+ {name:'Kula ognia',art:'fire',cost:4,spell:1,radius:118,tint:'#ff7418',desc:'Po uderzeniu zadaje 175 obrażeń wrogom i 70 budynkom w kole.'},
  {name:'Rój',art:'nano',cost:2,hp:56,dmg:18,speed:79,range:29,rate:.65,count:3,desc:'Trzy szybkie nanoboty. Razem rozbierają kolosy.'},
- {name:'Zawias',art:'freeze',cost:2,spell:2,desc:'Zatrzymuje wrogie jednostki i ostrzał budynku na 3 sekundy.'},
+ {name:'Zawias',art:'freeze',cost:2,spell:2,radius:132,tint:'#33daff',desc:'Zamraża wrogów i budynki w kole na 3 sekundy.'},
  {name:'Snajper',art:'sniper',cost:4,hp:103,dmg:92,speed:42,range:211,rate:1.55,desc:'Daleki zasięg i silny strzał. Ma mało zdrowia.'},
- {name:'Łatka',art:'healer',cost:2,spell:3,desc:'Przywraca 155 punktów zdrowia każdej własnej jednostce na trasie.'},
- {name:'Hot Dog',art:'hot',cost:4,hp:255,dmg:65,speed:47,range:158,rate:1.35,desc:'Strzela musztardą z dystansu. Każdy strzał zadaje też 30 obrażeń pobliskim przeciwnikom na tej samej trasie.'}
+ {name:'Łatka',art:'healer',cost:2,spell:3,radius:145,tint:'#4cec74',desc:'Przywraca do 155 punktów zdrowia sojuszniczym jednostkom w kole.'},
+ {name:'Hot Dog',art:'hot',cost:4,hp:255,dmg:65,speed:47,range:158,rate:1.35,desc:'Strzela musztardą z dystansu. Każdy strzał zadaje też 30 obrażeń pobliskim przeciwnikom.'}
 ];
 const box=$('#box'),veil=$('#veil'),board=$('#board'),ctx=board.getContext('2d');
-let state='menu',game,selected=-1,hover=-1,drag,previousFocus;
+let state='menu',game,selected=-1,hover=null,drag,previousFocus;
 function modal(title,body,buttons,closable=false,book=false){
  previousFocus=document.activeElement;box.className=book?'box book':'box';
  box.innerHTML='<h2 id="modalHeading">'+title+'</h2>'+body;
@@ -331,7 +331,7 @@ function modal(title,body,buttons,closable=false,book=false){
 }
 function dismiss(){demo=null;veil.hidden=true;previousFocus?.focus({preventScroll:true})}
 veil.onclick=e=>{if(e.target===veil&&state==='menu')dismiss()};
-$('#help').onclick=()=>modal('Zasady','<ol class="rules"><li>Bronisz <b>niebieskiego serwera</b> na dole areny. Zniszcz jedną z dwóch czerwonych wież, a potem rdzeń bota.</li><li>Wybierz kartę i dotknij jednej z dwóch tras. Możesz też przeciągnąć kartę. Jednostki walczą same, a zaklęcia obejmują całą trasę.</li><li>Żółta liczba to koszt energii. W ostatnich 30 sekundach energia wraca dwa razy szybciej.</li><li>Po 2 minutach wygrywa strona z większą sumą zdrowia rdzenia i wież.</li><li>Na klawiaturze wybierz kartę klawiszami <b>1–4</b> i trasę strzałką. <b>Esc</b> wstrzymuje grę.</li></ol>',[['Rozumiem',dismiss]],true);
+$('#help').onclick=()=>modal('Zasady','<ol class="rules"><li>Bronisz <b>niebieskiego serwera</b> na dole areny. Zniszcz jedną z dwóch czerwonych wież, a potem rdzeń bota.</li><li>Wybierz kartę i wskaż miejsce na swojej połowie albo przeciągnij tam kartę. Jednostka sama wybierze bliższy most.</li><li>Zaklęciem celujesz na całej arenie. Przytrzymaj, przesuń celownik i puść. Liczy się to, kto jest w kole w chwili uderzenia. Aby anulować, puść poza areną.</li><li>Żółta liczba to koszt energii. W ostatnich 30 sekundach energia wraca dwa razy szybciej.</li><li>Po 2 minutach wygrywa strona z większą sumą zdrowia rdzenia i wież.</li><li>Na klawiaturze wybierz kartę klawiszami <b>1–4</b>, przesuwaj cel strzałkami i potwierdź klawiszem <b>Enter</b>. <b>Esc</b> wstrzymuje grę.</li></ol>',[['Rozumiem',dismiss]],true);
 function portrait(d){
  if(d.art==='hot'){let img=hero.cloneNode();img.alt='';return img}
  let c=document.createElement('canvas');c.width=c.height=220;
@@ -390,65 +390,84 @@ function rearFrame(cycle){
  return c
 }
 
+// For the front view only the legs swap sides. The print and prop stay on the
+// same side. For angled views use each drawn stride, with a pivot at the hip.
+const steps=new Map();
+function stepPose(row,cycle){
+ if(row===4)return rearFrame(cycle);
+ const k=Math.floor(cycle*40),key=row*40+k;
+ if(steps.has(key))return steps.get(key);
+ const c=document.createElement('canvas'),g=c.getContext('2d');
+ c.width=240;c.height=256;
+ const t=k/40,step=t*2%1,phase=(t-.04)*Math.PI*2;
+ const frame=step<.24?0:step<.62?2:t<.5?1:3;
+ const h=boots[row]-tops[row]+2;
+ const sway=Math.sin(phase),up=sway*sway;
+ const pivot=pivots[row][frame],top=tops[row];
+ g.translate(120,256-h);
+ if(row===0){
+   const f=frame===3?1:frame;
+   g.save();g.translate(0,h);g.rotate(-.032*sway);
+   if(t>=.5)g.scale(-1,1);
+   g.drawImage(strip,pivots[0][f]-80,top+157,160,h-157,-80,157-h,160,h-157);
+   g.restore();
+   g.translate(-2.5*sway,168-3.8*up);g.rotate(-.048*Math.sin(phase-.22));
+   g.drawImage(strip,pivots[0][0]-85,top+65,170,104,-85,-103,170,104);
+   g.translate(0,68-168);g.rotate(.04*sway-.022*Math.cos(phase));
+   g.drawImage(strip,pivots[0][0]-85,top,170,69,-85,-68,170,69)
+ }else{
+   // Preserve the artist's overlapping arms and legs in three-quarter views.
+   const tilt=row===2?.023:.038;
+   g.translate(2.4*sway,h-4.6*up);
+   g.rotate(tilt*Math.sin(phase-.25)-.014*up);
+   g.drawImage(strip,pivot-100,top,200,h,-100,-h,200,h)
+ }
+ steps.set(key,c);return c
+}
 function drawHot(g,x,feet,height,facing,motion,elapsed){
  if(!strip.naturalWidth){g.drawImage(hero,x-height/2,feet-height,height,height);return}
- let direction=(Math.round(facing)%8+8)%8;
- let row=Math.min(direction,8-direction),flip=direction>4;
- let frame=0,lift=0,shift=0;
+ const heading=wrap8(Math.round(facing)),row=Math.min(heading,8-heading);
+ const h=boots[row]-tops[row]+2,k=height/h;
+ g.save();g.translate(x,feet);if(heading>4)g.scale(-1,1);
  if(motion==='walk'){
-  const cycle=elapsed%1;
-  let step=cycle*2%1;
-  if(row===4){
-    const pose=rearFrame(cycle),k=height/239;
-    g.drawImage(pose,x-pose.width*k/2,feet-pose.height*k,pose.width*k,pose.height*k);
-    return
-  }
-  if(row===0){
-    flip=cycle>=.5;
-    frame=step<.24?0:step<.62?2:1
-  }else{
-    frame=step<.23?0:step<.56?2:cycle<.5?1:3
-  }
-  lift=Math.sin(step*Math.PI)*height*.026;
- }else if(motion==='attack'){
-   frame=4;
-   const recoil=Math.sin(Math.PI*Math.min(1,elapsed/.25));
-   shift=-Math.sin(row*Math.PI/4)*height*.055*recoil;
-   lift=Math.cos(row*Math.PI/4)*height*.028*recoil
+   const pose=stepPose(row,elapsed%1);
+   g.drawImage(pose,-pose.width*k/2,-pose.height*k,pose.width*k,pose.height*k)
+ }else{
+   const shot=motion==='attack',frame=shot?4:0;
+   const sx=cuts[frame],w=cuts[frame+1]-sx;
+   const side=Math.sin(row*Math.PI/4),face=Math.cos(row*Math.PI/4);
+   const breath=reduce?0:Math.sin(elapsed*3.6);
+   // The planted feet anchor the kick and the smaller return swing.
+   const kick=shot?Math.sin(elapsed*19)*Math.exp(-elapsed*6.8):0;
+   const belt=Math.floor(h*.72),dx=(sx-pivots[row][frame])*k;
+   g.drawImage(strip,sx,tops[row]+belt-3,w,h-belt+3,dx,(belt-3-h)*k,w*k,(h-belt+3)*k);
+   g.translate(0,(belt-h)*k);
+   g.rotate(shot?-.122*kick*side:.018*breath);
+   g.translate(0,shot?-.018*height*kick*face:-.006*height*breath);
+   g.drawImage(strip,sx,tops[row],w,belt+2,dx,-belt*k,w*k,(belt+2)*k)
  }
- let sx=cuts[frame],sy=tops[row],w=cuts[frame+1]-sx,h=boots[row]-sy+2;
- let zoom=height/h;
- g.save();g.translate(x,feet-lift);if(flip)g.scale(-1,1);
- g.drawImage(strip,sx,sy,w,h,(sx-pivots[row][frame])*zoom+shift,-height,w*zoom,height);
  g.restore()
 }
 const wrap8=n=>((n%8)+8)%8;
 function animateHot(o,target,attacking,dt){
  let a=o.anim;
- if(!a)return;
- a.recoil=Math.max(0,a.recoil-dt);
- const [x,y]=pos(o.x,yOf(o)),[tx,ty]=pos(target.x,yOf(target));
- let desired;
- if(attacking)desired=Math.atan2(tx-x,ty-y)*4/Math.PI;
- else{
-  // Face the tangent of the path, including the arrival on the lane.
-  let dir=o.side?-1:1;
-  let next={...o,x:o.x+dir*1.5};
-  let [nx,ny]=pos(next.x,yOf(next));
-  desired=Math.atan2(nx-x,ny-y)*4/Math.PI
- }
+ a.recoil=Math.max(0,a.recoil-dt);a.breath+=dt;
+ let desired=Math.atan2(target.x-o.x,target.y-o.y)*4/Math.PI;
  let delta=wrap8(desired-a.heading+4)-4;
  if(a.recoil<=0){
   a.heading=wrap8(a.heading+clamp(delta,-13*dt,13*dt));
   if(!attacking)a.cycle=(a.cycle+dt*1.16)%1
  }
- a.walking=!attacking;
+ a.aligned=Math.abs(delta)<.46;
+ a.walking=!attacking
 }
 function hotPose(o,x,footing,size){
  const a=o.anim;
  const motion=a.recoil>0?'attack':a.walking?'walk':'idle';
- drawHot(ctx,x,footing+size*.055,size*.9,a.heading,motion,a.recoil>0?.33-a.recoil:a.cycle)
+ drawHot(ctx,x,footing+size*.055,size*.9,a.heading,motion,a.recoil>0?.33-a.recoil:a.walking?a.cycle:a.breath)
 }
+
+
 let demo=null;
 function attachDemo(n){
  n.insertAdjacentHTML('afterbegin','<div class="turntable"><div class="stage"><button class="prev" aria-label="Obróć w lewo">'+icon('left')+'</button><canvas aria-label="Animowany Hot Dog" width="460" height="412"></canvas><button class="nextDir" aria-label="Obróć w prawo">'+icon('right')+'</button></div><div class="modes"><button data-mode="idle">Postój</button><button data-mode="walk">Marsz</button><button data-mode="attack">Atak</button></div><button class="autoTurn">Autoobrót</button></div>');
@@ -505,18 +524,18 @@ function showShot(g,dir,phase){
 
 function createGame(){
  const sides=[0,1].map(side=>{
- const building=(lane,hp,x)=>({side,lane,hp,max:hp,x:side?1000-x:x,cool:0,freeze:0,flash:0,building:true});
+ const building=(lane,hp,x)=>({side,lane,hp,max:hp,x:lane<0?330:laneX(lane),y:side?26+x*.938:964-x*.938,cool:0,freeze:0,flash:0,building:true});
  return {energy:6,deck:[8,0,1,3,4,2,5,6,7],walls:[building(0,760,175),building(1,760,175)],core:building(-1,1150,60)}
  });
- return {sides,units:[],effects:[],time:120,think:1.8,notice:'',until:200}
+ return {sides,units:[],effects:[],flights:[],time:120,think:1.8,notice:'',until:200}
 }
 function start(){
  veil.hidden=true;$('#menu').hidden=$('#bar').hidden=$('#scene').hidden=true;$('#battle').hidden=false;
- document.body.classList.add('playing');game=createGame();state='run';selected=hover=-1;drag=null;hand();hud();resize();sound(330,.26,'square',990);last=performance.now()
+ document.body.classList.add('playing');game=createGame();state='run';selected=-1;hover=press=drag=null;hand();hud();resize();sound(330,.26,'square',990);last=performance.now()
 }
 $('#play').onclick=start;
 function menu(){document.body.classList.remove('playing');dismiss();state='menu';$('#battle').hidden=true;$('#menu').hidden=$('#bar').hidden=$('#scene').hidden=false;update();resize()}
-function pause(){if(state!=='run')return;state='pause';drag=null;hover=-1;modal('Pauza','<p>Starcie wstrzymane</p>',[['Wznów',resume],['Wyjdź do menu',menu]])}
+function pause(){if(state!=='run')return;state='pause';drag=press=hover=null;modal('Pauza','<p>Starcie wstrzymane</p>',[['Wznów',resume],['Wyjdź do menu',menu]])}
 function resume(){dismiss();state='run';last=performance.now()}
 $('#pause').onclick=pause;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
@@ -528,99 +547,184 @@ function finish(){
  modal(score>0?'Zwycięstwo!':score<0?'Porażka':'Remis','<p>'+(!a.core.hp?'Twój rdzeń został zniszczony.':!b.core.hp?'Rdzeń bota został zniszczony.':'Koniec czasu!')+'</p><p>Pozostałe zdrowie<br>Ty '+total(a)+' &nbsp; • &nbsp; Bot '+total(b)+'</p>',[['Rewanż',start],['Menu',menu]])
 }
 function building(side,lane){let p=game.sides[side];return p.walls[lane].hp?p.walls[lane]:p.core}
-function yOf(o){
- if(o.lane<0)return 250;
- let laneY=o.lane?365:135;
- return 250+(laneY-250)*clamp((Math.min(o.x,1000-o.x)-60)/115,0,1)+(o.offset||0)+(o.anim?(o.lane?-1:1)*32*clamp((272-(o.side?1000-o.x:o.x))/34,0,1):0)
-}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const laneX=l=>l?482:178;
+const mid=495;
+function structures(p){return [...p.walls,p.core]}
 function effect(kind,obj,color,duration=.35,target=null){
- game.effects.push({kind,facing:obj.anim?.heading,x:obj.x,y:yOf(obj),color,duration,life:duration,tx:target?.x,ty:target&&yOf(target)})
+ game.effects.push({kind,facing:obj.anim?.heading,x:obj.x,y:obj.y,color,duration,life:duration,tx:target?.x,ty:target?.y})
 }
 function hit(o,dmg){
  o.hp=Math.max(0,o.hp-dmg);o.flash=.11;
  if(o.hp===0){effect('burst',o,palette[o.side][3],.48);sound(145,.25,'sawtooth',30,o.building?.09:.022)}
 }
-function cast(side,index,lane){
+function targets(side,d){
+ const allies=d.spell===3;
+ let units=game.units.filter(u=>u.hp&&(allies?u.side===side:u.side!==side));
+ if(!allies)units.push(...structures(game.sides[1-side]).filter(o=>o.hp));
+ return units
+}
+function impact(m){
+ const {d,side}=m;
+ for(let o of targets(side,d)){
+   if(dist(o,m)>d.radius)continue;
+   if(d.spell===1)hit(o,o.building?70:175);
+   if(d.spell===2)o.freeze=3;
+   if(d.spell===3)o.hp=Math.min(o.max,o.hp+155);
+   effect('burst',o,d.tint,.31)
+ }
+ game.effects.push({kind:'ring',d,x:m.x,y:m.y,life:.5,duration:.5});
+ if(d.spell===1)sound(155,.4,'sawtooth',28,.1);
+ else sound(500,.36,'sine',d.spell===2?1280:880,.1)
+}
+function launch(side,d,point){
+ const base=game.sides[side].core;
+ const duration=.36+dist(base,point)/1500;
+ game.flights.push({x:point.x,y:point.y,side,d,sx:base.x,sy:base.y,life:duration,duration});
+ sound(280,.23,'triangle',710,.08)
+}
+function cast(side,index,spot){
  const p=game.sides[side],id=p.deck[index],d=data[id];if(p.energy<d.cost)return false;
- const army=game.units.filter(u=>u.lane===lane&&u.side===side&&u.hp);
- if(d.spell===3&&!army.some(u=>u.hp<u.max))return false;
+ const point=typeof spot==='number'?{x:laneX(spot),y:d.spell?(side?800:190):(side?249:741)}:spot;
+ if(!point||point.x<0||point.x>W||point.y<0||point.y>H)return false;
+ if(!d.spell&&(side?point.y>mid:point.y<mid))return false;
  p.energy-=d.cost;p.deck.push(id);p.deck[index]=p.deck.splice(4,1)[0];
- if(d.spell){
- const targets=d.spell===3?army:[building(1-side,lane),...game.units.filter(u=>u.side!==side&&u.lane===lane&&u.hp)];
- for(let o of targets){
- if(d.spell===1)hit(o,o.building?70:175);
- if(d.spell===2)o.freeze=3;
- if(d.spell===3)o.hp=Math.min(o.max,o.hp+155);
- effect('burst',o,['','#ff842d','#81ecff','#51ffad'][d.spell],.54)
- }
- sound(780,.38,'triangle',d.spell===1?80:1500,.1)
- }else{
- for(let i=0;i<(d.count||1);i++){
- let x=238+i*17;
- let u={x:side?1000-x:x,side,lane,d,hp:d.hp,max:d.hp,cool:.14,freeze:0,flash:0,offset:d.count?(i-1)*25:Math.round(Math.random()*28-14)};
- if(d.art==='hot')u.anim={heading:side?4:0,walking:true,cycle:0,recoil:0};
- game.units.push(u);effect('burst',u,palette[side][3],.24)
- }
- sound(side?210:390,.14,'square',side?150:710)
+ if(d.spell)launch(side,d,point);
+ else{
+   let lane=+(point.x>=W/2);
+   for(let i=0;i<(d.count||1);i++){
+     let x=clamp(point.x+(i===1?-30:i===2?30:0),12,W-12);
+     let y=clamp(point.y+(i?(side?-25:25):0),12,H-12);
+     let u={x,y,side,lane,d,hp:d.hp,max:d.hp,cool:.14,freeze:0,flash:0,vx:0,vy:0};
+     if(d.art==='hot')u.anim={heading:side?4:0,walking:true,cycle:0,recoil:0,breath:0};
+     game.units.push(u);effect('burst',u,palette[side][3],.24)
+   }
+   sound(side?210:390,.14,'square',side?150:710)
  }
  return true
 }
+function aimBot(d){
+ const list=targets(1,d);let best=null;
+ for(const u of list){
+  if(d.spell===3&&u.hp>=u.max)continue;
+  const point={x:clamp(u.x+(u.vx||0)*.55,0,W),y:clamp(u.y+(u.vy||0)*.55,0,H)};
+  let value=0;
+  for(const v of list)if(dist(v,point)<=d.radius){
+   if(d.spell===3)value+=Math.min(155,v.max-v.hp)/100;
+   if(d.spell===1)value+=v.building?(v.hp<=70?6:.32):.95;
+   if(d.spell===2)value+=v.freeze>0?0:v.building?.2:.8
+  }
+  if(!best||value>best.value)best={point,value}
+ }
+ return best
+}
 function bot(){
  let bot=game.sides[1],opts=[];
- for(let lane=0;lane<2;lane++){
- let foes=game.units.filter(u=>u.side===0&&u.lane===lane&&u.hp),own=game.units.filter(u=>u.side===1&&u.lane===lane&&u.hp);
  for(let i=0;i<4;i++){
  let d=data[bot.deck[i]];if(d.cost>bot.energy)continue;
+ if(d.spell){
+  const aim=aimBot(d);if(aim&&aim.value>.45)opts.push({i,v:aim.value+Math.random()*1.7,point:aim.point});
+  continue
+ }
+ for(let lane=0;lane<2;lane++){
+ let foes=game.units.filter(u=>u.side===0&&u.lane===lane&&u.hp),own=game.units.filter(u=>u.side===1&&u.lane===lane&&u.hp);
  let v=Math.random()*[5,3.1,1][level]+(760-game.sides[0].walls[lane].hp)/1100;
- if(d.spell===3){let heal=own.reduce((a,u)=>a+Math.min(155,u.max-u.hp),0);if(heal<60)continue;v+=heal/100}
- else if(d.spell===1){if(!foes.length&&building(0,lane).hp>70)continue;v+=foes.length*.85+(building(0,lane).hp<=70?6:0)}
- else if(d.spell===2){if(!foes.length&&!own.some(u=>u.x<350))continue;v+=foes.length*.4}
- else{v+=foes.filter(u=>u.x>480).length*.65+(own.some(u=>u.d.art==='tank')&&d.range>100?1.5:0);if(!own.length)v+=.35}
- opts.push({v,lane,i})
+ v+=foes.filter(u=>u.y<515).length*.65+(own.some(u=>u.d.art==='tank')&&d.range>100?1.5:0);if(!own.length)v+=.35;
+ let y=foes.some(u=>u.y<355)?255:265+Math.random()*(85+level*48);
+ opts.push({v,i,point:{x:laneX(lane)+(Math.random()-.5)*95,y}})
  }}
- let best=opts.sort((a,b)=>b.v-a.v)[0];if(best)cast(1,best.i,best.lane)
+ let best=opts.sort((a,b)=>b.v-a.v)[0];if(best)cast(1,best.i,best.point)
 }
 function shoot(a,b,damage,cool){
  a.cool=cool;
- if(a.d?.art==='hot'){
-   a.anim.heading=wrap8(Math.atan2((yOf(b)-yOf(a))*W/500,(a.x-b.x)*.938)*4/Math.PI);
+ if(a.anim){
    a.anim.recoil=.33;
    effect('mustard',a,'#ffec3c',.23,b);hit(b,damage);
-   for(let u of game.units)if(u!==b&&u.hp&&u.side!==a.side&&u.lane===a.lane&&Math.abs(u.x-b.x)<=70){
+   for(let u of game.units)if(u!==b&&u.hp&&u.side!==a.side&&dist(u,b)<=70){
      hit(u,30);effect('burst',u,'#ffd13a',.26)
    }
    sound(680,.14,'sine',180,.09);return
  }
  effect('shot',a,palette[a.side][3],.135,b);hit(b,damage);sound(a.side?177:255,.06,'triangle',60,.035)
 }
+// Route a crossing through the two ends of the bridge. A unit can also be
+// deployed right beside the river, in which case it follows the bank first.
+function waypoint(o,goal){
+ const sign=goal.y<mid?-1:1,across=(o.y-mid)*sign,bridge=laneX(o.lane);
+ if(across<=0){
+  if(Math.abs(o.x-bridge)>24)return {x:bridge,y:mid-sign*35};
+  return {x:bridge,y:mid+sign*37}
+ }
+ if(across<34&&Math.abs(goal.y-mid)>34&&Math.abs(o.x-bridge)<28)return {x:bridge,y:mid+sign*37};
+ // Pass beside a friendly tower when summoned behind it.
+ for(const tower of structures(game.sides[o.side])){
+  if(!tower.hp||Math.abs(tower.y-o.y)>122||(tower.y-o.y)*(goal.y-o.y)<=0)continue;
+  const dx=o.x-tower.x;
+  if(Math.abs(dx)>=65||Math.abs(tower.y-o.y)>Math.abs(goal.y-o.y))continue;
+  const side=dx===0?(o.lane?1:-1):Math.sign(dx);
+  return {x:tower.x+side*70,y:tower.y}
+ }
+ return goal
+}
+function spread(dt){
+ for(let i=0;i<game.units.length;i++){
+  const a=game.units[i];if(!a.hp)continue;
+  for(let j=0;j<i;j++){
+   const b=game.units[j];if(a.side!==b.side||!b.hp)continue;
+   const gap=dist(a,b),space=Math.abs(a.y-mid)<48?30:(sizes[a.d.art]+sizes[b.d.art])*.33;
+   if(gap>=space)continue;
+   const shift=Math.min(dt*38,(space-gap)*.5);
+   const dx=gap>.01?(a.x-b.x)/gap:1,dy=gap>.01?(a.y-b.y)/gap:0;
+   for(const u of [a,b]){
+    if(u.freeze>0)continue;
+    const k=u===a?shift:-shift;
+    u.x=clamp(u.x+dx*k,12,W-12);
+    if(Math.abs(u.y-mid)>42)u.y=clamp(u.y+dy*k,12,H-12)
+   }
+  }
+ }
+}
+function move(o,point,dt){
+ let len=dist(o,point)||1,k=Math.min(o.d.speed,.999*len/dt)/len;
+ o.vx=(point.x-o.x)*k;o.vy=(point.y-o.y)*k;
+ o.x+=dt*o.vx;o.y+=dt*o.vy
+}
 function tick(dt){
  game.time=Math.max(0,game.time-dt);
  const rate=game.time<=30?1.56:.78;
  for(let p of game.sides)p.energy=Math.min(10,p.energy+dt*rate);
  if((game.think-=dt)<=0){bot();game.think=[5.8,4.2,1.2][level]+Math.random()*.7}
- for(let o of [...game.units,...game.sides.flatMap(p=>[p.core,...p.walls])]){
+ for(let o of [...game.units,...game.sides.flatMap(structures)]){
  o.flash-=dt;if(!o.hp)continue;
+ o.vx=o.vy=0;
  if(o.freeze>0){o.freeze-=dt;continue}
  o.cool-=dt;
  if(o.building){
  if(o.cool>0)continue;
- let t,dist=246;
- for(let u of game.units)if(u.side!==o.side&&u.hp&&(o.lane===u.lane||(o.lane<0&&!game.sides[o.side].walls[u.lane].hp))){
- let dx=Math.abs(o.x-u.x);if(dx<dist){dist=dx;t=u}}
+ let t,range=233;
+ for(let u of game.units)if(u.side!==o.side&&u.hp&&(o.lane>=0||!game.sides[o.side].walls[u.lane].hp)){
+ let r=dist(o,u);if(r<range){range=r;t=u}}
  if(t)shoot(o,t,29,.91);
  continue
  }
- let enemy=building(1-o.side,o.lane),dist=Math.abs(enemy.x-o.x),dir=o.side?-1:1;
+ let enemy=building(1-o.side,o.lane),distance=dist(o,enemy);
  if(o.d.art!=='tank')for(let u of game.units){
- if(u.side===o.side||u.lane!==o.lane||!u.hp)continue;
- let delta=(u.x-o.x)*dir;if(delta>=-25&&Math.abs(delta)<dist){dist=Math.abs(delta);enemy=u}
+ if(u.side===o.side||!u.hp)continue;
+ let delta=dist(o,u);
+ if(delta<distance&&delta<=Math.max(145,o.d.range+22)){
+  if((u.y-mid)*(o.y-mid)<0&&delta>o.d.range&&Math.abs(u.x-laneX(o.lane))>78)continue;
+  distance=delta;enemy=u
  }
- const inRange=dist<=o.d.range+(enemy.building?25:0);
- if(o.anim)animateHot(o,enemy,inRange,dt);
+ }
+ const inRange=distance<=o.d.range+(enemy.building?25:0);
+ let next=inRange?enemy:waypoint(o,enemy);
+ if(o.anim)animateHot(o,next,inRange,dt);
  if(inRange){
- if(o.cool<=0)shoot(o,enemy,o.d.dmg,o.d.rate)
- }else o.x+=dir*dt*o.d.speed;
+ if(o.cool<=0&&(!o.anim||o.anim.aligned))shoot(o,enemy,o.d.dmg,o.d.rate)
+ }else move(o,next,dt);
  }
+ spread(dt);
+ game.flights=game.flights.filter(m=>{m.life-=dt;if(m.life>0)return true;impact(m);return false});
  game.units=game.units.filter(u=>u.hp>0);
  game.effects=game.effects.filter(f=>(f.life-=dt)>0);
  if(!game.time||game.sides.some(p=>!p.core.hp))finish()
@@ -640,43 +744,62 @@ function hand(){
  let num=document.createElement('i');num.textContent=d.cost;b.append(num);deck.append(b);
  if(i===4)return;
  b.onpointerdown=e=>{
- if(state!=='run'||e.button!==0)return;
+ if(state!=='run'||e.button!==0||!e.isPrimary)return;
  b.setPointerCapture(e.pointerId);let was=selected;
  select(i);if(selected===i)drag={i,was,x:e.clientX,y:e.clientY,moved:false}
  };
- b.onpointermove=e=>{if(drag?.i===i&&Math.hypot(drag.x-e.clientX,drag.y-e.clientY)>9){drag.moved=true;hover=laneAt(e)}};
- b.onpointerup=e=>{if(drag?.i!==i)return;let l=laneAt(e);if(l>=0)deploy(l);else if(!drag.moved&&drag.was===i)selected=-1;drag=null;hover=-1};
- b.onpointercancel=()=>{drag=null;hover=-1};
+ b.onpointermove=e=>{if(drag?.i===i&&Math.hypot(drag.x-e.clientX,drag.y-e.clientY)>9){drag.moved=true;hover=pointAt(e)}};
+ b.onpointerup=e=>{if(drag?.i!==i)return;let l=pointAt(e);if(l)deploy(l);else if(!drag.moved&&drag.was===i)selected=-1;if(!l&&drag?.moved)selected=-1;drag=null};
+ b.onpointercancel=()=>{drag=null;hover=null};
  b.onclick=e=>{if(!e.detail&&state==='run')select(i)}
  })
 }
 function note(msg){game.notice=msg;game.until=game.time-1.6;sound(90,.12)}
+let press=null;
+function currentCard(){return selected<0?null:data[game.sides[0].deck[selected]]}
 function select(i){
  let p=game.sides[0],d=data[p.deck[i]];game.until=200;
  if(p.energy<d.cost){selected=-1;note('Za mało energii');return}
- selected=i;sound(570)
+ selected=i;hover={x:330,y:d.spell?(d.spell===3?702:280):700};sound(570)
 }
-function deploy(lane){
- if(state!=='run'||lane<0)return;
+function deploy(point){
+ if(state!=='run'||!point)return;
  if(selected===-1){note('Najpierw wybierz kartę');return}
- if(!cast(0,selected,lane)){note('Brak rannych na tej trasie');return}
- selected=-1;game.until=200;hand();hud()
+ if(!currentCard().spell&&point.y<mid){note('Wybierz miejsce na swojej połowie');return}
+ if(!cast(0,selected,point)){note('Za mało energii');return}
+ selected=-1;hover=null;game.until=200;hand();hud()
 }
-function laneAt(e){
+function pointAt(e){
  let r=board.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
- if(Math.min(x,y)<0||Math.max(x,y)>1)return -1;
- return +(x>=.5)
+ return Math.min(x,y)<0||Math.max(x,y)>1?null:{x:x*W,y:y*H}
 }
-board.onpointermove=e=>hover=laneAt(e);board.onpointerleave=()=>hover=-1;
-board.onclick=e=>deploy(laneAt(e));
+board.onpointerdown=e=>{
+ if(state!=='run'||!e.isPrimary||e.button!==0)return;
+ board.setPointerCapture(e.pointerId);press=e.pointerId;hover=pointAt(e)
+};
+board.onpointermove=e=>{if(e.isPrimary&&selected>=0)hover=pointAt(e)};
+board.onpointerup=e=>{
+ if(e.pointerId!==press)return;
+ press=null;deploy(pointAt(e))
+};
+board.onpointercancel=()=>{press=null;hover=null};
+board.oncontextmenu=e=>{e.preventDefault();selected=-1;drag=null;press=null};
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(state==='pause')resume();else if(state==='run')pause();else if(state==='menu'&&!veil.hidden)dismiss();return}
  if(!veil.hidden&&e.key==='Tab'){let els=$$('#box button');if(e.shiftKey&&document.activeElement===els[0]||!e.shiftKey&&document.activeElement===els.at(-1)){e.preventDefault();els[e.shiftKey?els.length-1:0].focus()}return}
- if(state!=='run'||e.repeat)return;
- if(/^[1-4]$/.test(e.key))select(+e.key-1);
- if(['ArrowLeft','ArrowUp'].includes(e.key))deploy(0);
- if(['ArrowRight','ArrowDown'].includes(e.key))deploy(1)
+ if(state!=='run')return;
+ if(!e.repeat&&/^[1-4]$/.test(e.key))select(+e.key-1);
+ if(selected===-1)return;
+ const step=e.shiftKey?8:35;
+ const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(dir){
+  e.preventDefault();hover??={x:330,y:690};
+  hover={x:clamp(hover.x+step*dir[0],0,W),y:clamp(hover.y+step*dir[1],0,H)}
+ }
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)deploy(hover)}
 });
+
+
 function set(el,str){if(el.textContent!==str)el.textContent=str}
 function hud(){
  let t=Math.ceil(game.time),[p,q]=game.sides;
@@ -685,7 +808,7 @@ function hud(){
  set($('#power span'),Math.floor(p.energy)+'/10');
  meters.forEach((m,i)=>m.style.setProperty('--p',clamp((p.energy-i)*100,0,100)+'%'));
  $$('#deck button').forEach((n,i)=>{n.classList.toggle('chosen',selected===i);n.classList.toggle('dim',data[p.deck[i]].cost>p.energy)});
- set($('#tip'),game.time>game.until?game.notice:selected<0?(t<=30?'Energia ×2 • Wybierz kartę':'Wybierz kartę, a potem trasę'):data[p.deck[selected]].name+' • '+'Lewa czy prawa trasa?')
+ set($('#tip'),game.time>game.until?game.notice:selected<0?(t<=30?'Energia ×2 • Wybierz kartę':'Wybierz kartę i wskaż miejsce'):currentCard().name+(currentCard().spell?' • Wskaż cel':' • Twoja połowa'))
 }
 const W=660,H=990;
 function resize(){
@@ -698,7 +821,88 @@ function resize(){
  ctx.setTransform(1.5,0,0,1.5,0,0);draw()
 }
 window.addEventListener('resize',resize);
-function pos(x,y){return [y*W/500, H-26-x*.938]}
+function paintZone(x,y,d,locked=false){
+ const r=d.radius;
+ ctx.save();
+ const glow=ctx.createRadialGradient(x,y,0,x,y,r);
+ glow.addColorStop(0,d.tint+'50');glow.addColorStop(.68,d.tint+'26');glow.addColorStop(1,d.tint+'99');
+ oval(x,y,r,r,glow);
+ ctx.strokeStyle='#15143194';ctx.lineWidth=9;ctx.stroke();
+ ctx.strokeStyle=locked?d.tint:'#fff';ctx.lineWidth=5;ctx.stroke();
+ ctx.setLineDash([12,10]);ctx.lineDashOffset=game.time*28;
+ ctx.beginPath();ctx.arc(x,y,r-9,0,Math.PI*2);ctx.strokeStyle=locked?'#fff':d.tint;ctx.lineWidth=3;ctx.stroke();
+ ctx.setLineDash([]);ctx.shadowColor='#182443';ctx.shadowBlur=6;
+ ctx.beginPath();for(let i=0;i<4;i++){let a=i*Math.PI/2;ctx.moveTo(x+Math.cos(a)*10,y+Math.sin(a)*10);ctx.lineTo(x+Math.cos(a)*26,y+Math.sin(a)*26)}
+ ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke();
+ oval(x,y,6,6,d.tint);ctx.restore()
+}
+function placement(){
+ const d=currentCard();if(!d)return;
+ ctx.save();
+ if(!d.spell){
+  ctx.fillStyle='#be0d414f';ctx.fillRect(0,0,W,mid);
+  ctx.fillStyle='#00aeef1e';ctx.fillRect(0,mid,W,mid);
+  ctx.setLineDash([16,10]);ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(W,mid);ctx.stroke();
+  ctx.setLineDash([])
+ }
+ if(hover){
+  const {x,y}=hover;
+  if(d.spell){
+   paintZone(x,y,d);
+   for(let u of targets(0,d))if(dist(u,hover)<=d.radius){
+    ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(u.x,u.y,(sizes[u.building?u.lane<0?'core':'wall':u.d.art]||60)*.55,0,Math.PI*2);ctx.stroke()
+   }
+  }else{
+   const valid=y>=mid,sz=sizes[d.art];
+   ctx.shadowBlur=14;ctx.shadowColor='#061836';
+   oval(x,y,sz*.54,sz*.54,valid?'#133564aa':'#b50b35bb');
+   ctx.lineWidth=4;ctx.strokeStyle=valid?'#83fcff':'#ff8294';ctx.stroke();
+   if(valid){
+    ctx.globalAlpha=.86;ctx.drawImage(sprite(d.art),x-sz/2,y-sz/2,sz,sz);
+    if(d.count)for(let sign of [-1,1])ctx.drawImage(atlas.nano,x+sign*30-sz/2,y+5,sz,sz)
+   }else{
+    ctx.lineWidth=7;ctx.strokeStyle='#fff';ctx.beginPath();
+    for(let n of [-1,1]){ctx.moveTo(x-15,y+n*15);ctx.lineTo(x+15,y-n*15)}ctx.stroke()
+   }
+  }
+ }
+ ctx.restore()
+}
+function trajectory(m,t){
+ const arc=Math.min(138,dist({x:m.sx,y:m.sy},m)*.34+40);
+ return [m.sx+(m.x-m.sx)*t,m.sy+(m.y-m.sy)*t-4*t*(1-t)*arc]
+}
+function flight(m){
+ const t=1-m.life/m.duration,[x,y]=trajectory(m,t),[px,py]=trajectory(m,Math.max(0,t-.025));
+ const size=48+Math.sin(Math.PI*t)*35;
+ ctx.save();ctx.shadowBlur=16;ctx.shadowColor=m.d.tint;
+ for(let j=14;j>=1;j--){
+  const at=t-j*.013;if(at<0)continue;
+  const [a,b]=trajectory(m,at),r=(1-j/15)*size*.3;
+  ctx.globalAlpha=1-j/15;oval(a,b,r,r,j<4?'#fffdd5':m.d.tint)
+ }
+ ctx.globalAlpha=1;ctx.translate(x,y);
+ ctx.rotate(m.d.spell===1?Math.atan2(y-py,x-px)-Math.PI*.75:t*6.28);
+ ctx.drawImage(sprite(m.d.art),-size/2,-size/2,size,size);ctx.restore()
+}
+function blast(f,p){
+ const {x,y,d}=f,r=d.radius;
+ ctx.save();ctx.globalAlpha=(1-p)*.67;
+ const glow=ctx.createRadialGradient(x,y,0,x,y,r);
+ glow.addColorStop(0,'white');glow.addColorStop(.7,d.tint);glow.addColorStop(1,d.tint+'00');
+ oval(x,y,r,r,glow);
+ ctx.strokeStyle='#ffffe5';ctx.lineWidth=9*(1-p)+1;
+ ctx.beginPath();ctx.arc(x,y,r*(1-(1-p)**4),0,Math.PI*2);ctx.stroke();
+ for(let j=0;j<20;j++){
+  const a=j*2.4,reach=Math.sqrt(p)*r*(.5+(j%4)*.16);
+  const sx=x+Math.sin(a)*reach,sy=y+Math.cos(a)*reach;
+  if(j%3===0)ctx.drawImage(sprite(d.art),sx-17,sy-17,34,34);
+  else oval(sx,sy,7,7,d.tint)
+ }
+ ctx.restore()
+}
+
+
 function oval(x,y,rx,ry,c){
  ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()
 }
@@ -707,7 +911,7 @@ function pill(x,y,w,h,c){
 }
 const sizes={hot:91,tank:91,bot:70,nano:42,sniper:75,drone:72,wall:104,core:124};
 function renderUnit(o){
- let [x,y]=pos(o.x,yOf(o)),core=o.lane<0,kind=o.building?core?'core':'wall':o.d.art;
+ let {x,y}=o,core=o.lane<0,kind=o.building?core?'core':'wall':o.d.art;
  let team=o.side?'#ff3b4e':'#03bdff',img=sprite(kind,o.side),size=sizes[kind];
  if(!o.hp){
   oval(x,y,46,16,'#30241f75');
@@ -746,19 +950,17 @@ function draw(){
  let x=(i*93+game.time*14)%W;
  if(Math.abs(x-178)>57&&Math.abs(x-482)>57)oval(x,494+Math.sin(i*12+game.time)*14,3,1.9,'#ffffffaa')
  }
- if(selected>=0)for(let l=0;l<2;l++){
- let x=l?482:178;
- ctx.save();ctx.beginPath();ctx.roundRect(x-89,100,178,790,42);
- ctx.fillStyle=l===hover?'#ffe86060':'#ffffff21';ctx.fill();
- ctx.strokeStyle=l===hover?'#ffee43':'#fff';ctx.shadowColor='#594926';ctx.shadowBlur=6;ctx.lineWidth=5;ctx.setLineDash([17,10]);ctx.lineDashOffset=game.time*28;ctx.stroke();ctx.restore()
- }
+
  for(let p of game.sides)for(let o of [...p.walls,p.core])renderUnit(o);
- for(let o of [...game.units].sort((a,b)=>b.x-a.x))renderUnit(o);
+ for(let o of [...game.units].sort((a,b)=>a.y-b.y))renderUnit(o);
+ for(const m of game.flights)paintZone(m.x,m.y,m.d,true);
+ placement();
  for(let f of game.effects){
- let [x,y]=pos(f.x,f.y),p=1-f.life/f.duration;
+ let {x,y}=f,p=1-f.life/f.duration;
+ if(f.kind==='ring'){blast(f,p);continue}
  ctx.globalAlpha=1-p;
  if(f.kind==='mustard'){
-   let [tx,ty]=pos(f.tx,f.ty);ctx.globalAlpha=1;
+   let [tx,ty]=[f.tx,f.ty];ctx.globalAlpha=1;
    const [mx,my]=nozzle(f.facing);
    x+=mx*sizes.hot*.9;y+=(.415+my*.9)*sizes.hot;
    for(let j=0;j<7;j++){
@@ -766,11 +968,12 @@ function draw(){
     oval(x+(tx-x)*t+Math.sin(t*Math.PI)*19,y+(ty-y)*t,9-j,9-j,j%2?'#ff9b0c':'#fff149')
    }
  }else if(f.kind==='shot'){
- let [tx,ty]=pos(f.tx,f.ty);
+ let [tx,ty]=[f.tx,f.ty];
  ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.strokeStyle=f.color;ctx.lineWidth=9;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();oval(tx,ty,8,8,'#fff')
  }else for(let i=0;i<12;i++)oval(x+Math.cos(i*2.4)*p*62,y+Math.sin(i*2.4)*p*62,6,6,f.color);
  ctx.globalAlpha=1
  }
+ for(const m of game.flights)flight(m)
 }
 
 let stars=Array.from({length:72},()=>[Math.random(),Math.random(),Math.random()*5]),last=0;
