@@ -358,23 +358,38 @@ const pivots=[
 ];
 const tops=[5,255,509,760,1011],boots=[245,500,751,1001,1248];
 const cuts=[44,283,520,743,966,1223];
-// Assemble the rear walk once at atlas resolution. Mirror only below the belt.
+// Pre-render a two-step cycle. Only the legs change handedness.
+// Rock the shoulders around the belt and let the head counterbalance at the neck.
 const rearWalk=new Map();
-function rearFrame(frame,flip){
- const key=frame*2+Number(flip);
- if(!rearWalk.has(key)){
-  const c=document.createElement('canvas'),g=c.getContext('2d');
-  c.width=160;c.height=boots[4]-tops[4]+2;
-  const belt=164;
-  g.save();
-  if(flip){g.translate(c.width,0);g.scale(-1,1)}
-  g.drawImage(strip,pivots[4][frame]-80,tops[4]+belt,160,c.height-belt,0,belt,160,c.height-belt);
-  g.restore();
-  g.drawImage(strip,pivots[4][0]-80,tops[4],160,belt,0,0,160,belt);
-  rearWalk.set(key,c)
- }
- return rearWalk.get(key)
+function rearFrame(cycle){
+ const count=40, key=Math.floor(cycle*count)%count;
+ if(rearWalk.has(key))return rearWalk.get(key);
+ const c=document.createElement('canvas'),g=c.getContext('2d');
+ c.width=160;c.height=250;
+ const t=key/count,step=t*2%1,phase=(t-.04)*2*Math.PI;
+ const support=Math.sin(phase),rise=support*support;
+ const frame=step<.24?0:step<.62?2:1;
+ const flip=(t>=.5)!==(frame===2);
+ const src=tops[4],front=pivots[4][0]-80;
+ const foot=239,hip=160,neck=68;
+ const weight=2.7*support,roll=.058*Math.sin(phase-.22);
+ g.translate(80,c.height-foot);
+ // Pivot about the supporting foot. The hem hides the join.
+ g.save();
+ g.translate(0,foot);g.rotate(weight/(foot-hip));
+ if(flip)g.scale(-1,1);
+ g.drawImage(strip,pivots[4][frame]-80,src+154,160,foot-154,-80,154-foot,160,foot-154);
+ g.restore();
+ g.translate(weight,hip-3.5*rise);
+ g.rotate(roll);
+ g.drawImage(strip,front,src+neck-3,160,hip-neck+6,-80,neck-hip-3,160,hip-neck+6);
+ g.translate(0,neck-hip);
+ g.rotate(-roll*.78-.024*Math.cos(phase));
+ g.drawImage(strip,front,src,160,neck+1,-80,-neck,160,neck+1);
+ rearWalk.set(key,c);
+ return c
 }
+
 function drawHot(g,x,feet,height,facing,motion,elapsed){
  if(!strip.naturalWidth){g.drawImage(hero,x-height/2,feet-height,height,height);return}
  let direction=(Math.round(facing)%8+8)%8;
@@ -383,11 +398,14 @@ function drawHot(g,x,feet,height,facing,motion,elapsed){
  if(motion==='walk'){
   const cycle=elapsed%1;
   let step=cycle*2%1;
-  // Alternate support feet for the front and back views.
-  if(row===0||row===4){
+  if(row===4){
+    const pose=rearFrame(cycle),k=height/239;
+    g.drawImage(pose,x-pose.width*k/2,feet-pose.height*k,pose.width*k,pose.height*k);
+    return
+  }
+  if(row===0){
     flip=cycle>=.5;
-    frame=step<.24?0:step<.62?2:1;
-    if(row===4&&frame===2)flip=!flip
+    frame=step<.24?0:step<.62?2:1
   }else{
     frame=step<.23?0:step<.56?2:cycle<.5?1:3
   }
@@ -397,11 +415,6 @@ function drawHot(g,x,feet,height,facing,motion,elapsed){
    const recoil=Math.sin(Math.PI*Math.min(1,elapsed/.25));
    shift=-Math.sin(row*Math.PI/4)*height*.055*recoil;
    lift=Math.cos(row*Math.PI/4)*height*.028*recoil
- }
- if(row===4&&motion==='walk'){
-   const pose=rearFrame(frame,flip),width=height*pose.width/pose.height;
-   g.drawImage(pose,x-width/2,Math.round(feet-height-lift),width,height);
-   return
  }
  let sx=cuts[frame],sy=tops[row],w=cuts[frame+1]-sx,h=boots[row]-sy+2;
  let zoom=height/h;
@@ -441,6 +454,7 @@ function attachDemo(n){
  n.insertAdjacentHTML('afterbegin','<div class="turntable"><div class="stage"><button class="prev" aria-label="Obróć w lewo">'+icon('left')+'</button><canvas aria-label="Animowany Hot Dog" width="460" height="412"></canvas><button class="nextDir" aria-label="Obróć w prawo">'+icon('right')+'</button></div><div class="modes"><button data-mode="idle">Postój</button><button data-mode="walk">Marsz</button><button data-mode="attack">Atak</button></div><button class="autoTurn">Autoobrót</button></div>');
  let c=n.querySelector('canvas'),g=c.getContext('2d');
  let d=demo={mode:reduce?'idle':'walk',dir:1,auto:!reduce,age:0,turn:0,ctx:g};
+ if(location.hash==='#hotdog-tyl'){d.dir=4;d.auto=false}
  function sync(){
   n.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===d.mode)));
   n.querySelector('.autoTurn').setAttribute('aria-pressed',String(d.auto))
@@ -485,6 +499,7 @@ function showShot(g,dir,phase){
  }
  g.restore()
 }
+
 
 
 
@@ -775,7 +790,7 @@ function frame(now){
 resize();
 Promise.all([sheet.decode(),park.decode(),hero.decode(),stripReady]).then(()=>{
  prepare();$('#play').disabled=$('#cards').disabled=false;
- if(location.hash==='#hotdog')$('#cards').click();
+ if(['#hotdog','#hotdog-tyl'].includes(location.hash))$('#cards').click();
  requestAnimationFrame(frame)
 }).catch(()=>{ $('#play').textContent='Odśwież grę';$('#play').disabled=false;$('#play').onclick=()=>location.reload() })
 </script></body></html>
