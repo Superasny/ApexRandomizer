@@ -208,6 +208,15 @@ h1{top:10%;width:min(46vw,85vh);transform:translateX(-50%) rotate(-3deg);filter:
 }
 
 
+.picks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px}
+.picks button{border:2px solid #6394db;background:#102e65;border-radius:12px;padding:4px 1px 7px;font-size:clamp(10px,2.7vw,15px)}
+.picks button[aria-pressed=true]{border-color:#ffe773;color:#ffef96;background:linear-gradient(#aa6731,#432650)}
+.picks img,.picks canvas{display:block;width:100%;height:min(9vh,75px);object-fit:contain;margin:0 auto 4px}
+.card.alchemist{--light:#a0ffff;--tone:#118ba5;--edge:#173469;border-color:#64eeff}
+.card.whiskers{--light:#ffeea1;--tone:#db4940;--edge:#73132d;border-color:#ffc287}
+.card.guard{--light:#eaffb2;--tone:#448337;--edge:#103945;border-color:#b9fa98}
+.card:is(.alchemist,.whiskers,.guard) canvas{height:100%;top:0;left:0;width:100%;object-fit:cover;border-radius:9%}
+.card.alchemist strong{font-size:.88em}
 </style></head>
 <body>
 <div id="scene"><canvas id="stars"></canvas></div>
@@ -318,7 +327,10 @@ const data=[
  {name:'Zawias',art:'freeze',cost:2,spell:2,radius:132,tint:'#33daff',desc:'Zamraża wrogów i budynki w kole na 3 sekundy.'},
  {name:'Snajper',art:'sniper',cost:4,hp:103,dmg:92,speed:42,range:211,rate:1.55,desc:'Daleki zasięg i silny strzał. Ma mało zdrowia.'},
  {name:'Łatka',art:'healer',cost:2,spell:3,radius:145,tint:'#4cec74',desc:'Przywraca do 155 punktów zdrowia sojuszniczym jednostkom w kole.'},
- {name:'Hot Dog',art:'hot',cost:4,hp:255,dmg:65,speed:47,range:158,rate:1.35,desc:'Strzela musztardą z dystansu. Każdy strzał zadaje też 30 obrażeń pobliskim przeciwnikom.'}
+ {name:'Hot Dog',art:'hot',cost:4,hp:255,dmg:65,speed:47,range:158,rate:1.35,desc:'Strzela musztardą z dystansu. Każdy strzał zadaje też 30 obrażeń pobliskim przeciwnikom.'},
+ {name:'Alchemik AI',art:'alchemist',cost:4,hp:202,dmg:49,speed:45,range:178,rate:1.28,desc:'Rzuca miksturą z dystansu. Trafiona jednostka przez 2 sekundy porusza się o 40% wolniej.'},
+ {name:'Wąsik',art:'whiskers',cost:2,hp:142,dmg:32,speed:94,range:38,rate:.76,desc:'Biegnie do celu i walczy mieczem. Pierwszy cios po wystawieniu zadaje podwójne obrażenia.'},
+ {name:'Brodaty',art:'guard',cost:5,hp:430,dmg:63,speed:34,range:48,rate:1.24,desc:'Uderza tarczą i otrzymuje o 25% mniej obrażeń od jednostek i wież. Tarcza nie chroni przed zaklęciami.'}
 ];
 const box=$('#box'),veil=$('#veil'),board=$('#board'),ctx=board.getContext('2d');
 let state='menu',game,selected=-1,hover=null,drag,previousFocus;
@@ -335,15 +347,124 @@ $('#help').onclick=()=>modal('Zasady','<ol class="rules"><li>Bronisz <b>niebiesk
 function portrait(d){
  if(d.art==='hot'){let img=hero.cloneNode();img.alt='';return img}
  let c=document.createElement('canvas');c.width=c.height=220;
+ if(people[d.art]){
+   const g=c.getContext('2d');actor(g,d.art,110,297,282,0,'idle',0);return c
+ }
  const g=c.getContext('2d'),img=sprite(d.art);
  if(d.count){g.drawImage(img,45,5,130,130);g.drawImage(img,0,85,110,110);g.drawImage(img,110,85,110,110)}
  else g.drawImage(img,0,0,220,220);
  return c
 }
-$('#cards').onclick=()=>{
- modal('Karty','<div class="library"></div>',[['Wróć',dismiss]],true,true);
- for(let d of [data[8],...data.slice(0,8)]){let n=document.createElement('div');n.className='entry '+d.art;n.innerHTML='<div><b>'+d.name+'</b> <em>'+icon('bolt')+d.cost+'</em><small>'+d.desc+'</small>'+(d.hp?'<small>Życie '+d.hp+' • Atak '+d.dmg+'</small>':'')+'</div>';if(d.art==='hot')attachDemo(n);else n.prepend(portrait(d));$('.library').append(n)}
+const trio=new Image();
+trio.src='/is-trio.webp';
+const people={
+ alchemist:{row:0,color:'#4af8ff',pace:1.04},
+ whiskers:{row:2,color:'#ffdc6b',pace:1.57},
+ guard:{row:4,color:'#7acbff',pace:.87}
 };
+// [top, bottom, body centers] in the transparent atlas.
+const poses=[
+ [5,246,132,357,565,790,1011],
+ [247,478,130,340,552,778,1009],
+ [480,711,130,359,573,790,1017],
+ [713,917,131,352,562,780,1014],
+ [919,1152,129,354,566,777,1017],
+ [1154,1374,125,348,562,777,1016]
+];
+const bounds=[8,239,455,687,903,1134];
+function actor(g,art,x,feet,height,heading,mode,time){
+ if(art==='hot'){drawHot(g,x,feet,height,heading,mode,time);return}
+ const spec=people[art],dir=wrap8(Math.round(heading)),view=Math.min(dir,8-dir);
+ const walk=mode==='walk',attack=mode==='attack',phase=walk?time%1:0;
+ const step=phase*2%1,foot=Math.sin(step*Math.PI);
+ const stride=attack||(walk&&step>.23&&step<.78);
+ const [top,bottom,...centers]=poses[spec.row+Number(stride)];
+ const left=bounds[view],width=bounds[view+1]-left,h=bottom-top,k=height/h;
+ const swing=walk?Math.sin(phase*Math.PI*2):0;
+ const lunge=attack?Math.sin(Math.PI*Math.min(time/.33,1)):0;
+ const breath=!walk&&!attack&&!reduce?Math.sin(time*3.4):0;
+ const a=view*Math.PI/4;
+ g.save();g.translate(x,feet);
+ if(dir>4)g.scale(-1,1);
+ g.translate((swing*.017+lunge*.12*Math.sin(a))*height,(lunge*.07*Math.cos(a)-foot*.03-breath*.006)*height);
+ g.rotate(.034*swing+.009*breath+.095*lunge*Math.sin(a));
+ const dx=(left-centers[view])*k;
+ if(stride&&walk&&(view===0||view===4)&&phase>=.5){
+   // Keep the flask, sword and shield on the same side during both steps.
+   const waist=Math.floor(h*.72);
+   g.save();g.scale(-1,1);
+   g.drawImage(trio,left,top+waist-1,width,h-waist+1,dx,(waist-1-h)*k,width*k,(h-waist+1)*k);
+   g.restore();
+   g.drawImage(trio,left,top,width,waist,dx,-height,width*k,waist*k)
+ }else g.drawImage(trio,left,top,width,h,dx,-height,width*k,height);
+ g.restore()
+}
+function initPeople(){
+ for(const art of Object.keys(people)){
+  const c=document.createElement('canvas');c.width=c.height=224;
+  actor(c.getContext('2d'),art,112,220,215,0,'idle',0);atlas[art]=c
+ }
+}
+function newAttack(a,b,damage){
+ const kind=a.d.art;
+ if(kind==='alchemist'){
+  if(!b.building)b.slow=2;
+  effect('potion',a,'#55ffff',.32,b);
+  sound(490,.22,'sine',1250,.09)
+ }else if(kind==='whiskers'){
+  if(!a.usedRush){damage*=2;a.usedRush=true;effect('burst',b,'#ffe051',.3)}
+  effect('slash',a,'#fff4c2',.21,b);
+  sound(530,.14,'triangle',95,.09)
+ }else{
+  effect('bash',a,'#8bdcff',.28,b);sound(168,.24,'triangle',44,.14)
+ }
+ hit(b,damage)
+}
+function skillEffect(f,t){
+ const g=ctx,angle=Math.atan2(f.ty-f.y,f.tx-f.x);
+ g.save();g.strokeStyle=f.color;g.lineCap='round';
+ if(f.kind==='potion'){
+  const p=Math.min(1,t*1.35);
+  const x=f.x+(f.tx-f.x)*p,y=f.y+(f.ty-f.y)*p-Math.sin(p*Math.PI)*47;
+  g.globalAlpha=1-t*t;g.shadowColor='#12fbff';g.shadowBlur=15;
+  oval(x,y,14,14,'#04cee4');oval(x-3,y-3,7,7,'white');
+  if(p===1){g.lineWidth=5;g.beginPath();g.arc(x,y,12+100*(t-.74),0,Math.PI*2);g.stroke()}
+ }else{
+  g.translate(f.x,f.y);g.rotate(angle);g.lineWidth=(1-t)*10+2;
+  g.beginPath();
+  const sweep=f.kind==='slash';
+  g.arc(0,0,(sweep?43:32)+t*24,-1.15,sweep?Math.min(1.15,-1.1+t*4):1.15);
+  g.stroke()
+ }
+ g.restore()
+}
+function info(d){
+ return '<b>'+d.name+'</b> <em>'+icon('bolt')+d.cost+'</em><small>'+d.desc+'</small>'+(d.hp?'<small>Życie '+d.hp+' • Atak '+d.dmg+'</small>':'')
+}
+function library(){
+ modal('Karty','<div class="picks"></div><div class="library"><div class="entry hot"><div class="stats"></div></div></div>',[['Wróć',dismiss]],true,true);
+ const panel=$('.entry.hot'),choices=$('.picks');
+ const heroes=data.slice(8);
+ function choose(d){
+  panel.querySelector('.turntable')?.remove();
+  panel.querySelector('.stats').innerHTML=info(d);
+  attachDemo(panel,d.art);
+  for(const btn of choices.children)btn.setAttribute('aria-pressed',String(btn.dataset.art===d.art))
+ }
+ for(const d of heroes){
+  const btn=document.createElement('button');btn.dataset.art=d.art;
+  btn.append(portrait(d),d.name);btn.onclick=()=>choose(d);choices.append(btn)
+ }
+ const lookup={'#alchemik':9,'#wasik':10,'#brodaty':11};
+ choose(data[lookup[location.hash]??8]);
+ for(const d of data.slice(0,8)){
+  let n=document.createElement('div');n.className='entry '+d.art;
+  n.innerHTML='<div>'+info(d)+'</div>';n.prepend(portrait(d));$('.library').append(n)
+ }
+}
+
+
+$('#cards').onclick=library;
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 // Direction 0 faces the viewer, 2 faces right, 4 faces away.
 const strip=new Image();
@@ -456,7 +577,7 @@ function animateHot(o,target,attacking,dt){
  let delta=wrap8(desired-a.heading+4)-4;
  if(a.recoil<=0){
   a.heading=wrap8(a.heading+clamp(delta,-13*dt,13*dt));
-  if(!attacking)a.cycle=(a.cycle+dt*1.16)%1
+  if(!attacking)a.cycle=(a.cycle+dt*(people[o.d.art]?.pace??1.16)*(o.slow>0?.6:1))%1
  }
  a.aligned=Math.abs(delta)<.46;
  a.walking=!attacking
@@ -464,16 +585,17 @@ function animateHot(o,target,attacking,dt){
 function hotPose(o,x,footing,size){
  const a=o.anim;
  const motion=a.recoil>0?'attack':a.walking?'walk':'idle';
- drawHot(ctx,x,footing+size*.055,size*.9,a.heading,motion,a.recoil>0?.33-a.recoil:a.walking?a.cycle:a.breath)
+ actor(ctx,o.d.art,x,footing+size*.055,size*.9,a.heading,motion,a.recoil>0?.33-a.recoil:a.walking?a.cycle:a.breath)
 }
 
 
 let demo=null;
-function attachDemo(n){
+function attachDemo(n,art){
  n.insertAdjacentHTML('afterbegin','<div class="turntable"><div class="stage"><button class="prev" aria-label="Obróć w lewo">'+icon('left')+'</button><canvas aria-label="Animowany Hot Dog" width="460" height="412"></canvas><button class="nextDir" aria-label="Obróć w prawo">'+icon('right')+'</button></div><div class="modes"><button data-mode="idle">Postój</button><button data-mode="walk">Marsz</button><button data-mode="attack">Atak</button></div><button class="autoTurn">Autoobrót</button></div>');
  let c=n.querySelector('canvas'),g=c.getContext('2d');
- let d=demo={mode:reduce?'idle':'walk',dir:1,auto:!reduce,age:0,turn:0,ctx:g};
- if(location.hash==='#hotdog-tyl'){d.dir=4;d.auto=false}
+ c.setAttribute('aria-label',data.find(item=>item.art===art).name);
+ let d=demo={art,mode:reduce?'idle':'walk',dir:1,auto:!reduce,age:0,turn:0,ctx:g};
+ if(art==='hot'&&location.hash==='#hotdog-tyl'){d.dir=4;d.auto=false}
  function sync(){
   n.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===d.mode)));
   n.querySelector('.autoTurn').setAttribute('aria-pressed',String(d.auto))
@@ -496,8 +618,8 @@ function drawDemo(dt){
  let phase=d.age%1.25,attacking=d.mode==='attack'&&phase<.36;
  g.clearRect(0,0,460,412);
  g.beginPath();g.ellipse(230,374,143,25,0,0,Math.PI*2);g.fillStyle='#180e3655';g.fill();
- drawHot(g,230,379,352,d.dir,attacking?'attack':d.mode==='walk'?'walk':'idle',attacking?phase:d.age*1.16);
- if(attacking)showShot(g,d.dir,phase);
+ actor(g,d.art,230,379,352,d.dir,attacking?'attack':d.mode==='walk'?'walk':'idle',attacking?phase:d.age*(people[d.art]?.pace??1.16));
+ if(attacking&&d.art==='hot')showShot(g,d.dir,phase);
 }
 
 
@@ -525,7 +647,7 @@ function showShot(g,dir,phase){
 function createGame(){
  const sides=[0,1].map(side=>{
  const building=(lane,hp,x)=>({side,lane,hp,max:hp,x:lane<0?330:laneX(lane),y:side?26+x*.938:964-x*.938,cool:0,freeze:0,flash:0,building:true});
- return {energy:6,deck:[8,0,1,3,4,2,5,6,7],walls:[building(0,760,175),building(1,760,175)],core:building(-1,1150,60)}
+ return {energy:6,deck:[8,9,10,11,3,0,1,4,2,5,6,7],walls:[building(0,760,175),building(1,760,175)],core:building(-1,1150,60)}
  });
  return {sides,units:[],effects:[],flights:[],time:120,think:1.8,notice:'',until:200}
 }
@@ -554,7 +676,8 @@ function structures(p){return [...p.walls,p.core]}
 function effect(kind,obj,color,duration=.35,target=null){
  game.effects.push({kind,facing:obj.anim?.heading,x:obj.x,y:obj.y,color,duration,life:duration,tx:target?.x,ty:target?.y})
 }
-function hit(o,dmg){
+function hit(o,dmg,spell=false){
+ if(o.d?.art==='guard'&&!spell)dmg=Math.round(dmg*.75);
  o.hp=Math.max(0,o.hp-dmg);o.flash=.11;
  if(o.hp===0){effect('burst',o,palette[o.side][3],.48);sound(145,.25,'sawtooth',30,o.building?.09:.022)}
 }
@@ -568,7 +691,7 @@ function impact(m){
  const {d,side}=m;
  for(let o of targets(side,d)){
    if(dist(o,m)>d.radius)continue;
-   if(d.spell===1)hit(o,o.building?70:175);
+   if(d.spell===1)hit(o,o.building?70:175,true);
    if(d.spell===2)o.freeze=3;
    if(d.spell===3)o.hp=Math.min(o.max,o.hp+155);
    effect('burst',o,d.tint,.31)
@@ -596,7 +719,7 @@ function cast(side,index,spot){
      let x=clamp(point.x+(i===1?-30:i===2?30:0),12,W-12);
      let y=clamp(point.y+(i?(side?-25:25):0),12,H-12);
      let u={x,y,side,lane,d,hp:d.hp,max:d.hp,cool:.14,freeze:0,flash:0,vx:0,vy:0};
-     if(d.art==='hot')u.anim={heading:side?4:0,walking:true,cycle:0,recoil:0,breath:0};
+     if(d.art==='hot'||people[d.art])u.anim={heading:side?4:0,walking:true,cycle:0,recoil:0,breath:0};
      game.units.push(u);effect('burst',u,palette[side][3],.24)
    }
    sound(side?210:390,.14,'square',side?150:710)
@@ -639,6 +762,7 @@ function shoot(a,b,damage,cool){
  a.cool=cool;
  if(a.anim){
    a.anim.recoil=.33;
+   if(people[a.d.art]){newAttack(a,b,damage);return}
    effect('mustard',a,'#ffec3c',.23,b);hit(b,damage);
    for(let u of game.units)if(u!==b&&u.hp&&u.side!==a.side&&dist(u,b)<=70){
      hit(u,30);effect('burst',u,'#ffd13a',.26)
@@ -685,7 +809,7 @@ function spread(dt){
  }
 }
 function move(o,point,dt){
- let len=dist(o,point)||1,k=Math.min(o.d.speed,.999*len/dt)/len;
+ let len=dist(o,point)||1,k=Math.min(o.d.speed*(o.slow>0?.6:1),.999*len/dt)/len;
  o.vx=(point.x-o.x)*k;o.vy=(point.y-o.y)*k;
  o.x+=dt*o.vx;o.y+=dt*o.vy
 }
@@ -696,6 +820,7 @@ function tick(dt){
  if((game.think-=dt)<=0){bot();game.think=[5.8,4.2,1.2][level]+Math.random()*.7}
  for(let o of [...game.units,...game.sides.flatMap(structures)]){
  o.flash-=dt;if(!o.hp)continue;
+ if(o.slow>0)o.slow-=dt;
  o.vx=o.vy=0;
  if(o.freeze>0){o.freeze-=dt;continue}
  o.cool-=dt;
@@ -909,7 +1034,7 @@ function oval(x,y,rx,ry,c){
 function pill(x,y,w,h,c){
  if(w<=0)return;ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.fillStyle=c;ctx.fill()
 }
-const sizes={hot:91,tank:91,bot:70,nano:42,sniper:75,drone:72,wall:104,core:124};
+const sizes={alchemist:91,whiskers:82,guard:103,hot:91,tank:91,bot:70,nano:42,sniper:75,drone:72,wall:104,core:124};
 function renderUnit(o){
  let {x,y}=o,core=o.lane<0,kind=o.building?core?'core':'wall':o.d.art;
  let team=o.side?'#ff3b4e':'#03bdff',img=sprite(kind,o.side),size=sizes[kind];
@@ -930,6 +1055,7 @@ function renderUnit(o){
  if(o.freeze>0)ctx.filter='saturate(.4) brightness(1.2)';
  else if(o.flash>0)ctx.filter='brightness(1.7)';
  if(o.anim)hotPose(o,x,footing,size);else ctx.drawImage(img,-size/2,-size/2,size,size);ctx.restore();
+ if(o.slow>0){ctx.strokeStyle='#45fff7';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,footing,size*.46,size*.14,0,0,Math.PI*2);ctx.stroke()}
  if(o.freeze>0)ctx.drawImage(atlas.freeze,x-22,y-20,44,44);
  let bw=core?102:o.building?84:o.d.count?34:54,bh=o.building?20:9;
  let by=y-size/2-bh-2;
@@ -959,7 +1085,8 @@ function draw(){
  let {x,y}=f,p=1-f.life/f.duration;
  if(f.kind==='ring'){blast(f,p);continue}
  ctx.globalAlpha=1-p;
- if(f.kind==='mustard'){
+ if(['slash','bash','potion'].includes(f.kind))skillEffect(f,p);
+ else if(f.kind==='mustard'){
    let [tx,ty]=[f.tx,f.ty];ctx.globalAlpha=1;
    const [mx,my]=nozzle(f.facing);
    x+=mx*sizes.hot*.9;y+=(.415+my*.9)*sizes.hot;
@@ -991,9 +1118,9 @@ function frame(now){
  requestAnimationFrame(frame)
 }
 resize();
-Promise.all([sheet.decode(),park.decode(),hero.decode(),stripReady]).then(()=>{
- prepare();$('#play').disabled=$('#cards').disabled=false;
- if(['#hotdog','#hotdog-tyl'].includes(location.hash))$('#cards').click();
+Promise.all([sheet.decode(),park.decode(),hero.decode(),trio.decode(),stripReady]).then(()=>{
+ prepare();initPeople();$('#play').disabled=$('#cards').disabled=false;
+ if(['#hotdog','#hotdog-tyl','#alchemik','#wasik','#brodaty'].includes(location.hash))$('#cards').click();
  requestAnimationFrame(frame)
 }).catch(()=>{ $('#play').textContent='Odśwież grę';$('#play').disabled=false;$('#play').onclick=()=>location.reload() })
 </script></body></html>
