@@ -418,8 +418,8 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 .offer.golden .art,#catalog .golden .art{position:relative}
 .golden .art:after{animation-duration:3.3s}
 #catalog .type{color:#ffc86b;font-style:normal}
-#catalog .legendary,.legendary.offer,.card.legendary,.unit.legendary{border-color:#ff8a2c;outline:2px solid #ff9a2c}
-#catalog .golden,.golden.offer,.card.golden,.unit.golden{border-color:#fff9af;outline:2px solid gold}
+
+
 #catalog .copy{min-width:0;overflow-wrap:anywhere}
 .card.cid17 .tag{font-size:13rem}
 .card:is(.cid16,.cid17,.cid18) .desc{font-size:14rem;padding-inline:9rem}
@@ -609,18 +609,13 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 .scriptLine{top:75%;font-size:13px;padding:.4em .8em;max-width:73vw}
 }
 @media(prefers-reduced-motion:reduce){#clash *,#replies{animation:none!important;transition:none!important}}
-#cardDetails,.spellShow,.spellImpact{position:fixed;pointer-events:none;z-index:910;font:700 14px/1.26 var(--body);text-align:center;color:#fff4d6;text-shadow:none}
-#cardDetails{display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 16px);filter:drop-shadow(0 6px 12px #100304b5)}
-#cardDetails section,.spellShow article{position:relative;box-sizing:border-box;width:min(192px,44vw);flex:none;padding:6px;border-radius:16px;background:linear-gradient(115deg,#fff1af,#a56220 39%,#ffca65 72%,#85380d);box-shadow:0 0 0 3px #371307,inset 0 0 0 1px #ffefaa;color:#361506;overflow:hidden}
-#cardDetails .art,.spellShow .art{position:relative;display:block;width:100%;height:min(145px,22svh,38vw);border-radius:11px 11px 0 0;box-shadow:inset 0 0 0 2px #411407}
-#cardDetails .readCost,.spellShow .readCost{position:absolute;display:grid;place-items:center;left:8px;top:8px;width:32px;height:32px;background:radial-gradient(at 36% 20%,#42d1ff,#1766ba 60%,#092753);color:white;border-radius:50%;border:2px solid #ffdc80;font:bold 20px Georgia;text-shadow:0 1px 3px #031237;box-shadow:0 2px 6px #160903}
-#cardDetails h4,.spellShow strong{display:block;position:relative;background:linear-gradient(#6f3017,#34130a);color:#fff3c9;font:bold 17px/1.05 Georgia,serif;padding:7px 4px;margin:-3px -3px 0;border-radius:5px;border:1px solid #f6bc5e;text-wrap:balance}
-#cardDetails p,.spellShow p{background:radial-gradient(ellipse at top,#fff4d4,#f8cf8c);font:700 14px/1.22 var(--body);margin:0;padding:9px 5px;text-wrap:balance;color:#431e0c}
-#cardDetails p.off{text-decoration:line-through;color:#805b42}
-#cardDetails footer,.spellShow footer{display:block;background:#36170d;color:#ffdd91;padding:6px 4px;border-radius:0 0 10px 10px;font-size:15px}
-#cardDetails aside{display:grid;gap:5px;width:min(187px,44vw);text-align:left}
-#cardDetails aside div{padding:9px 11px;border:1px solid #e8ab57;box-shadow:inset 0 0 0 2px #30120b;background:linear-gradient(145deg,#502b1a,#24100c);border-radius:10px;font-size:13px;font-weight:600;line-height:1.28}
-#cardDetails aside strong{display:block;color:#ffce6b;font:bold 16px Georgia,serif;margin-bottom:4px}
+.spellShow,.spellImpact{position:fixed;pointer-events:none;z-index:910;font:700 14px/1.26 var(--body);text-align:center;color:#fff4d6;text-shadow:none}
+.spellShow article{position:relative;box-sizing:border-box;width:min(192px,44vw);flex:none;padding:6px;border-radius:16px;background:linear-gradient(115deg,#fff1af,#a56220 39%,#ffca65 72%,#85380d);box-shadow:0 0 0 3px #371307,inset 0 0 0 1px #ffefaa;color:#361506;overflow:hidden}
+.spellShow .art{position:relative;display:block;width:100%;height:min(145px,22svh,38vw);border-radius:11px 11px 0 0;box-shadow:inset 0 0 0 2px #411407}
+.spellShow .readCost{position:absolute;display:grid;place-items:center;left:8px;top:8px;width:32px;height:32px;background:radial-gradient(at 36% 20%,#42d1ff,#1766ba 60%,#092753);color:white;border-radius:50%;border:2px solid #ffdc80;font:bold 20px Georgia;text-shadow:0 1px 3px #031237;box-shadow:0 2px 6px #160903}
+.spellShow strong{display:block;position:relative;background:linear-gradient(#6f3017,#34130a);color:#fff3c9;font:bold 17px/1.05 Georgia,serif;padding:7px 4px;margin:-3px -3px 0;border-radius:5px;border:1px solid #f6bc5e;text-wrap:balance}
+.spellShow p{background:radial-gradient(ellipse at top,#fff4d4,#f8cf8c);font:700 14px/1.22 var(--body);margin:0;padding:9px 5px;text-wrap:balance;color:#431e0c}
+.spellShow footer{display:block;background:#36170d;color:#ffdd91;padding:6px 4px;border-radius:0 0 10px 10px;font-size:15px}
 .spellShow{inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,hsl(var(--h) 95% 43%/.25),#1706073d 58%,transparent);perspective:700px}
 .spellShow article{width:min(222px,61vw,48svh);box-shadow:0 0 0 3px #271105,0 0 16px hsl(var(--h) 94% 63%),0 0 66px hsl(var(--h) 90% 50%/.7),0 12px 50px #170502}
 .spellShow article header{display:block;position:static;transform:none;width:auto;height:auto;text-transform:uppercase;letter-spacing:1.1px;font:bold 12px/1.25 var(--body);padding:6px 0}
@@ -632,7 +627,7 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 .spellBolt{position:absolute;left:calc(50% - 14px);top:calc(50% - 14px);width:28px;height:28px;background:#fff8ce;border-radius:50%;opacity:0;box-shadow:0 0 10px 5px white,0 0 19px 13px hsl(var(--h) 100% 58%),0 0 42px 25px hsl(var(--h) 100% 54%/.6)}
 .spellImpact{transform:translate(-50%,-50%);white-space:nowrap;padding:7px 14px;border:2px solid hsl(var(--h) 95% 72%);border-radius:24px;color:hsl(var(--h) 100% 82%);font-size:clamp(15px,2vw,22px);background:#1b0908;box-shadow:0 3px 10px #180305,0 0 16px hsl(var(--h) 88% 40%);animation:spellRise .98s ease-out both}
 @keyframes spellRise{0%{scale:.72;opacity:0}15%{scale:1.12;opacity:1}32%{scale:1}76%{opacity:1}100%{opacity:0;translate:0 -36px}}
-@media(max-height:460px),(max-width:370px){#cardDetails .art,.spellShow .art{height:18svh}#cardDetails p,.spellShow p,#cardDetails aside div{padding:5px;font-size:12px}#cardDetails h4,#cardDetails aside strong,.spellShow strong{font-size:14px}#cardDetails footer,.spellShow footer{padding:3px;font-size:13px}}
+@media(max-height:460px),(max-width:370px){.spellShow .art{height:18svh}.spellShow p{padding:5px;font-size:12px}.spellShow strong{font-size:14px}.spellShow footer{padding:3px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){.spellImpact{animation:none}}
 .spellShow .spellBolt{display:grid;place-items:center;color:hsl(var(--h) 95% 27%);font:900 25px/1 Georgia,serif}
 .spellDraw{position:fixed;left:-24px;top:-34px;display:grid;place-items:center;width:48px;height:68px;border:2px solid #ffdc84;border-radius:7px;background:radial-gradient(#9c341e,#411609);box-shadow:0 2px 6px #170305,0 0 15px #65cffa;pointer-events:none;z-index:907}
@@ -934,7 +929,121 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 #forge .claim{flex-wrap:wrap}
 @media(min-width:650px){#forge #loot.itLoot article{width:min(43%,245px,44svh)}}
 @media(max-width:415px){.packTabs button{gap:4px;padding:4px 6px}.packTabs .art{width:26px;height:30px}}
-@media(max-height:650px){#forge.itShop #foil .itFoil{width:min(21svh,51vw)}#forge #foil .art{width:min(26svh,48vw)}}</style>
+@media(max-height:650px){#forge.itShop #foil .itFoil{width:min(21svh,51vw)}#forge #foil .art{width:min(26svh,48vw)}}
+/* The metal edge communicates rarity. A gold finish is independent. */
+.framed.common{--edge:#dec496;--light:#fff1c7;--mid:#b18b5d;--deep:#5b3522;--ink:#30160e}
+.framed.rare{--edge:#62d3ff;--light:#dbfaff;--mid:#138ad7;--deep:#154883;--ink:#082446}
+.framed.epic{--edge:#dea1ff;--light:#ffefff;--mid:#a146fa;--deep:#631b9e;--ink:#330d51}
+.framed.legendary{--edge:#ffb33a;--light:#fff5ab;--mid:#ff7008;--deep:#a52c08;--ink:#521604}
+.framed{--metal:linear-gradient(133deg,var(--mid) 0%,var(--light) 17%,var(--mid) 29%,var(--deep) 46%,var(--edge) 62%,var(--light) 75%,var(--mid) 82%,var(--deep));--enamel:linear-gradient(180deg,var(--deep),var(--ink))}
+.card.framed,.unit.framed,.spellShow article.framed{background:var(--metal)}
+.card.framed .tag,.offer.framed strong,.spellShow .framed strong{background:var(--enamel);border-color:var(--edge);color:#fff9e6}
+.card.framed .art,.unit.framed .art{border-color:var(--ink);box-shadow:0 0 0 1.6rem var(--light),inset 0 0 8rem #13060080}
+.card.framed:not(.common){box-shadow:0 0 0 2rem var(--edge),0 0 0 5rem #1c0804,0 6rem 17rem 1rem #170403db,inset 0 0 0 2rem var(--light)}
+.unit.framed .tag{border-top-color:var(--edge)}
+.card.framed:not(.common)::before,.offer.framed:not(.common)::before,.unit.framed:not(.common)::before{
+ content:"";position:absolute;z-index:2;pointer-events:none;left:50%;top:-5rem;transform:translateX(-50%);width:38rem;height:22rem;
+ background:conic-gradient(from 25deg,var(--light),var(--mid) 16%,var(--deep) 30%,var(--edge) 50%,var(--light) 63%,var(--mid) 85%,var(--light));
+ clip-path:polygon(0 26%,29% 26%,50% 0,71% 26%,100% 26%,50% 100%)}
+.offer.framed:not(.common)::before{width:37px;height:20px;top:-7px}
+.unit.framed:not(.common)::before{width:29rem;height:17rem;top:-4rem}
+.unit.cid31.framed::before{display:none}
+.framed.epic:is(.card,.offer,.unit)::before{clip-path:polygon(0 0,34% 26%,50% 0,66% 26%,100% 0,78% 70%,50% 100%,22% 70%)}
+.framed.legendary:is(.card,.offer,.unit)::before{width:36%;height:13%;top:-7%;background:var(--metal);clip-path:polygon(0 16%,33% 42%,50% 0,67% 42%,100% 16%,81% 84%,50% 100%,19% 84%)}
+.card.framed.legendary .tag{box-shadow:0 0 0 2rem #4d1503,0 0 12rem #ff7804,inset 0 0 6rem #ffa50b}
+.framed.golden:is(.unit,.card,.offer)>.art:before{content:'★';position:absolute;top:3%;right:4%;color:#fff4ab;background:#673409;border:1px solid #ffd144;text-shadow:0 1px 3px #241002;border-radius:50%;width:1.28em;line-height:1.28;text-align:center;font-size:19rem;pointer-events:none}
+.framed.golden.offer>.art:before{font-size:17px}
+.framed.golden.unit>.art:before{top:43%;font-size:16rem}
+#catalog article.framed,.offer.framed,.poolGrid article.framed:not([hidden]){border-color:var(--edge)}
+#catalog article.framed:not(.common),.poolGrid article.framed:not(.common):not([hidden]){box-shadow:inset 0 0 0 2px var(--deep);background:linear-gradient(105deg,var(--ink),#250d08 80%)}
+#catalog article.framed .art,.poolGrid article.framed .art{box-shadow:0 0 0 2px var(--edge)}
+#catalog .copy .rarityName{font:inherit;color:var(--edge)}
+#catalog article.framed.used .quantity span{color:#fff1a7;text-decoration:underline}
+.offer.framed[aria-pressed=true]{border-color:#ff7048}
+.framed:focus-visible,#lobbyExtras button:focus-visible{outline:3px solid white;outline-offset:3px}
+#hand .card.preview{transform:translate(calc(var(--i)*var(--step)),-23rem);outline:3px solid #fff4ad;outline-offset:2px;z-index:15}
+@media(max-width:680px){#loot .offer.framed:before{left:28%}}
+/* One reading surface, independent of the scale of the game board. */
+#cardDetails{position:fixed;pointer-events:none;z-index:910;width:min(410px,100vw - 20px);max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--edge) #26130b;background:linear-gradient(#2c140d,#1f0e0a) padding-box,var(--metal) border-box;border:3px solid transparent;border-radius:17px;box-shadow:0 0 0 2px #1e0e0b,0 12px 32px #110302b3;color:#ffefcf;text-shadow:none;text-align:left;font:600 16px/1.35 var(--body);overflow-wrap:anywhere}
+#cardDetails.pinned{pointer-events:auto}
+@media(any-pointer:coarse){#cardDetails.scrollable{pointer-events:auto;touch-action:pan-y}}
+#cardDetails .readHead{display:flex;gap:12px;align-items:center;padding:12px;background:linear-gradient(110deg,var(--ink),#1d0d08)}
+#cardDetails .readHead .art{position:relative;display:block;width:25%;flex:none;aspect-ratio:1;border-radius:11px;border:2px solid var(--edge);box-shadow:0 3px 8px #0006}
+#cardDetails .readHead>div{flex:1;min-width:0}
+#cardDetails h4{font:bold clamp(20px,2.1vw,24px)/1.07 Georgia,serif;color:#fff4d6;margin:4px 0 10px;text-wrap:balance}
+#cardDetails .readKind{font:bold 14px/1.15 var(--body);color:var(--edge)}
+#cardDetails .readStats{display:flex;flex-wrap:wrap;gap:5px 13px;font-size:14px;align-items:baseline;color:#fff4d6}
+#cardDetails .readStats span{white-space:nowrap}
+#cardDetails .readStats b{font-size:18px;color:#81dfff}
+#cardDetails .readStats span:nth-child(2) b{color:#ffd05c}
+#cardDetails .readStats span:nth-child(3) b{color:#ff9e92}
+#cardDetails p{margin:0;padding:13px 15px;font:700 17px/1.33 var(--body);color:#32180b;background:linear-gradient(110deg,#ffefc9,#f4d293)}
+#cardDetails p.off{text-decoration:line-through;color:#634331}
+#cardDetails aside{padding:0 15px;font-size:16px}
+#cardDetails aside div{padding:9px 0}
+#cardDetails aside div+div{border-top:1px solid #825938}
+#cardDetails aside strong{color:var(--edge);margin-right:.5em;font:bold 17px Georgia,serif}
+#cardDetails .readHint{background:#ffde87;color:#351909;text-align:center;font-size:15px;padding:8px 10px}
+@media(max-height:460px),(max-width:360px){
+ #cardDetails .readHead{gap:9px;padding:8px 10px}
+ #cardDetails .readStats{gap:0 8px;font-size:13px}
+ #cardDetails .readStats b{font-size:16px}
+ #cardDetails .readHead .art{width:19%}
+ #cardDetails h4{font-size:18px;margin:2px 0 5px}
+ #cardDetails p{font-size:16px;padding:8px 11px}
+ #cardDetails aside div{padding:6px 0;line-height:1.22}
+ #cardDetails aside{padding:0 11px}
+}
+@media(max-width:260px){#cardDetails .readHead .art{display:none}}
+/* Three account shortcuts share the same dimensions, type and brass trim. */
+#lobby.menu #lobbyExtras{--tile:clamp(170px,26vmin,240px);--rim:clamp(7px,1.1vmin,11px);display:grid;grid-template-columns:var(--tile) var(--tile);row-gap:12px;align-items:stretch}
+#lobbyExtras #packages{grid-column:2;grid-row:1}
+#lobbyExtras #passLink{position:relative;inset:auto;grid-column:1;grid-row:2}
+#lobby.menu #lobbyExtras>button{width:100%;min-width:0;display:flex;align-items:center;gap:8px;min-height:clamp(50px,7.8vmin,76px);padding:5px var(--rim) 5px 5px;font:bold clamp(14px,2.1vmin,20px)/1.12 Georgia,serif;color:#fff4d8;text-shadow:0 2px 2px #210c05;border-radius:13px;border:2px solid #e6b964;background:linear-gradient(180deg,#66371e,#341409 89%);box-shadow:inset 0 0 0 2px #351709,inset 0 5px 8px #fbb76430,0 3px 0 #210c05,0 6px 12px #16050499}
+#lobby.menu #lobbyExtras>button:hover{filter:brightness(1.18)}
+#lobby.menu #lobbyExtras>button:active{translate:0 1px}
+#lobby.menu #lobbyExtras>button>.art{display:block;width:clamp(35px,5.6vmin,53px);height:auto;aspect-ratio:1;border:1px solid #ffd282;border-radius:9px;box-shadow:0 0 0 1px #351709}
+#lobby.menu #lobbyExtras>button>span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lobby.menu #lobbyExtras strong{max-width:none;overflow:hidden;text-overflow:ellipsis}
+#lobby.menu #lobbyExtras #playerMenu strong{font-size:.94em}
+#lobby.menu #lobbyExtras small{font:bold clamp(12px,1.6vmin,15px)/1.1 var(--body);margin:0 0 3px;color:#ffdc91;text-overflow:ellipsis;overflow:hidden}
+#lobby.menu #packages b{margin-left:auto;flex:none;font-size:.92em}
+#lobby.menu #panel{flex-shrink:0}
+#lobby.menu #panel #builder{min-height:36px;flex-shrink:0}
+.unknownRival{position:absolute;inset:4.7%;border-radius:50%;box-shadow:0 0 0 .25vmin #ffdf97,inset 0 0 2vmin #12050b;border:.42vmin solid #38190c;overflow:hidden;display:grid;place-items:center;background:repeating-conic-gradient(#ffbd5522 0deg,transparent 4deg 15deg),radial-gradient(#9d4227,#502020 56%,#1d0e17 75%)}
+.unknownRival svg{position:absolute;width:100%;height:100%;inset:0}
+.unknownRival b{position:absolute;top:51%;left:50%;transform:translate(-50%,-50%) rotate(-7deg);color:#ffdc78;text-shadow:0 .04em 0 #c3681d,0 .07em 0 #321502,0 0 .2em #ffaf2b55;font:bold 13vmin/1 Georgia,serif}
+@media(max-aspect-ratio:1/1),(max-width:680px) and (min-height:510px){
+ #lobby.menu #lobbyExtras{position:static;inset:auto;width:min(94vw,740px);margin:0 0 1vh;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,1.3vw,12px);flex:none}
+ #lobbyExtras #packages,#lobbyExtras #passLink{grid-column:auto;grid-row:auto}
+ #lobby.menu #lobbyExtras>button{gap:5px;padding:5px 6px;min-height:53px;font-size:clamp(13px,2.6vw,18px)}
+ #lobby.menu #lobbyExtras>button>.art{width:clamp(29px,6.3vw,48px)}
+ #lobby.menu #lobbyExtras small{font-size:clamp(11px,2vw,14px)}
+ .unknownRival b{font-size:17vmin}
+}
+@media(max-width:515px) and (max-aspect-ratio:1/1){
+ #lobby.menu #lobbyExtras>button{justify-content:center;text-align:center;padding:5px 3px;border-radius:10px}
+ #lobby.menu #lobbyExtras>button>.art{display:none}
+ #lobby.menu #packages b{margin:0 0 0 4px}
+}
+@media(max-width:290px){
+ #lobby.menu #lobbyExtras{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #lobby.menu #lobbyExtras #playerMenu{grid-column:span 2}
+ #lobby.menu #lobbyExtras>button{min-height:42px}
+ #lobby.menu .brand,#lobby.menu .medals,#lobby.menu .lobbyTools{flex-shrink:0}
+ #lobby.menu #panel button{width:90vw;white-space:normal}
+}
+@media(min-aspect-ratio:1001/1000) and (max-height:510px){
+ #lobby.menu #lobbyExtras{--tile:min(23vw,166px);row-gap:7px}
+ #lobby.menu #lobbyExtras>button{font-size:13px;gap:5px;min-height:43px;padding:4px 7px}
+ #lobby.menu #lobbyExtras>button>.art{width:32px}
+ #lobby.menu #lobbyExtras small{font-size:11px}
+}
+@media(min-aspect-ratio:1001/1000) and (max-width:600px){
+ #lobby.menu #lobbyExtras>button>.art{display:none}
+ #lobby.menu #lobbyExtras>button{justify-content:center;text-align:center;padding-inline:2px}
+ #lobby.menu #packages b{margin-left:0}
+}</style>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
@@ -968,7 +1077,7 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 <div id="hand"></div>
 <div id="notice" role="status"></div><div id="tip"></div>
 </main><section id="lobby" aria-label="Menu główne">
- <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.13</b></div>
+ <div class="brand"><div class="sign"><svg><use href="#doner"/></svg><strong>KEBAB<span>SZTOŁN</span></strong></div><b>ALPHA &nbsp; 0.14</b></div>
  <div class="medals">
   <div class="med" id="leftChef"></div>
   <div class="versus">VS</div>
@@ -980,7 +1089,8 @@ header{left:16rem}h1{font-size:46rem}nav{gap:20rem}nav button{width:70rem;height
 </section>
 <button id="clock" title="Czas na ruch"></button>
 <dialog id="box"><button id="close" aria-label="Zamknij">×</button><div id="content"></div></dialog>
-<template id="rules"><h2>Jak grać?</h2><h3>Paczka IT</h3><p>Otwórz „Paczki”, wybierz „IT” i kliknij „Otwórz za darmo”. Pierwsza paczka każdego profilu zawiera RTX 1650 Rafenkosa. Druga daje drugą kopię i złoty wariant. Kupisz ją za 100 monet lub odbierzesz kodem na paczkę IT. Obie serie mają oddzielne zapasy, podgląd zawartości i historię ostatniego otwarcia.</p>
+<template id="rules"><h2>Jak grać?</h2><h3>Ramki i podgląd kart</h3><p>Brązowa ramka oznacza kartę zwykłą, niebieska rzadką, fioletowa epicką, a pomarańczowa z koroną legendarną. Gwiazdka oznacza złoty wariant. Najedź na kartę lub przytrzymaj ją na ekranie dotykowym, aby zobaczyć szczegóły. Na telefonie dotknij karty w ręce raz, żeby ją obejrzeć, i drugi raz, żeby ją zagrać.</p>
+<h3>Paczka IT</h3><p>Otwórz „Paczki”, wybierz „IT” i kliknij „Otwórz za darmo”. Pierwsza paczka każdego profilu zawiera RTX 1650 Rafenkosa. Druga daje drugą kopię i złoty wariant. Kupisz ją za 100 monet lub odbierzesz kodem na paczkę IT. Obie serie mają oddzielne zapasy, podgląd zawartości i historię ostatniego otwarcia.</p>
 <h3>RTX 1650 Rafenkosa</h3><p>Stronnik 5/4 za 3 energii. Po wystawieniu ma dwie pełne tury swojego właściciela, nawet jeśli nie atakuje. Potem rozpada się niezależnie od zdrowia. Na karcie widać pozostały czas. Awaria Kosela zatrzymuje licznik, wyciszenie usuwa efekt rozpadu. Po powrocie na rękę i ponownym wystawieniu odliczanie zaczyna się od nowa.</p>
 <h3>Neo z kochanką</h3><p>Za 4 energii wybierz Mię 3/1 i Neo 1/5 albo Kochanków 5/6. Rozdzielenie wymaga dwóch miejsc. Przy każdym ataku Kochankowie mają 25% szans na rozkojarzenie. Tracą wtedy atak i obie strony unikają obrażeń. Wyciszenie usuwa tę cechę. Po powrocie na rękę para znów może wybrać formę. Mia i Neo wracają osobno i kosztują po 2 energii.</p>
 <h3>Kosel Pogromca</h3><p>Legenda 6/6 za 7 energii. W chwili zagrania wyłącza wszystkich innych stronników obecnych na stole do końca najbliższej tury rywala. Nie atakują, nie kontrują i nie korzystają ze zdolności. Obrońcy przestają chronić, Spuchlito traci odporność, a głodny Kalgon czeka na kolejny aktywny początek swojej tury. Karty z ręki, nowi stronnicy i moce bohaterów działają normalnie.</p>
@@ -1696,7 +1806,7 @@ function render(){
  let side=p.id?'enemy':'own',length=p.board.length,gaps=Array(Math.max(0,5-length)).fill('<div class="slot"></div>');
  let pieces=p.board.map(u=>{
  let c=cards[u.id],state=!p.id&&turn===0&&!ended?(u.ready?' ready':' tired'):'';
- return '<button aria-label="'+c.name+', atak '+u.atk+', zdrowie '+u.hp+'" data-key="'+u.key+'" class="unit'+skin(u.id,u.gilded||p.gold?.includes(sourceCard(u.id)))+(u.offlineUntil?' offlineUnit':u.hungry?' hungry':'')+(u.silenced?' silenced':'')+state+extra(u)+'">'+art(u.id,p.looks||[])+gpuTimer(u)+(u.rushBonus?'<span class="kongTime">⚡ +'+u.rushBonus+'</span>':'')+'<span class="tag">'+c.short+'</span>'+stat('hit',u.atk)+stat('heart',u.hp)+(u.silenced?'<i class="muted" title="Wyciszenie">×</i>':'')+(guardsHero(u)?'<i class="shield">'+icon('shield')+'</i>':'')+(u.offlineUntil?'<i class="gridOff">BRAK SIECI</i>':!u.ready&&turn===p.id?'<i class="zz">zᶻ</i>':'')+'</button>'
+ return '<button aria-label="'+(p.id?'Rywal, ':'Ty, ')+c.name+', '+rarity(u.id)+', atak '+u.atk+', zdrowie '+u.hp+(guardsHero(u)?', obrońca':'')+(u.offlineUntil?', brak sieci':u.silenced?', wyciszenie':'')+(!p.id&&!turn?(u.ready?', gotowy':', czeka'):'')+'" data-key="'+u.key+'" class="unit'+skin(u.id,u.gilded||p.gold?.includes(sourceCard(u.id)))+(u.offlineUntil?' offlineUnit':u.hungry?' hungry':'')+(u.silenced?' silenced':'')+state+extra(u)+'">'+art(u.id,p.looks||[])+gpuTimer(u)+(u.rushBonus?'<span class="kongTime">⚡ +'+u.rushBonus+'</span>':'')+'<span class="tag">'+c.short+'</span>'+stat('hit',u.atk)+stat('heart',u.hp)+(u.silenced?'<i class="muted" title="Wyciszenie">×</i>':'')+(guardsHero(u)?'<i class="shield">'+icon('shield')+'</i>':'')+(u.offlineUntil?'<i class="gridOff">BRAK SIECI</i>':!u.ready&&turn===p.id?'<i class="zz">zᶻ</i>':'')+'</button>'
  }).join('');
  let gap=gaps[0]||'';
  let row='<div class="row '+side+'">'+gap.repeat(Math.floor(gaps.length/2))+pieces+gap.repeat(Math.floor(gaps.length/2))+'</div>';
@@ -1709,7 +1819,7 @@ function render(){
  let hand=P[0].hand;
  $('#hand').innerHTML=hand.map((id,i)=>{
  let c=cards[id],cls=c.atk?'':' spell';
- return '<button class="card'+skin(id,P[0].gold?.includes(sourceCard(id)))+cls+(sel?.idx===i?' chosen':'')+(valid(P[0],id)?' dim':'')+'" style="'+fan(i,hand.length)+';--step:'+Math.min(182,900/hand.length)+'rem" data-idx="'+i+'">'+art(id,P[0].looks)+'<span class="desc">'+handText(c)+'</span><span class="tag">'+c.name+'</span>'+stat('gem',c.cost)+(c.atk?stat('hit',c.atk)+stat('heart',c.hp):'')+'</button>'
+ return '<button aria-label="'+handLabel(c)+'" class="card'+skin(id,P[0].gold?.includes(sourceCard(id)))+cls+(sel?.idx===i?' chosen':'')+(valid(P[0],id)?' dim':'')+'" style="'+fan(i,hand.length)+';--step:'+Math.min(182,900/hand.length)+'rem" data-idx="'+i+'">'+art(id,P[0].looks)+'<span class="desc">'+handText(c)+'</span><span class="tag">'+c.name+'</span>'+stat('gem',c.cost)+(c.atk?stat('hit',c.atk)+stat('heart',c.hp):'')+'</button>'
  }).join('');
  $('#turn small').textContent=(online&&!evolution?'1V1 • ':'')+'TURA '+round;
  let end=$('#end');end.disabled=!!turn||ended;end.textContent=ended?'Koniec gry':turn?'Ruch rywala':'Koniec tury';end.classList.toggle('go',!ended&&!turn&&!canMove(P[0]))
@@ -1779,7 +1889,7 @@ function deckView(id){
  return n?'<div class="entry">'+art(c.id)+'<div><b>'+n+' × '+c.name+'</b> · koszt '+c.cost+'<small>'+(c.atk?c.atk+'/'+c.hp+' · ':'')+c.desc+'</small></div></div>':''
  }).join(''))+historyHTML())
 }
-function cancel(){if(preview){preview.classList.remove('preview');preview=null;tell()}if(sel){sel=null;tell();render()}}
+function cancel(){if(preview){hideDetails();preview.classList.remove('preview');preview=null;tell()}if(sel){sel=null;tell();render()}}
 function hints(el){
  if(el.dataset.power!==undefined)return powerHint(P[+el.dataset.power]);
  if(el.dataset.info==='mana')return ['Energia','Wydajesz ją na karty i moc bohatera. Odnawia się na początku tury.'];
@@ -1835,8 +1945,8 @@ $('#stage').onclick=e=>{
  idx=+idx;let id=p.hand[idx];
  if(sel?.idx===idx)return cancel();
  if((e.pointerType==='touch'||matchMedia('(hover:none)').matches)&&!preview&&e.detail){
- cancel();preview=el;el.classList.add('preview');
- tell(valid(p,id)||'Dotknij ponownie, aby zagrać',0);return
+ cancel();preview=$('#hand [data-idx="'+idx+'"]');if(!preview)return;
+ preview.classList.add('preview');inspectCard(preview,true);return
  }
  cancel();let reason=valid(p,id);if(reason)return tell(reason);
  if(id===PAIR)return pickCouple(p,idx);
@@ -2032,7 +2142,20 @@ function openHand(confirmed,fresh){
 let profile=null,userKey='',revision=0,localOnly=location.protocol==='file:',volatileKey=false;
 const vaultKey='ks-v3-profile',forge=dialogNode('forge'),cabinet=dialogNode('cabinet');
 const owned=id=>profile?availableCopies(profile,id):id<16||hasNewCard(id)||isTech(id)?2:id>=20&&kebabCard(id)?cardLimit(id):0;
-const skin=(id,gold)=>' cid'+id+(legendary(id)?' legendary':'')+(gold?' golden':'');
+// Presentation only. Pack rewards and deck limits stay in the shared rules.
+const tierName={common:'Zwykła',rare:'Rzadka',epic:'Epicka',legendary:'Legendarna'};
+function tierFor(id){
+ const k=sourceCard(id);
+ if(legendary(k))return 'legendary';
+ if([9,10,22,PAIR].includes(k))return 'epic';
+ if([3,6,7,8,12,14,15,17,18,20,23,24,RTX].includes(k))return 'rare';
+ return 'common'
+}
+const rarity=id=>tierName[tierFor(id)];
+const skin=(id,gold)=>' cid'+id+' framed '+tierFor(id)+(gold?' golden':'');
+function handLabel(c){
+ return c.name+', '+rarity(c.id)+', koszt '+c.cost+' energii'+(c.atk?', atak '+c.atk+', zdrowie '+c.hp:', zaklęcie')+'. '+c.desc
+}
 function handText(c){
  if(c.id===RTX)return 'Rozpada się po 2 pełnych turach gracza.';
  if(c.id===PAIR)return 'Mia 3/1 i Neo 1/5 lub para 5/6. Para traci 25% ataków.';
@@ -2043,7 +2166,7 @@ function handText(c){
  return c.id===16?'Za turę zjada kebaby ze stołu i obu rąk.':c.id===17?'Usuń Kalgona lub cofnij wroga na rękę.':c.desc
 }
 function cardLabel(c){
- return '<i class="type">'+(!owned(c.id)?(isTech(c.id)?'🔒 Paczka IT · ':'🔒 W paczce · '):'')+(profile?.gold.includes(c.id)?'★ ':'')+(legendary(c.id)?'Legendarna · ':isKebab(c.id)?'Kebab · ':isTech(c.id)?'Sprzęt IT · ':c.id===PAIR?'Stronnik · ':c.id>=20?'Zaklęcie · ':c.id>=17?'Kontra · ':'')+(c.id>16&&owned(c.id)===1?'1 kopia · ':'')+'</i>'
+ return '<i class="type">'+(!owned(c.id)?(isTech(c.id)?'🔒 Paczka IT · ':'🔒 W paczce · '):'')+(profile?.gold.includes(c.id)?'★ ':'')+'<b class="rarityName">'+rarity(c.id)+'</b> · '+(legendary(c.id)?'':isKebab(c.id)?'Kebab · ':isTech(c.id)?'Sprzęt IT · ':c.id===PAIR?'Stronnik · ':c.id>=20?'Zaklęcie · ':c.id>=17?'Kontra · ':'')+(c.id>16&&owned(c.id)===1?'1 kopia · ':'')+'</i>'
 }
 function freshKey(){return Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString(16).padStart(2,'0')).join('')}
 function remember(){
@@ -2098,6 +2221,8 @@ function lobbyTools(){
  const row=document.createElement('div');row.id='lobbyExtras';
  row.innerHTML='<button id="playerMenu">'+art(profile.avatar)+'<span><small>Mój profil</small><strong></strong></span></button><button id="packages">'+atlasArt(19)+'<span><small class="cash">'+money(profile.coins)+'</small>Paczki</span><b>'+(profile.packs+profile.it.packs)+'</b></button>';
  row.querySelector('strong').textContent=profile.name;
+ row.querySelector('#playerMenu').title=profile.name;
+ row.querySelector('#packages').setAttribute('aria-label','Paczki kart, liczba paczek '+(profile.packs+profile.it.packs)+', monety '+profile.coins);
  row.querySelector('#packages').insertAdjacentHTML('beforebegin','<button id="passLink">'+winterTile(11)+'<span><small>'+(profile.winter?'Poziom '+winterLevel(profile)+' / 12':'Sezon 1')+'</small>Battle Pass</span></button>');
  row.querySelector('#passLink').onclick=()=>openWinter();
  lobby.prepend(row);
@@ -2186,7 +2311,7 @@ function showLoot(animate){
  forge.className=animate?'rewards dealing':'rewards';forge.scrollTop=0;
  forge.innerHTML=`<h2>${animate?'Nowe karty!':'Ostatnia paczka'}</h2><p>Karty są już w twojej kolekcji.</p>
  <div id="loot" class="${techSelected?'itLoot':''}">${stock.lastPack.map(({id,gold},i)=>{
- let c=cards[id];return `<article data-loot-id="${id}" class="offer${skin(id,gold)}" style="--delay:${animate?i*310:0}ms">${art(id)}<b class="cost">${c.cost}</b><strong>${c.name}</strong><i>${gold?'★ Złoty wariant':isTech(id)?'IT · Stronnik':legendary(id)?'★ Legendarna':id===17?'Zaklęcie · Kontra':'Postać · Kontra'}</i><small>${hasNewCard(id)?compactSpell(c):c.desc}</small><span>${c.atk?'<b>★ '+c.atk+'</b><b>♥ '+c.hp+'</b>':'Zaklęcie'}</span></article>`
+ let c=cards[id];return `<article data-loot-id="${id}" class="offer${skin(id,gold)}" style="--delay:${animate?i*310:0}ms">${art(id)}<b class="cost">${c.cost}</b><strong>${c.name}</strong><i>${rarity(id)+(gold?' · ★ Złota':'')}</i><small>${hasNewCard(id)?compactSpell(c):c.desc}</small><span>${c.atk?'<b>★ '+c.atk+'</b><b>♥ '+c.hp+'</b>':'Zaklęcie'}</span></article>`
  }).join('')}</div>
  <div class="claim"><button class="alt" id="donePack">Menu</button><button class="alt" id="editPack">Moje talie</button><button class="cta" id="againPack">${stock.packs?'Kolejna paczka':'Wróć do paczek'}</button></div>`;
  $('#donePack').onclick=()=>forge.close();$('#editPack').onclick=()=>{forge.close();editDecks()};
@@ -2200,7 +2325,10 @@ function saveTicket(id){
  ticket=id;
  try{if(id)sessionStorage.setItem(storageKey,(evolution?'e:':'')+id);else sessionStorage.removeItem(storageKey)}catch{}
 }
-function chefs(id=profile?.hero??practiceHero,rival=(id+1)%4){$('#leftChef').innerHTML=heroArt(id);$('#rightChef').innerHTML=heroArt(rival,[])}
+function chefs(id=profile?.hero??practiceHero){
+ $('#leftChef').innerHTML=heroArt(id);
+ $('#rightChef').innerHTML='<div class="unknownRival" role="img" aria-label="Przeciwnik jeszcze nieznany"><svg viewBox="0 0 160 160" aria-hidden="true"><path d="M10 133Q13 112 46 106L59 100L58 89L43 78L35 53L51 24L80 12L109 24L125 53L117 78L102 89L101 100L114 106Q147 112 150 133L128 162H32Z" fill="#28141b" stroke="#b86939" stroke-width="3"/><path d="M44 76L47 53L80 28L113 53L116 76L101 104L80 118L59 104Z" fill="#130f19" stroke="#774533" stroke-width="3"/><path d="M19 143L47 120L78 139L113 120L141 143M35 105L80 127L125 105" fill="none" stroke="#925537" stroke-width="3"/><path d="M19 67L25 78L19 89L13 78ZM141 67L147 78L141 89L135 78Z" fill="#ffcd75"/></svg><b aria-hidden="true">?</b></div>'
+}
 function screen(which){
  hideDetails();
  mode=which;
@@ -2689,8 +2817,9 @@ const details=document.createElement('aside');
 details.id='cardDetails';details.setAttribute('role','tooltip');
 let inspected=null,inspectTimer,held=null;
 const readable='.unit[data-key],#hand [data-idx],[data-item],[data-pick],[data-loot-id]';
-const explainGuard='Blokuje ataki na pozostałe cele i wrogie zaklęcia wymierzone w bohatera. Spuchlito pozostaje odporny na celowane zaklęcia.';
-function hideDetails(){
+const explainGuard='Chroni bohatera przed atakami i celowanymi zaklęciami. Dopóki jest na stole, rywal może atakować tylko Obrońców.';
+function hideDetails(e){
+ if(e?.target instanceof Node&&details.contains(e.target))return;
  clearTimeout(inspectTimer);
  inspected?.removeAttribute('aria-describedby');
  inspected=null;details.remove()
@@ -2705,7 +2834,7 @@ function cardFacts(c,u){
  if(c.id===PAIR)add('Wybór','Rozdzielenie wymaga dwóch wolnych miejsc na stole.');
  if(c.id===LOVERS||c.id===PAIR)add('Rozkojarzenie','Kochankowie tracą próbę ataku. Żadna ze stron nie otrzymuje obrażeń.');
  if(c.id===KOSEL)add('Awaria sieci','Wyłączeni stronnicy obu graczy nie atakują, nie kontrują i tracą zdolności. Nowe karty z ręki działają normalnie.');
- if(c.guard)add('Obrońca',explainGuard);
+ if(c.guard&&c.desc!=='Obrońca')add('Obrońca',explainGuard);
  if(c.fast)add('Szarża','Może zaatakować już w turze, w której trafia na stół.');
  if([3,7,10,18].includes(c.id))add('Po zagraniu','Efekt działa raz, gdy wystawiasz kartę z ręki.');
  if(c.id===DRIVER)add('Mam w dupie wszystko','Żaden gracz nie może wskazać go czarem ani mocą. Możesz go zaatakować. Działają też efekty obszarowe, np. Deszcz jajek.');
@@ -2726,38 +2855,56 @@ function cardFacts(c,u){
  if(u&&(u.atk!==c.atk||u.max!==c.hp))add('Podstawowe statystyki',c.atk+' ataku i '+c.hp+' zdrowia przed wzmocnieniami.');
  return facts.join('')
 }
-function inspectCard(el){
+function inspectCard(el,pinned=false){
  if(casting||!el?.isConnected||!replies.hidden)return;
  const d=el.dataset,u=d.key?find(d.key):null;
  const c=cards[u?.id??d.item??d.lootId??P?.[0].hand[d.idx??d.pick]];
  if(!c||!c.cost)return;
  hideDetails();inspected=el;
  el.setAttribute('aria-describedby',details.id);
- const notes=cardFacts(c,u);
- details.innerHTML='<section>'+art(c.id,u?P[u.owner].looks||[]:profile?.looks)+'<b class="readCost">'+c.cost+'</b><h4>'+c.name+'</h4><p'+(u?.silenced||u?.offlineUntil?' class="off"':'')+'>'+c.desc+'</p><footer>'+(c.atk?'⚔ '+(u?.atk??c.atk)+' &nbsp; ♥ '+(u?u.hp+' / '+u.max:c.hp):'Zaklęcie')+'</footer></section>'+(notes?'<aside>'+notes+'</aside>':'');
+ const notes=cardFacts(c,u),gold=el.classList.contains('golden');
+ const cost=c.cost,hp=u?u.hp+' / '+u.max:c.hp;
+ const type=c.atk?(isTech(c.id)?'Sprzęt IT':isKebab(c.id)?'Kebab':'Stronnik'):'Zaklęcie';
+ const owner=u?(u.owner?'Rywal':'Ty')+' · ':'';
+ const state=u?.offlineUntil?'Brak sieci':u?.silenced?'Wyciszenie':'';
+ const hint=pinned?(valid(P[0],c.id)||'Dotknij tej samej karty, aby zagrać'):'';
+ details.className='framed '+tierFor(c.id)+(pinned?' pinned':'');
+ details.innerHTML='<div class="readHead">'+art(c.id,u?P[u.owner].looks||[]:profile?.looks)+
+  '<div><div class="readKind">'+owner+rarity(c.id)+' · '+type+(gold?' · ★ Złota':'')+'</div><h4>'+c.name+'</h4>'+
+  '<div class="readStats"><span>Energia <b>'+cost+'</b></span>'+
+  (c.atk?'<span>Atak <b>'+(u?.atk??c.atk)+'</b></span><span>Zdrowie <b>'+hp+'</b></span>':'')+'</div></div></div>'+
+  '<p'+(state?' class="off"':'')+'>'+(!state&&c.guard&&c.desc==='Obrońca'?'<strong>Obrońca.</strong> '+explainGuard:c.desc)+'</p>'+
+  (notes?'<aside>'+notes+'</aside>':'')+(hint?'<div class="readHint">'+hint+'</div>':'');
  const host=el.closest('dialog')||document.body;
  host.append(details);
- const r=el.getBoundingClientRect(),w=details.offsetWidth,h=details.offsetHeight;
- const gap=12,mid=r.left+r.width/2;
- let x=mid<innerWidth/2?r.right+gap:r.left-gap-w,y=r.top+(r.height-h)/2;
- if(x<8||x+w>innerWidth-8){
- x=mid-w/2;
- y=r.top>innerHeight-r.bottom?r.top-gap-h:r.bottom+gap
- }
- details.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';
- details.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px'
+ const r=el.getBoundingClientRect(),margin=10,gap=14;
+ const sideRoom=Math.max(innerWidth-r.right,r.left)-gap-margin;
+ const beside=sideRoom>=345;
+ details.style.maxWidth=beside&&d.idx===undefined?Math.min(410,sideRoom)+'px':'';
+ if(d.idx!==undefined&&beside&&r.top<=details.offsetHeight+margin+gap+18)details.style.maxWidth=Math.min(410,sideRoom)+'px';
+ details.scrollTop=0;
+ details.classList.toggle('scrollable',details.scrollHeight>details.clientHeight);
+ const w=details.offsetWidth,h=details.offsetHeight;
+ let x=(r.left+r.right-w)/2,y=r.top>innerHeight-r.bottom?r.top-h-gap:r.bottom+gap;
+ if(d.idx!==undefined&&r.top>h+margin+gap+18)y=r.top-h-gap-18;
+ else if(beside){
+  x=r.left>innerWidth-r.right?r.left-w-gap:r.right+gap;
+  y=r.top+(r.height-h)/2
+ }else if(pinned)y=r.top-h-gap-16;
+ details.style.left=Math.max(margin,Math.min(x,innerWidth-w-margin))+'px';
+ details.style.top=Math.max(margin,Math.min(y,innerHeight-h-margin))+'px'
 }
 function planInspect(el,delay){
  hideDetails();
  if(el)inspectTimer=setTimeout(()=>inspectCard(el),delay)
 }
 document.addEventListener('pointerover',e=>{
- if(e.pointerType==='touch')return;
+ if(e.pointerType==='touch'||preview)return;
  const el=e.target.closest(readable);
  if(el&&!el.contains(e.relatedTarget))planInspect(el,sel?440:240)
 });
 document.addEventListener('pointerout',e=>{
- if(e.pointerType==='touch')return;
+ if(e.pointerType==='touch'||preview)return;
  const el=e.target.closest(readable);
  if(el&&!el.contains(e.relatedTarget))hideDetails()
 });
@@ -2765,8 +2912,14 @@ document.addEventListener('focusin',e=>{
  if(e.target.matches(':focus-visible'))planInspect(e.target.closest(readable),200)
 });
 document.addEventListener('focusout',hideDetails);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')hideDetails()});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')hideDetails();
+ if(inspected&&details.classList.contains('scrollable')&&['PageUp','PageDown'].includes(e.key)){
+  e.preventDefault();details.scrollTop+=(e.key==='PageUp'?-1:1)*details.clientHeight*.8
+ }
+});
 document.addEventListener('pointerdown',e=>{
+ if(details.contains(e.target))return;
  hideDetails();held=null;
  const el=e.target.closest(readable);
  if(e.pointerType!=='touch'||!el)return;
@@ -2774,6 +2927,7 @@ document.addEventListener('pointerdown',e=>{
 },true);
 document.addEventListener('pointerup',e=>{if(e.pointerType==='touch')clearTimeout(inspectTimer)},true);
 document.addEventListener('click',e=>{
+ if(details.contains(e.target)){if(preview)cancel();else hideDetails();return}
  if(held&&held.contains(e.target)){e.stopImmediatePropagation();e.preventDefault();held=null;return}
  hideDetails()
 },true);
@@ -2841,7 +2995,7 @@ async function castVisual(x,speed){
  sheet.className='spellShow effect'+x.id;sheet.setAttribute('role','status');
  sheet.style.setProperty('--h',hue);
  const target=x.id===20?'Wrodzy stronnicy':x.id===24?'Wszyscy stronnicy':x.id===22?outcome(x)+(x.bonus===2?' i upicie':''):x.unit!=null?cards[x.unit].name:x.hero!=null?heroes[x.hero].name:x.side?'Ręka rywala':'Twoja ręka';
- sheet.innerHTML='<article><header>'+(x.side?'Zaklęcie rywala':'Twoje zaklęcie')+'</header>'+art(x.id,P[x.side].looks||[])+'<b class="readCost">'+c.cost+'</b><strong>'+c.name+'</strong><p>'+c.desc+'</p><footer>➜ '+target+'</footer></article><i class="spellBolt"></i>';
+ sheet.innerHTML='<article class="framed '+tierFor(x.id)+'"><header>'+(x.side?'Zaklęcie rywala':'Twoje zaklęcie')+'</header>'+art(x.id,P[x.side].looks||[])+'<b class="readCost">'+c.cost+'</b><strong>'+c.name+'</strong><p>'+c.desc+'</p><footer>➜ '+target+'</footer></article><i class="spellBolt"></i>';
  document.body.append(sheet);
  try{
  const face=sheet.firstChild,bolt=sheet.lastChild;
@@ -3726,9 +3880,9 @@ function showPool(){
  <div class="poolGrid">${list.map(c=>{
   const id=c.id,gold=profile.gold.includes(id);
   const state=it&&count?'Kopia i ★ złota':fixed.includes(id)?'Gwarantowana kopia':gold?'★ Złota w kolekcji':!count?'★ Od drugiej paczki':count===pool.length?'★ Gwarantowana złota':'★ Do wylosowania';
-  return `<article data-missing="${missing(c)}">
+  return `<article class="${skin(id,gold)}" data-loot-id="${id}" data-missing="${missing(c)}">
   ${art(id,[])}<div><b>${c.name}</b>
-  <small>${legendary(id)?'Legendarna · ':''}${c.cost} energii · ${c.atk?c.atk+'/'+c.hp:'Zaklęcie'}</small>${it?'<small>'+c.desc+'</small>':''}
+  <small>${rarity(id)} · ${c.cost} energii · ${c.atk?c.atk+'/'+c.hp:'Zaklęcie'}</small>${it?'<small>'+c.desc+'</small>':''}
   <span>Kopie ${owned(id)}/${cardLimit(id)} · <em class="${gold?'gotGold':fixed.includes(id)?'fixedLoot':''}">${state}</em></span></div></article>`
  }).join('')}</div>
  <p hidden id="fullPool">Masz już wszystkie kopie i złote warianty.</p>`;
