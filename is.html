@@ -358,6 +358,23 @@ const pivots=[
 ];
 const tops=[5,255,509,760,1011],boots=[245,500,751,1001,1248];
 const cuts=[44,283,520,743,966,1223];
+// Assemble the rear walk once at atlas resolution. Mirror only below the belt.
+const rearWalk=new Map();
+function rearFrame(frame,flip){
+ const key=frame*2+Number(flip);
+ if(!rearWalk.has(key)){
+  const c=document.createElement('canvas'),g=c.getContext('2d');
+  c.width=160;c.height=boots[4]-tops[4]+2;
+  const belt=164;
+  g.save();
+  if(flip){g.translate(c.width,0);g.scale(-1,1)}
+  g.drawImage(strip,pivots[4][frame]-80,tops[4]+belt,160,c.height-belt,0,belt,160,c.height-belt);
+  g.restore();
+  g.drawImage(strip,pivots[4][0]-80,tops[4],160,belt,0,0,160,belt);
+  rearWalk.set(key,c)
+ }
+ return rearWalk.get(key)
+}
 function drawHot(g,x,feet,height,facing,motion,elapsed){
  if(!strip.naturalWidth){g.drawImage(hero,x-height/2,feet-height,height,height);return}
  let direction=(Math.round(facing)%8+8)%8;
@@ -380,6 +397,11 @@ function drawHot(g,x,feet,height,facing,motion,elapsed){
    const recoil=Math.sin(Math.PI*Math.min(1,elapsed/.25));
    shift=-Math.sin(row*Math.PI/4)*height*.055*recoil;
    lift=Math.cos(row*Math.PI/4)*height*.028*recoil
+ }
+ if(row===4&&motion==='walk'){
+   const pose=rearFrame(frame,flip),width=height*pose.width/pose.height;
+   g.drawImage(pose,x-width/2,Math.round(feet-height-lift),width,height);
+   return
  }
  let sx=cuts[frame],sy=tops[row],w=cuts[frame+1]-sx,h=boots[row]-sy+2;
  let zoom=height/h;
@@ -463,6 +485,7 @@ function showShot(g,dir,phase){
  }
  g.restore()
 }
+
 
 
 function createGame(){
