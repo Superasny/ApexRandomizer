@@ -372,33 +372,111 @@ const poses=[
  [1154,1374,125,348,562,777,1016]
 ];
 const bounds=[8,239,455,687,903,1134];
-function actor(g,art,x,feet,height,heading,mode,time){
+// Each entry describes one view: the lower contour of the costume and the
+// two boot cutouts [source left, top, right, bottom, hip x, hip y].
+// Keep hands, weapons, cloaks and shields attached to the torso.
+const joints={
+ alchemist:[
+  [[55,221,94,217,96,201,133,204,171,201,172,218,206,222],[87,200,132,245,113,203],[136,200,181,245,155,203]],
+  [[280,225,323,223,327,200,370,203,400,200,401,216,429,216],[324,200,365,245,346,202],[367,200,414,244,385,202]],
+  [[500,218,550,216,555,200,610,204,647,207],[550,203,610,245,572,202],[550,203,610,245,572,202]],
+  [[710,218,756,220,785,208,797,201,823,203,839,206],[755,208,789,245,772,212],[786,201,837,245,803,202]],
+  [[935,207,978,213,1010,219,1056,213,1089,207],[963,209,1005,245,985,215],[1021,209,1064,245,1039,215]]
+ ],
+ whiskers:[
+  [[48,704,66,703,99,661,103,645,133,650,157,646,164,668,196,670],[97,646,132,709,116,648],[133,646,178,709,145,648]],
+  [[273,705,294,703,332,656,337,643,371,648,387,645,392,668,422,667],[362,648,399,706,379,648],[331,646,367,709,350,648]],
+  [[515,638,540,650,547,661,584,701,595,693,560,651,566,644,594,650,628,646],[363,648,400,706,569,648],[363,648,400,706,565,648]],
+  [[733,660,764,655,768,643,799,648,810,661,853,700,865,690,822,648,832,638],[799,649,828,708,795,648],[331,646,367,709,779,648]],
+  [[954,668,988,665,990,644,1017,648,1041,646,1048,661,1080,702,1096,698,1075,647],[980,647,1016,709,1000,648],[1018,647,1054,709,1032,648]]
+ ],
+ guard:[
+  [[27,1129,87,1127,91,1105,132,1109,158,1107,179,1127,213,1132,235,1110],[80,1106,127,1151,106,1107],[134,1106,178,1151,151,1107]],
+  [[253,1125,310,1124,315,1105,364,1108,393,1106,409,1128,445,1125],[363,1106,407,1151,382,1107],[313,1106,358,1151,336,1107]],
+  [[486,1127,530,1128,533,1104,608,1108,626,1129,657,1124],[543,1106,605,1151,568,1107],[543,1106,605,1151,568,1107]],
+  [[690,1122,735,1123,779,1123,790,1106,824,1107,848,1124,875,1115],[789,1106,843,1152,807,1107],[750,1117,792,1151,773,1121]],
+  [[909,1108,944,1115,971,1117,1013,1125,1050,1122,1092,1114],[961,1116,1007,1151,984,1120],[1021,1117,1067,1151,1040,1120]]
+ ]
+};
+const movement={
+ alchemist:{stride:19,lift:10,roll:.037,drive:15,peak:.34},
+ whiskers:{stride:33,lift:19,roll:.062,drive:26,peak:.29},
+ guard:{stride:17,lift:9,roll:.055,drive:21,peak:.43}
+};
+const rigCache=new Map();
+function makeRig(art,view){
+ const key=art+view;
+ if(rigCache.has(key))return rigCache.get(key);
+ const [edge,...legs]=joints[art][view],row=people[art].row;
+ const [top,bottom,...centers]=poses[row],left=bounds[view],width=bounds[view+1]-left;
+ const torso=document.createElement('canvas');torso.width=width;torso.height=bottom-top;
+ const c=torso.getContext('2d');c.translate(-left,-top);
+ c.beginPath();c.moveTo(left,top);c.lineTo(left,edge[1]);
+ for(let i=0;i<edge.length;i+=2)c.lineTo(edge[i],edge[i+1]);
+ c.lineTo(left+width,edge.at(-1));c.lineTo(left+width,top);c.closePath();c.clip();
+ c.drawImage(trio,0,0);
+ const rig={torso,legs,top,bottom,center:centers[view],left,hip:(legs[0][5]+legs[1][5])/2};
+ rigCache.set(key,rig);return rig
+}
+function ease01(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
+function actor(g,art,x,feet,height,heading,mode,time,weight=1){
  if(art==='hot'){drawHot(g,x,feet,height,heading,mode,time);return}
- const spec=people[art],dir=wrap8(Math.round(heading)),view=Math.min(dir,8-dir);
- const walk=mode==='walk',attack=mode==='attack',phase=walk?time%1:0;
- const step=phase*2%1,foot=Math.sin(step*Math.PI);
- const stride=attack||(walk&&step>.23&&step<.78);
- const [top,bottom,...centers]=poses[spec.row+Number(stride)];
- const left=bounds[view],width=bounds[view+1]-left,h=bottom-top,k=height/h;
- const swing=walk?Math.sin(phase*Math.PI*2):0;
- const lunge=attack?Math.sin(Math.PI*Math.min(time/.33,1)):0;
- const breath=!walk&&!attack&&!reduce?Math.sin(time*3.4):0;
- const a=view*Math.PI/4;
- g.save();g.translate(x,feet);
- if(dir>4)g.scale(-1,1);
- g.translate((swing*.017+lunge*.12*Math.sin(a))*height,(lunge*.07*Math.cos(a)-foot*.03-breath*.006)*height);
- g.rotate(.034*swing+.009*breath+.095*lunge*Math.sin(a));
- const dx=(left-centers[view])*k;
- if(stride&&walk&&(view===0||view===4)&&phase>=.5){
-   // Keep the flask, sword and shield on the same side during both steps.
-   const waist=Math.floor(h*.72);
-   g.save();g.scale(-1,1);
-   g.drawImage(trio,left,top+waist-1,width,h-waist+1,dx,(waist-1-h)*k,width*k,(h-waist+1)*k);
-   g.restore();
-   g.drawImage(trio,left,top,width,waist,dx,-height,width*k,waist*k)
- }else g.drawImage(trio,left,top,width,h,dx,-height,width*k,height);
+ const spec=people[art],style=movement[art],dir=wrap8(Math.round(heading)),view=Math.min(dir,8-dir);
+ const r=makeRig(art,view),h=r.bottom-r.top,scale=height/h;
+ const side=Math.sin(view*Math.PI/4),face=Math.cos(view*Math.PI/4);
+ const moving=mode==='walk',attack=mode==='attack';
+ const phase=moving?time*Math.PI*2:0;
+ const sway=moving?Math.sin(phase)*weight:0;
+ const rise=sway*sway;
+ const breath=!moving&&!attack&&!reduce?Math.sin(3.35*time):0;
+ const p=attack?Math.min(time/.33,1):0;
+ const strike=ease01(p/style.peak)*(1-ease01((p-style.peak)/(1-style.peak)));
+ const pitch=attack?Math.sin(p*Math.PI*2)*.025:0;
+ const bob=-(moving?(art==='whiskers'?6:3.2)*rise:1.55*breath);
+ const shift=sway*(3.6-side*1.7);
+ const lean=(moving?style.roll*Math.sin(phase-.24)*weight:.009*breath)+side*(.064*strike+pitch);
+ g.save();g.translate(x,feet);g.scale(dir>4?-scale:scale,scale);
+ g.translate(side*style.drive*strike,face*strike*7);
+ // Ease into the extended attack pose and recover at the original scale.
+ const extension=attack?ease01(p/.22)*(1-ease01((p-.67)/.33)):0;
+ if(extension<1){
+ g.save();g.globalAlpha*=1-extension;
+ // Draw the far boot first. A half-sine swing clears the floor on the
+ // return stroke, while the other foot remains in contact with the ground.
+ for(let i=0;i<2;i++){
+  const [sx,sy,ex,ey,hx,hy]=r.legs[i],q=phase+i*Math.PI;
+  const reach=moving?Math.cos(q)*weight:0,up=moving?Math.max(0,Math.sin(q))*weight:0;
+  const forward=side*reach*style.stride;
+  const lift=style.lift*up*up;
+  const ankle=ey-sy;
+  const angle=-Math.atan2(forward,ankle)+sway*.029;
+  g.save();
+  g.translate(hx-r.center+shift*.55,hy-r.bottom);
+  g.rotate(angle*.76);
+  // Upper leg and boot bend at the knee, never mirror the costume.
+  const knee=ankle*.4;
+  const w=ex-sx;
+  g.drawImage(trio,sx,sy,w,knee+3,-w/2,-6,w,knee+10);
+  g.translate(0,knee);
+  g.rotate((angle*.24)+side*up*.33);
+  g.drawImage(trio,sx,sy+knee,w,ankle-knee,-w/2,-lift-2,w,ankle-knee+2);
+  g.restore()
+ }
+ g.save();g.translate(shift,r.hip-r.bottom+bob);g.rotate(lean);
+ g.drawImage(r.torso,r.left-r.center,r.top-r.hip);
+ g.restore();g.restore()
+ }
+ if(extension>0){
+  const [sy,ey,...centers]=poses[spec.row+1],sx=bounds[view],width=bounds[view+1]-sx;
+  const zoom=h/(ey-sy);
+  g.globalAlpha*=extension;
+  g.rotate(lean*.75);
+  g.drawImage(trio,sx,sy,width,ey-sy,(sx-centers[view])*zoom,-h,width*zoom,h)
+ }
  g.restore()
 }
+
+
 function initPeople(){
  for(const art of Object.keys(people)){
   const c=document.createElement('canvas');c.width=c.height=224;
@@ -580,12 +658,13 @@ function animateHot(o,target,attacking,dt){
   if(!attacking)a.cycle=(a.cycle+dt*(people[o.d.art]?.pace??1.16)*(o.slow>0?.6:1))%1
  }
  a.aligned=Math.abs(delta)<.46;
- a.walking=!attacking
+ a.walking=!attacking;
+ if(people[o.d.art])a.weight=clamp((a.weight??0)+dt*(attacking?-10:8),0,1);
 }
 function hotPose(o,x,footing,size){
  const a=o.anim;
  const motion=a.recoil>0?'attack':a.walking?'walk':'idle';
- actor(ctx,o.d.art,x,footing+size*.055,size*.9,a.heading,motion,a.recoil>0?.33-a.recoil:a.walking?a.cycle:a.breath)
+ actor(ctx,o.d.art,x,footing+size*.055,size*.9,a.heading,motion,a.recoil>0?.33-a.recoil:a.walking?a.cycle:a.breath,a.weight??1)
 }
 
 
@@ -618,7 +697,7 @@ function drawDemo(dt){
  let phase=d.age%1.25,attacking=d.mode==='attack'&&phase<.36;
  g.clearRect(0,0,460,412);
  g.beginPath();g.ellipse(230,374,143,25,0,0,Math.PI*2);g.fillStyle='#180e3655';g.fill();
- actor(g,d.art,230,379,352,d.dir,attacking?'attack':d.mode==='walk'?'walk':'idle',attacking?phase:d.age*(people[d.art]?.pace??1.16));
+ actor(g,d.art,230,379,352,d.dir,attacking?'attack':d.mode==='walk'?'walk':'idle',attacking?phase:d.age*(people[d.art]?.pace??1.16),ease01(d.age/.13));
  if(attacking&&d.art==='hot')showShot(g,d.dir,phase);
 }
 
