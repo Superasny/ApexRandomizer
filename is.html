@@ -189,6 +189,25 @@ h1{top:10%;width:min(46vw,85vh);transform:translateX(-50%) rotate(-3deg);filter:
 }
 @media(min-height:521px) and (max-height:675px) and (min-aspect-ratio:6/5){.actions{top:45%;gap:14px}#play{height:9vh}}
 
+.turntable{flex:0 0 46%;min-width:0;width:100%;text-align:center}
+.stage{display:flex;align-items:center;justify-content:center;position:relative}
+.entry.hot .stage canvas{width:85%;max-width:250px;touch-action:pan-y;cursor:grab}
+.stage button{border:1px solid #ffc95e99;color:#fff4af;background:#241541ad;border-radius:50%;width:35px;height:35px;display:grid;place-items:center;position:absolute;top:44%}
+.stage .prev{left:0}.stage .nextDir{right:0}
+.modes{display:flex;align-items:center;gap:4px;padding:4px;background:#100e34aa;border-radius:12px}
+.modes button{font:800 14px Arial,sans-serif;flex:1;padding:9px 2px;color:#dfedff;border-radius:9px}
+.modes [aria-pressed=true]{background:linear-gradient(#fff082,#ffba22);box-shadow:0 2px #c46c17;color:#471717}
+.autoTurn{display:inline-flex;align-items:center;gap:7px;margin:6px auto 0;color:#d9ebff;font-size:13px;padding:6px}
+.autoTurn:before{content:'';display:block;width:28px;height:16px;border-radius:12px;background:radial-gradient(circle at 8px 8px,#fff 5px,transparent 6px),#15113a}
+.autoTurn[aria-pressed=true]:before{background:radial-gradient(circle at 20px 8px,#fff 5px,transparent 6px),#159bea}
+@media(max-width:600px){
+ .entry.hot{flex-direction:column;text-align:center;gap:4px;padding:10px 12px;background:radial-gradient(ellipse at 50% 20%,#b86a31,#392554 46%,#19153e)}
+ .entry.hot .stage canvas{max-width:min(235px,26dvh)}
+ .entry.hot small{font-size:.92em}
+ .turntable{flex:auto}
+}
+
+
 </style></head>
 <body>
 <div id="scene"><canvas id="stars"></canvas></div>
@@ -310,7 +329,7 @@ function modal(title,body,buttons,closable=false,book=false){
  if(closable){let close=document.createElement('button');close.className='key close';close.setAttribute('aria-label','Zamknij');close.innerHTML=icon('close');close.onclick=dismiss;box.append(close)}
  veil.hidden=false;box.scrollTop=0;box.querySelector('button').focus({preventScroll:true})
 }
-function dismiss(){veil.hidden=true;previousFocus?.focus({preventScroll:true})}
+function dismiss(){demo=null;veil.hidden=true;previousFocus?.focus({preventScroll:true})}
 veil.onclick=e=>{if(e.target===veil&&state==='menu')dismiss()};
 $('#help').onclick=()=>modal('Zasady','<ol class="rules"><li>Bronisz <b>niebieskiego serwera</b> na dole areny. Zniszcz jedną z dwóch czerwonych wież, a potem rdzeń bota.</li><li>Wybierz kartę i dotknij jednej z dwóch tras. Możesz też przeciągnąć kartę. Jednostki walczą same, a zaklęcia obejmują całą trasę.</li><li>Żółta liczba to koszt energii. W ostatnich 30 sekundach energia wraca dwa razy szybciej.</li><li>Po 2 minutach wygrywa strona z większą sumą zdrowia rdzenia i wież.</li><li>Na klawiaturze wybierz kartę klawiszami <b>1–4</b> i trasę strzałką. <b>Esc</b> wstrzymuje grę.</li></ol>',[['Rozumiem',dismiss]],true);
 function portrait(d){
@@ -323,9 +342,129 @@ function portrait(d){
 }
 $('#cards').onclick=()=>{
  modal('Karty','<div class="library"></div>',[['Wróć',dismiss]],true,true);
- for(let d of [data[8],...data.slice(0,8)]){let n=document.createElement('div');n.className='entry '+d.art;n.innerHTML='<div><b>'+d.name+'</b> <em>'+icon('bolt')+d.cost+'</em><small>'+d.desc+'</small>'+(d.hp?'<small>Życie '+d.hp+' • Atak '+d.dmg+'</small>':'')+'</div>';n.prepend(portrait(d));$('.library').append(n)}
+ for(let d of [data[8],...data.slice(0,8)]){let n=document.createElement('div');n.className='entry '+d.art;n.innerHTML='<div><b>'+d.name+'</b> <em>'+icon('bolt')+d.cost+'</em><small>'+d.desc+'</small>'+(d.hp?'<small>Życie '+d.hp+' • Atak '+d.dmg+'</small>':'')+'</div>';if(d.art==='hot')attachDemo(n);else n.prepend(portrait(d));$('.library').append(n)}
 };
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+// Direction 0 faces the viewer, 2 faces right, 4 faces away.
+const strip=new Image();
+strip.src='/is-hotdog-v1.webp';
+const stripReady=strip.decode().then(()=>true).catch(()=>false);
+const pivots=[
+ [163,400,631,864,1091],
+ [160,399,629,862,1090],
+ [151,390,615,851,1084],
+ [151,393,618,852,1083],
+ [156,392,624,858,1086]
+];
+const tops=[5,255,509,760,1011],boots=[245,500,751,1001,1248];
+const cuts=[44,283,520,743,966,1223];
+function drawHot(g,x,feet,height,facing,motion,elapsed){
+ if(!strip.naturalWidth){g.drawImage(hero,x-height/2,feet-height,height,height);return}
+ let direction=(Math.round(facing)%8+8)%8;
+ let row=Math.min(direction,8-direction),flip=direction>4;
+ let frame=0,lift=0,shift=0;
+ if(motion==='walk'){
+  const cycle=elapsed%1;
+  let step=cycle*2%1;
+  // Alternate support feet for the front and back views.
+  if(row===0||row===4){
+    flip=cycle>=.5;
+    frame=step<.24?0:step<.62?2:1;
+    if(row===4&&frame===2)flip=!flip
+  }else{
+    frame=step<.23?0:step<.56?2:cycle<.5?1:3
+  }
+  lift=Math.sin(step*Math.PI)*height*.026;
+ }else if(motion==='attack'){
+   frame=4;
+   const recoil=Math.sin(Math.PI*Math.min(1,elapsed/.25));
+   shift=-Math.sin(row*Math.PI/4)*height*.055*recoil;
+   lift=Math.cos(row*Math.PI/4)*height*.028*recoil
+ }
+ let sx=cuts[frame],sy=tops[row],w=cuts[frame+1]-sx,h=boots[row]-sy+2;
+ let zoom=height/h;
+ g.save();g.translate(x,feet-lift);if(flip)g.scale(-1,1);
+ g.drawImage(strip,sx,sy,w,h,(sx-pivots[row][frame])*zoom+shift,-height,w*zoom,height);
+ g.restore()
+}
+const wrap8=n=>((n%8)+8)%8;
+function animateHot(o,target,attacking,dt){
+ let a=o.anim;
+ if(!a)return;
+ a.recoil=Math.max(0,a.recoil-dt);
+ const [x,y]=pos(o.x,yOf(o)),[tx,ty]=pos(target.x,yOf(target));
+ let desired;
+ if(attacking)desired=Math.atan2(tx-x,ty-y)*4/Math.PI;
+ else{
+  // Face the tangent of the path, including the arrival on the lane.
+  let dir=o.side?-1:1;
+  let next={...o,x:o.x+dir*1.5};
+  let [nx,ny]=pos(next.x,yOf(next));
+  desired=Math.atan2(nx-x,ny-y)*4/Math.PI
+ }
+ let delta=wrap8(desired-a.heading+4)-4;
+ if(a.recoil<=0){
+  a.heading=wrap8(a.heading+clamp(delta,-13*dt,13*dt));
+  if(!attacking)a.cycle=(a.cycle+dt*1.16)%1
+ }
+ a.walking=!attacking;
+}
+function hotPose(o,x,footing,size){
+ const a=o.anim;
+ const motion=a.recoil>0?'attack':a.walking?'walk':'idle';
+ drawHot(ctx,x,footing+size*.055,size*.9,a.heading,motion,a.recoil>0?.33-a.recoil:a.cycle)
+}
+let demo=null;
+function attachDemo(n){
+ n.insertAdjacentHTML('afterbegin','<div class="turntable"><div class="stage"><button class="prev" aria-label="Obróć w lewo">'+icon('left')+'</button><canvas aria-label="Animowany Hot Dog" width="460" height="412"></canvas><button class="nextDir" aria-label="Obróć w prawo">'+icon('right')+'</button></div><div class="modes"><button data-mode="idle">Postój</button><button data-mode="walk">Marsz</button><button data-mode="attack">Atak</button></div><button class="autoTurn">Autoobrót</button></div>');
+ let c=n.querySelector('canvas'),g=c.getContext('2d');
+ let d=demo={mode:reduce?'idle':'walk',dir:1,auto:!reduce,age:0,turn:0,ctx:g};
+ function sync(){
+  n.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===d.mode)));
+  n.querySelector('.autoTurn').setAttribute('aria-pressed',String(d.auto))
+ }
+ const rotate=step=>{d.auto=false;d.dir=wrap8(d.dir+step);sync()};
+ n.querySelector('.prev').onclick=()=>rotate(-1);
+ n.querySelector('.nextDir').onclick=()=>rotate(1);
+ n.querySelector('.autoTurn').onclick=()=>{d.auto=!d.auto;d.turn=0;sync()};
+ n.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{d.mode=b.dataset.mode;d.age=0;sync()});
+ let origin=null;
+ c.onpointerdown=e=>{origin=e.clientX;c.setPointerCapture(e.pointerId)};
+ c.onpointermove=e=>{if(origin==null)return;let step=Math.trunc((e.clientX-origin)/25);if(step){rotate(step);origin+=step*25}};
+ c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>origin=null;
+ sync();drawDemo(0)
+}
+function drawDemo(dt){
+ const d=demo,g=d.ctx;
+ d.age+=dt;
+ if(d.auto&&(d.turn+=dt)>=1.25){d.turn-=1.25;d.dir=wrap8(d.dir+1)}
+ let phase=d.age%1.25,attacking=d.mode==='attack'&&phase<.36;
+ g.clearRect(0,0,460,412);
+ g.beginPath();g.ellipse(230,374,143,25,0,0,Math.PI*2);g.fillStyle='#180e3655';g.fill();
+ drawHot(g,230,379,352,d.dir,attacking?'attack':d.mode==='walk'?'walk':'idle',attacking?phase:d.age*1.16);
+ if(attacking)showShot(g,d.dir,phase);
+}
+
+
+// Point where the stream leaves the attack frame, relative to the feet.
+function nozzle(dir){
+ const view=wrap8(Math.round(dir)),row=Math.min(view,8-view);
+ return [[.4,.43,.475,.41,0][row]*(view>4?-1:1),[-.67,-.73,-.69,-.74,-.86][row]]
+}
+function showShot(g,dir,phase){
+ if(phase>.27)return;
+ let [sx,sy]=nozzle(dir),a=dir*Math.PI/4;
+ g.save();g.translate(230+sx*352,379+sy*352);g.globalAlpha=Math.max(0,1-phase/.27);
+ for(let i=0;i<9;i++){
+ let t=phase*5,angle=a+Math.sin(i*1.72)*.66;
+ let length=15+t*(34+(i%4)*19);
+ g.beginPath();g.arc(Math.sin(angle)*length,Math.cos(angle)*length,4+i%4,0,Math.PI*2);
+ g.fillStyle=i%2?'#ffbf04':'#fff696';g.fill()
+ }
+ g.restore()
+}
+
+
 function createGame(){
  const sides=[0,1].map(side=>{
  const building=(lane,hp,x)=>({side,lane,hp,max:hp,x:side?1000-x:x,cool:0,freeze:0,flash:0,building:true});
@@ -354,10 +493,10 @@ function building(side,lane){let p=game.sides[side];return p.walls[lane].hp?p.wa
 function yOf(o){
  if(o.lane<0)return 250;
  let laneY=o.lane?365:135;
- return 250+(laneY-250)*clamp((Math.min(o.x,1000-o.x)-60)/115,0,1)+(o.offset||0)
+ return 250+(laneY-250)*clamp((Math.min(o.x,1000-o.x)-60)/115,0,1)+(o.offset||0)+(o.anim?(o.lane?-1:1)*32*clamp((272-(o.side?1000-o.x:o.x))/34,0,1):0)
 }
 function effect(kind,obj,color,duration=.35,target=null){
- game.effects.push({kind,x:obj.x,y:yOf(obj),color,duration,life:duration,tx:target?.x,ty:target&&yOf(target)})
+ game.effects.push({kind,facing:obj.anim?.heading,x:obj.x,y:yOf(obj),color,duration,life:duration,tx:target?.x,ty:target&&yOf(target)})
 }
 function hit(o,dmg){
  o.hp=Math.max(0,o.hp-dmg);o.flash=.11;
@@ -381,6 +520,7 @@ function cast(side,index,lane){
  for(let i=0;i<(d.count||1);i++){
  let x=238+i*17;
  let u={x:side?1000-x:x,side,lane,d,hp:d.hp,max:d.hp,cool:.14,freeze:0,flash:0,offset:d.count?(i-1)*25:Math.round(Math.random()*28-14)};
+ if(d.art==='hot')u.anim={heading:side?4:0,walking:true,cycle:0,recoil:0};
  game.units.push(u);effect('burst',u,palette[side][3],.24)
  }
  sound(side?210:390,.14,'square',side?150:710)
@@ -405,7 +545,9 @@ function bot(){
 function shoot(a,b,damage,cool){
  a.cool=cool;
  if(a.d?.art==='hot'){
-   effect('mustard',a,'#ffec3c',.19,b);hit(b,damage);
+   a.anim.heading=wrap8(Math.atan2((yOf(b)-yOf(a))*W/500,(a.x-b.x)*.938)*4/Math.PI);
+   a.anim.recoil=.33;
+   effect('mustard',a,'#ffec3c',.23,b);hit(b,damage);
    for(let u of game.units)if(u!==b&&u.hp&&u.side!==a.side&&u.lane===a.lane&&Math.abs(u.x-b.x)<=70){
      hit(u,30);effect('burst',u,'#ffd13a',.26)
    }
@@ -435,7 +577,9 @@ function tick(dt){
  if(u.side===o.side||u.lane!==o.lane||!u.hp)continue;
  let delta=(u.x-o.x)*dir;if(delta>=-25&&Math.abs(delta)<dist){dist=Math.abs(delta);enemy=u}
  }
- if(dist<=o.d.range+(enemy.building?25:0)){
+ const inRange=dist<=o.d.range+(enemy.building?25:0);
+ if(o.anim)animateHot(o,enemy,inRange,dt);
+ if(inRange){
  if(o.cool<=0)shoot(o,enemy,o.d.dmg,o.d.rate)
  }else o.x+=dir*dt*o.d.speed;
  }
@@ -539,11 +683,11 @@ function renderUnit(o){
  oval(x,footing,size*.445,size*.123,o.side?'#870c26':'#063792');
  oval(x,footing-2,size*.425,size*.101,team);
  oval(x,footing-2,size*.342,size*.076,'#183055a8');
- ctx.save();ctx.translate(x,y+bob);
- if((o.side&&kind!=='bot'&&!o.building)||(o.building&&x>330))ctx.scale(-1,1);
+ ctx.save();if(!o.anim)ctx.translate(x,y+bob);
+ if(!o.anim&&((o.side&&kind!=='bot'&&!o.building)||(o.building&&x>330)))ctx.scale(-1,1);
  if(o.freeze>0)ctx.filter='saturate(.4) brightness(1.2)';
  else if(o.flash>0)ctx.filter='brightness(1.7)';
- ctx.drawImage(img,-size/2,-size/2,size,size);ctx.restore();
+ if(o.anim)hotPose(o,x,footing,size);else ctx.drawImage(img,-size/2,-size/2,size,size);ctx.restore();
  if(o.freeze>0)ctx.drawImage(atlas.freeze,x-22,y-20,44,44);
  let bw=core?102:o.building?84:o.d.count?34:54,bh=o.building?20:9;
  let by=y-size/2-bh-2;
@@ -577,7 +721,8 @@ function draw(){
  ctx.globalAlpha=1-p;
  if(f.kind==='mustard'){
    let [tx,ty]=pos(f.tx,f.ty);ctx.globalAlpha=1;
-   let dir=ty>y?1:-1;x-=dir*25;
+   const [mx,my]=nozzle(f.facing);
+   x+=mx*sizes.hot*.9;y+=(.415+my*.9)*sizes.hot;
    for(let j=0;j<7;j++){
     let t=Math.max(0,p-j*.045);
     oval(x+(tx-x)*t+Math.sin(t*Math.PI)*19,y+(ty-y)*t,9-j,9-j,j%2?'#ff9b0c':'#fff149')
@@ -594,6 +739,7 @@ let stars=Array.from({length:72},()=>[Math.random(),Math.random(),Math.random()*
 const starCtx=$('#stars').getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function frame(now){
  let dt=Math.min(.12,(now-last)/1000);last=now;
+ if(state==='menu'&&demo&&!veil.hidden)drawDemo(dt);
  if(state==='menu'&&!reduce){
  starCtx.clearRect(0,0,innerWidth,innerHeight);
  stars.forEach(([a,b,c])=>{starCtx.fillStyle=c>2?'#60edff':'#ff88fa';starCtx.globalAlpha=.4+.36*Math.sin(now/620+c*3);starCtx.fillRect(a*innerWidth,((b+1-now/85000%1)%1)*innerHeight,c,c)})
@@ -604,8 +750,9 @@ function frame(now){
  requestAnimationFrame(frame)
 }
 resize();
-Promise.all([sheet.decode(),park.decode(),hero.decode()]).then(()=>{
+Promise.all([sheet.decode(),park.decode(),hero.decode(),stripReady]).then(()=>{
  prepare();$('#play').disabled=$('#cards').disabled=false;
+ if(location.hash==='#hotdog')$('#cards').click();
  requestAnimationFrame(frame)
 }).catch(()=>{ $('#play').textContent='Odśwież grę';$('#play').disabled=false;$('#play').onclick=()=>location.reload() })
 </script></body></html>
