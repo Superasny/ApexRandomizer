@@ -214,7 +214,7 @@ h1{top:10%;width:min(46vw,85vh);transform:translateX(-50%) rotate(-3deg);filter:
 .card.alchemist{--light:#a0ffff;--tone:#118ba5;--edge:#173469;border-color:#64eeff}
 .card.whiskers{--light:#ffeea1;--tone:#db4940;--edge:#73132d;border-color:#ffc287}
 .card.guard{--light:#eaffb2;--tone:#448337;--edge:#103945;border-color:#b9fa98}
-.card:is(.alchemist,.whiskers,.guard) canvas{height:100%;top:0;left:0;width:100%;object-fit:cover;border-radius:9%}
+.card:is(.alchemist,.whiskers,.guard,.bard,.legion,.caesar,.smith) canvas{height:100%;top:0;left:0;width:100%;object-fit:cover;border-radius:9%}
 .card.alchemist strong{font-size:.88em}
 :root{--ink:#271307;--cyan:#ffdb88;--gold:#ffdf62;--rose:#ff9281;
  --oak:repeating-linear-gradient(176deg,transparent 0 5px,#3e130721 6px,transparent 8px 13px),linear-gradient(#97572b,#693818 48%,#572710 52%,#703814);
@@ -248,6 +248,13 @@ h1{filter:drop-shadow(0 5px 0 #361807) drop-shadow(0 11px 9px #2411027a)}
 .card strong{background:linear-gradient(transparent,#261307ee 50%)}
 .card i{box-shadow:0 2px 0 2px #542a12}
 
+.card.bard{--light:#fff1b1;--tone:#5073c6;--edge:#382466;border-color:#f8da85}
+.card.legion{--light:#e6fcff;--tone:#52769c;--edge:#1a293a;border-color:#c4e7fd}
+.card.caesar{--light:#ffde9a;--tone:#943dc2;--edge:#321047;border-color:#ffdd75}
+.card.smith{--light:#ffe292;--tone:#bd4d21;--edge:#4c2114;border-color:#ffa95a}
+.card.legion strong{font-size:.87em}
+@media(min-width:740px){.picks{grid-template-columns:repeat(8,1fr)}.picks button{font-size:12px}}
+@media(max-width:739px){.picks img,.picks canvas{height:min(6.7dvh,60px)}.picks button{padding:1px 1px 4px}}
 </style></head>
 <body>
 <div id="scene"><canvas id="stars"></canvas></div>
@@ -370,6 +377,10 @@ const data=[
  {name:'Alchemik AI',art:'alchemist',cost:4,hp:202,dmg:49,speed:45,range:178,rate:1.28,desc:'Rzuca miksturą z dystansu. Trafiona jednostka przez 2 sekundy porusza się o 40% wolniej.'},
  {name:'Wąsik',art:'whiskers',cost:2,hp:142,dmg:32,speed:94,range:38,rate:.76,desc:'Biegnie do celu i walczy mieczem. Pierwszy cios po wystawieniu zadaje podwójne obrażenia.'},
  {name:'Brodaty',art:'guard',cost:5,hp:430,dmg:63,speed:34,range:48,rate:1.24,desc:'Uderza tarczą i otrzymuje o 25% mniej obrażeń od jednostek i wież. Tarcza nie chroni przed zaklęciami.'},
+ {name:'Bard',art:'bard',cost:3,hp:168,dmg:30,speed:53,range:159,rate:1.28,desc:'Atakuje dźwiękiem liry. Każda nuta przywraca 20 punktów zdrowia innym sojusznikom w pobliżu Barda.'},
+ {name:'Legionista',art:'legion',cost:3,hp:244,dmg:38,speed:51,range:54,rate:.98,desc:'Walczy w pierwszym szeregu. Tarcza blokuje pierwszy cios jednostki lub strzałę z wieży. Zaklęcia omijają tarczę.'},
+ {name:'Cezar',art:'caesar',cost:4,hp:236,dmg:42,speed:44,range:146,rate:1.42,desc:'Wydaje rozkaz przy każdym ataku. Przez 2 sekundy pozostałe pobliskie jednostki drużyny zadają o 25% więcej obrażeń. Rozkazy się nie sumują.'},
+ {name:'Kowal',art:'smith',cost:5,hp:396,dmg:88,speed:36,range:46,rate:1.62,desc:'Uderza ciężkim młotem. Pozostałe wrogie jednostki wokół celu otrzymują połowę obrażeń.'},
  {name:'Kula ognia',art:'fire',cost:4,spell:1,radius:118,tint:'#ff7418',desc:'Po uderzeniu zadaje 175 obrażeń wrogom i 70 budynkom w kole.'},
  {name:'Zawias',art:'freeze',cost:2,spell:2,radius:132,tint:'#33daff',desc:'Zamraża wrogów i budynki w kole na 3 sekundy.'},
  {name:'Łatka',art:'healer',cost:2,spell:3,radius:145,tint:'#4cec74',desc:'Przywraca do 155 punktów zdrowia sojuszniczym jednostkom w kole.'}
@@ -400,6 +411,7 @@ function portrait(d){
 const trio=new Image();
 trio.src='/is-trio.webp';
 const people={
+ bard:{pace:1.17},legion:{pace:1.1},caesar:{pace:.97},smith:{pace:.86},
  alchemist:{row:0,color:'#4af8ff',pace:1.04},
  whiskers:{row:2,color:'#ffdc6b',pace:1.57},
  guard:{row:4,color:'#7acbff',pace:.87}
@@ -567,9 +579,219 @@ function runningPose(g,view,phase,w){
  g.drawImage(...r.head);g.restore()
 }
 
+const troupe=new Image(),forge=new Image();
+troupe.src='/is-bard-legion-v1.webp';forge.src='/is-cezar-kowal-v1.webp';
+// Body axes and costume hems in the two 1254 px atlases. Only the legs below
+// each hem move independently. Props stay in the correct hand in every view.
+const recruits={
+ bard:{sheet:troupe,top:4,end:314,attack:[315,618],hip:223,neck:100,stride:37,lift:22,roll:.056,drive:9,
+  centers:[145,390,627,861,1107],charge:[134,380,626,870,1116],
+  edges:[
+   [78,272,104,272,116,227,144,230,173,226,183,273,211,274],
+   [314,271,365,273,373,228,425,227,437,268,457,267],
+   [561,265,607,268,622,228,662,226],
+   [797,260,850,265,909,261],
+   [1035,268,1076,263,1124,266,1180,262]],
+  boots:[
+   [[85,224,142,312,124],[146,224,206,312,161]],
+   [[346,227,393,312,380],[396,227,458,312,412]],
+   [[599,228,673,312,626],[599,228,673,312,632]],
+   [[819,261,860,312,838],[863,260,925,312,878]],
+   [[1045,260,1100,312,1083],[1117,260,1175,312,1137]]]},
+ legion:{sheet:troupe,top:623,end:932,attack:[936,1250],hip:825,neck:710,stride:30,lift:17,roll:.042,drive:35,
+  centers:[133,387,623,862,1118],charge:[126,379,620,855,1112],
+  edges:[
+   [57,922,83,922,85,827,134,835,163,831,168,911,235,913],
+   [303,922,339,921,339,832,393,834,419,830,425,913,490,914],
+   [571,925,605,922,600,826,647,832,650,915,684,913],
+   [778,913,822,910,826,830,908,828,929,920],
+   [1016,914,1077,911,1079,829,1154,828,1170,837,1178,921,1203,922]],
+  boots:[
+   [[81,827,122,926,106],[140,830,181,926,154]],
+   [[338,829,380,926,365],[394,829,431,926,410]],
+   [[595,829,643,926,612],[595,829,643,926,620]],
+   [[823,829,861,927,843],[862,829,923,927,887]],
+   [[1071,828,1116,927,1097],[1120,828,1176,927,1143]]]},
+ caesar:{sheet:forge,top:6,end:315,attack:[318,624],hip:242,neck:103,stride:24,lift:14,roll:.038,drive:22,
+  centers:[138,399,642,886,1125],charge:[137,385,611,868,1110],
+  edges:[
+   [42,285,87,283,88,243,138,251,188,244,192,282,222,279],
+   [292,289,351,291,361,242,418,249,461,246],
+   [541,292,598,294,601,243,675,252],
+   [768,273,822,293,893,290,896,246,936,247],
+   [1038,280,1095,285,1131,295,1199,289,1210,278]],
+  boots:[
+   [[71,242,122,313,107],[153,242,213,313,169]],
+   [[350,243,394,313,376],[412,244,482,313,433]],
+   [[604,245,681,313,631],[604,245,681,313,634]],
+   [[818,286,875,313,840],[887,245,952,313,907]],
+   [[1046,280,1103,313,1083],[1140,283,1194,313,1162]]]},
+ smith:{sheet:forge,top:628,end:942,attack:[949,1249],hip:856,neck:704,stride:28,lift:18,roll:.055,drive:24,
+  centers:[139,398,619,864,1118],charge:[130,368,603,850,1114],
+  edges:[
+   [14,939,84,939,84,863,135,870,186,863,208,870,244,870],
+   [295,940,369,940,366,864,407,870,448,864,485,872],
+   [558,854,612,860,613,939,654,939,655,863,687,865],
+   [779,857,816,854,899,858,908,864,909,939,973,939],
+   [1000,868,1050,867,1062,853,1159,857,1174,859,1176,939,1247,939]],
+  boots:[
+   [[85,859,132,938,110],[150,859,221,938,176]],
+   [[366,863,395,937,380],[398,862,474,937,423]],
+   [[795,853,856,937,607],[853,853,910,937,635]],
+   [[795,854,852,937,829],[853,854,909,937,884]],
+   [[1035,850,1104,937,1087],[1121,853,1177,937,1149]]]}
+};
+const recruitCache=new Map();
+function recruitRig(name,view){
+ const key=name+view;
+ if(recruitCache.has(key))return recruitCache.get(key);
+ const d=recruits[name],cx=d.centers[view],ax=d.charge[view],edge=d.edges[view];
+ function layer(left,right,top,bottom,center,contour,attack=false){
+   const c=document.createElement('canvas');
+   c.width=right-left;c.height=bottom-top;
+   const pen=c.getContext('2d');pen.translate(-left,-top);
+   if(contour){
+     pen.beginPath();pen.moveTo(left,top);pen.lineTo(left,contour[1]);
+     for(let i=0;i<contour.length;i+=2)pen.lineTo(contour[i],contour[i+1]);
+     pen.lineTo(right,contour.at(-1));pen.lineTo(right,top);pen.closePath();pen.clip()
+   }
+   if(attack&&name==='caesar'){
+     // The outstretched fingers pass over the neighbouring cape's corner.
+     const cuts=[[0,0],[254,254],[513,471],[775,739],[990,990],[1254,1254]];
+     const [a,b]=cuts[view],[e,f]=cuts[view+1];
+     pen.beginPath();pen.moveTo(a,top);pen.lineTo(e,top);pen.lineTo(e,445);pen.lineTo(f,481);
+     pen.lineTo(f,bottom);pen.lineTo(b,bottom);pen.lineTo(b,481);pen.lineTo(a,445);pen.closePath();pen.clip()
+   }
+   pen.drawImage(d.sheet,0,0);
+   return [c,left-center]
+ }
+ const limits=[0,265,510,747,989,1254];
+ const l=limits[view],r=limits[view+1];
+ const pose=layer(l,r,d.top,d.end,cx,edge);
+ const strike=layer(name==='caesar'?Math.max(0,l-45):l,name==='caesar'?Math.min(1254,r+42):r,...d.attack,ax,null,true);
+ const rig={pose,strike};recruitCache.set(key,rig);return rig
+}
+function drawRecruit(g,art,x,feet,height,dir,view,mode,time,weight){
+ const d=recruits[art],{pose,strike}=recruitRig(art,view);
+ const h=d.end-d.top,scale=height/h,side=Math.sin(view*Math.PI/4),face=Math.cos(view*Math.PI/4);
+ const walk=mode==='walk',attack=mode==='attack',phase=walk?time*2*Math.PI:0;
+ const w=walk?weight:0,swing=Math.cos(phase)*w,sway=Math.sin(phase)*w;
+ const breath=!walk&&!attack&&!reduce?Math.sin(3.2*time):0;
+ const p=attack?clamp(time/.33,0,1):0;
+ const push=ease01(p/.34)*(1-ease01((p-.52)/.48));
+ const change=ease01((p-.04)/.16)*(1-ease01((p-.73)/.26));
+ const lift=swing*swing*(art==='bard'?9:6),hip=d.hip-d.end;
+ const shift=face*sway*5,lean=d.roll*(face*sway+side*.65*swing)+side*w*.034;
+ g.save();g.translate(x,feet);g.scale(dir>4?-scale:scale,scale);
+ g.translate(side*d.drive*push,face*push*9);
+ if(change<1){
+   g.save();g.globalAlpha*=1-change;
+   for(let i=0;i<2;i++){
+     const [sx,sy,ex,ey,pivot]=d.boots[view][i],len=ey-sy,bw=ex-sx;
+     const sign=i===0?1:-1,reach=sign*swing,heel=Math.max(0,-sign*sway);
+     const stride=side*d.stride*reach;
+     const up=d.lift*heel*heel+lift*.8-face*reach*5;
+     const anchor=pivot-d.centers[view];
+     const offset=art==='smith'&&view===2?(i?-25:-34):clamp(sx-pivot,-bw*.76,-bw*.24);
+     const bottom=ey-d.end-up;
+     const hipY=sy-d.end-lift;
+     const bend=Math.min(len*.31,side*heel*d.lift*.73);
+     const kneeX=stride*.5+bend,kneeY=(bottom-hipY)*.49;
+     function bone(dx,dy,from,to){
+       const length=Math.hypot(dx,dy);
+       g.save();g.rotate(-Math.atan2(dx,dy));
+       g.drawImage(d.sheet,sx,sy+from,bw,to-from,offset,-4,bw,length+6);
+       g.restore();g.translate(dx,dy)
+     }
+     g.save();g.translate(anchor+shift*.5,hipY);
+     if(view===2&&!i)g.globalAlpha*=.86;
+     const joint=Math.floor(len*.49);
+     bone(kneeX,kneeY,0,joint+1);bone(stride-kneeX,bottom-hipY-kneeY,joint-1,len);
+     g.restore()
+   }
+   g.save();g.translate(shift,hip-lift-2*breath);g.rotate(lean+.009*breath);
+   // Shoulder rotation counterbalances each step. The head follows with a slight delay.
+   const [body,left]=pose,cut=d.neck-d.top;
+   g.scale(1+.024*swing*face,1+.012*sway+.009*breath);
+   g.drawImage(body,0,cut,body.width,body.height-cut,left,d.neck-d.hip,body.width,body.height-cut);
+   g.translate(0,d.neck-d.hip);
+   g.rotate(-lean*.48+.016*Math.sin(phase-.5)*w);
+   g.drawImage(body,0,0,body.width,cut+2,left,-cut,body.width,cut+2);
+   g.restore();g.restore()
+ }
+ if(change>0){
+   const [pose,left]=strike;
+   g.save();g.globalAlpha*=change;
+   const k=h/pose.height;
+   g.rotate(side*push*(art==='smith'?.092:art==='bard'?-.066:.045));
+   g.drawImage(pose,left*k,-h,pose.width*k,h);g.restore()
+ }
+ g.restore()
+}
+const rallyRange=138,hammerRange=79;
+function recruitAttack(a,b,damage){
+ const kind=a.d.art;
+ if(kind==='bard'||kind==='caesar'){
+   const song=kind==='bard',color=song?'#76ffab':'#ffd665';
+   for(const ally of game.units){
+     if(!ally.hp||ally===a||ally.side!==a.side||dist(a,ally)>rallyRange)continue;
+     if(song){
+       if(ally.hp>=ally.max)continue;
+       ally.hp=Math.min(ally.max,ally.hp+20);
+       effect('healNote',ally,color,.62)
+     }else ally.rally=2;
+   }
+   effect(song?'music':'order',a,color,.45,b);
+   sound(song?494:330,.21,'sine',song?741:495,.055)
+ }else if(kind==='legion'){
+   effect('bash',a,'#dfedff',.29,b);sound(270,.12,'triangle',95,.07)
+ }else{
+   effect('hammer',b,'#ffb849',.42);
+   for(const enemy of game.units){
+     if(enemy!==b&&enemy.hp&&enemy.side!==a.side&&dist(b,enemy)<=hammerRange)hit(enemy,Math.round(damage*.5))
+   }
+   sound(139,.19,'triangle',32,.12)
+ }
+ hit(b,damage)
+}
+function recruitFx(f,t){
+ const g=ctx;
+ g.save();g.translate(f.x,f.y);g.lineCap='round';g.strokeStyle=g.fillStyle=f.color;
+ if(f.kind==='healNote'){
+   g.translate(0,-24-45*t);g.shadowColor='#16492b';g.shadowBlur=4;
+   g.fillRect(-3,-11,6,22);g.fillRect(-11,-3,22,6)
+ }else if(f.kind==='shield'){
+   g.lineWidth=6*(1-t)+2;g.beginPath();g.ellipse(0,0,33+12*t,44+12*t,0,0,Math.PI*2);g.stroke()
+ }else if(f.kind==='hammer'){
+   g.lineWidth=6*(1-t)+1;g.beginPath();g.arc(0,0,hammerRange*Math.sqrt(t),0,Math.PI*2);g.stroke();
+   for(let k=0;k<11;k++){
+     g.rotate(2.4);g.fillRect(12+54*t,-2,7+9*t,4)
+   }
+ }else{
+   const song=f.kind==='music';
+   g.lineWidth=3;g.beginPath();g.arc(0,0,rallyRange*t,0,Math.PI*2);g.stroke();
+   g.translate((f.tx-f.x)*t,(f.ty-f.y)*t-34*Math.sin(Math.PI*t));
+   g.globalAlpha=1-t*t;g.shadowColor='#493115';g.shadowBlur=4;
+   if(song){
+     g.rotate(-.16);
+     for(const dx of [-9,9]){
+       g.beginPath();g.ellipse(dx,6,7,5,-.4,0,Math.PI*2);g.fill();g.fillRect(dx+3,-16,4,22)
+     }
+     g.fillRect(-6,-16,22,5)
+   }else{
+     g.rotate(Math.atan2(f.ty-f.y,f.tx-f.x));
+     for(const dx of [-9,0,9]){
+       g.beginPath();g.moveTo(dx-6,-10);g.lineTo(dx+2,0);g.lineTo(dx-6,10);g.stroke()
+     }
+   }
+ }
+ g.restore()
+}
+
 function actor(g,art,x,feet,height,heading,mode,time,weight=1){
  if(art==='hot'){drawHot(g,x,feet,height,heading,mode,time);return}
  const spec=people[art],style=movement[art],dir=wrap8(Math.round(heading)),view=Math.min(dir,8-dir);
+ if(recruits[art])return drawRecruit(g,art,x,feet,height,dir,view,mode,time,weight);
  const r=makeRig(art,view),h=r.bottom-r.top,scale=height/h;
  const side=Math.sin(view*Math.PI/4),face=Math.cos(view*Math.PI/4);
  const moving=mode==='walk',attack=mode==='attack';
@@ -634,6 +856,7 @@ function initPeople(){
 }
 function newAttack(a,b,damage){
  const kind=a.d.art;
+ if(recruits[kind])return recruitAttack(a,b,damage);
  if(kind==='alchemist'){
   if(!b.building)b.slow=2;
   effect('potion',a,'#55ffff',.32,b);
@@ -682,7 +905,7 @@ function library(){
   const btn=document.createElement('button');btn.dataset.art=d.art;
   btn.append(portrait(d),d.name);btn.onclick=()=>choose(d);choices.append(btn)
  }
- const lookup={'#alchemik':'alchemist','#wasik':'whiskers','#brodaty':'guard'};
+ const lookup={'#alchemik':'alchemist','#wasik':'whiskers','#brodaty':'guard','#bard':'bard','#legionista':'legion','#cezar':'caesar','#kowal':'smith'};
  choose(heroes.find(d=>d.art===lookup[location.hash])||heroes[0]);
  for(const d of data.filter(d=>d.spell)){
   let n=document.createElement('div');n.className='entry '+d.art;
@@ -873,10 +1096,11 @@ function showShot(g,dir,phase){
 
 
 
+const deckOrder=['hot','legion','whiskers','bard','fire','smith','caesar','freeze','guard','alchemist','healer'];
 function createGame(){
  const sides=[0,1].map(side=>{
  const building=(lane,hp,x)=>({side,lane,hp,max:hp,x:lane<0?330:laneX(lane),y:side?26+x*.938:964-x*.938,cool:0,freeze:0,flash:0,building:true});
- return {energy:6,deck:data.map((_,i)=>i),walls:[building(0,760,175),building(1,760,175)],core:building(-1,1150,60)}
+ return {energy:6,deck:deckOrder.map(art=>data.findIndex(d=>d.art===art)),walls:[building(0,760,175),building(1,760,175)],core:building(-1,1150,60)}
  });
  return {sides,units:[],effects:[],flights:[],time:120,think:1.8,notice:'',until:200}
 }
@@ -906,6 +1130,9 @@ function effect(kind,obj,color,duration=.35,target=null){
  game.effects.push({kind,facing:obj.anim?.heading,x:obj.x,y:obj.y,color,duration,life:duration,tx:target?.x,ty:target?.y})
 }
 function hit(o,dmg,spell=false){
+ if(o.d?.art==='legion'&&!spell&&!o.spentShield){
+   o.spentShield=true;effect('shield',o,'#b5efff',.36);sound(820,.15,'triangle',440,.052);return
+ }
  if(o.d?.art==='guard'&&!spell)dmg=Math.round(dmg*.75);
  o.hp=Math.max(0,o.hp-dmg);o.flash=.11;
  if(o.hp===0){effect('burst',o,palette[o.side][3],.48);sound(145,.25,'sawtooth',30,o.building?.09:.022)}
@@ -978,20 +1205,21 @@ function bot(){
  for(let lane=0;lane<2;lane++){
  let foes=game.units.filter(u=>u.side===0&&u.lane===lane&&u.hp),own=game.units.filter(u=>u.side===1&&u.lane===lane&&u.hp);
  let v=Math.random()*[5,3.1,1][level]+(760-game.sides[0].walls[lane].hp)/1100;
- v+=foes.filter(u=>u.y<515).length*.65+(own.some(u=>u.d.art==='guard')&&d.range>100?1.5:0);if(!own.length)v+=.35;
+ v+=foes.filter(u=>u.y<515).length*.65+(own.some(u=>['guard','legion','smith'].includes(u.d.art))&&d.range>100?1.5:0);if(!own.length)v+=.35;
  let y=foes.some(u=>u.y<355)?255:265+Math.random()*(85+level*48);
  opts.push({v,i,point:{x:laneX(lane)+(Math.random()-.5)*95,y}})
  }}
  let best=opts.sort((a,b)=>b.v-a.v)[0];if(best)cast(1,best.i,best.point)
 }
 function shoot(a,b,damage,cool){
+ if(a.rally>0)damage=Math.round(damage*1.25);
  a.cool=cool;
  if(a.anim){
    a.anim.recoil=.33;
    if(people[a.d.art]){newAttack(a,b,damage);return}
    effect('mustard',a,'#ffec3c',.23,b);hit(b,damage);
    for(let u of game.units)if(u!==b&&u.hp&&u.side!==a.side&&dist(u,b)<=70){
-     hit(u,30);effect('burst',u,'#ffd13a',.26)
+     hit(u,a.rally>0?38:30);effect('burst',u,'#ffd13a',.26)
    }
    sound(680,.14,'sine',180,.09);return
  }
@@ -1048,6 +1276,7 @@ function tick(dt){
  for(let o of [...game.units,...game.sides.flatMap(structures)]){
  o.flash-=dt;if(!o.hp)continue;
  if(o.slow>0)o.slow-=dt;
+ if(o.rally>0)o.rally=Math.max(0,o.rally-dt);
  o.vx=o.vy=0;
  if(o.freeze>0){o.freeze-=dt;continue}
  o.cool-=dt;
@@ -1266,7 +1495,7 @@ function oval(x,y,rx,ry,c){
 function pill(x,y,w,h,c){
  if(w<=0)return;ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.fillStyle=c;ctx.fill()
 }
-const sizes={alchemist:91,whiskers:82,guard:103,hot:91,wall:122,core:148};
+const sizes={bard:90,legion:96,caesar:95,smith:105,alchemist:91,whiskers:82,guard:103,hot:91,wall:122,core:148};
 function chimney(x,y,size){
  if(reduce)return;
  const time=120-game.time;
@@ -1372,6 +1601,10 @@ function renderUnit(o){
  else if(!core)watchtower(o,img,size,ctx);
  else ctx.drawImage(img,-size/2,-size/2,size,size);
  ctx.restore();
+ if(o.rally>0||kind==='legion'&&!o.spentShield){
+   ctx.save();ctx.strokeStyle=o.rally>0?'#ffe167':'#c3f6ff';ctx.lineWidth=3.5;
+   ctx.beginPath();ctx.ellipse(x,footing,size*.46,size*.14,0,0,Math.PI*2);ctx.stroke();ctx.restore()
+ }
  if(o.slow>0){ctx.strokeStyle='#45fff7';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,footing,size*.46,size*.14,0,0,Math.PI*2);ctx.stroke()}
  if(o.freeze>0)ctx.drawImage(atlas.freeze,x-22,y-20,44,44);
  let bw=core?102:o.building?84:54,bh=o.building?20:9;
@@ -1407,7 +1640,8 @@ function draw(){
  if(f.kind==='arrow'){arrow(f,p);continue}
  if(f.kind==='ring'){blast(f,p);continue}
  ctx.globalAlpha=1-p;
- if(['slash','bash','potion'].includes(f.kind))skillEffect(f,p);
+ if(['music','order','hammer','shield','healNote'].includes(f.kind))recruitFx(f,p);
+ else if(['slash','bash','potion'].includes(f.kind))skillEffect(f,p);
  else if(f.kind==='mustard'){
    let [tx,ty]=[f.tx,f.ty];ctx.globalAlpha=1;
    const [mx,my]=nozzle(f.facing);
@@ -1442,9 +1676,9 @@ function frame(now){
  requestAnimationFrame(frame)
 }
 resize();
-Promise.all([huts.decode(),sheet.decode(),park.decode(),hero.decode(),trio.decode(),stripReady]).then(()=>{
+Promise.all([huts.decode(),sheet.decode(),park.decode(),hero.decode(),trio.decode(),troupe.decode(),forge.decode(),stripReady]).then(()=>{
  prepare();initPeople();$('#play').disabled=$('#cards').disabled=false;
- if(['#hotdog','#hotdog-tyl','#alchemik','#wasik','#brodaty'].includes(location.hash))$('#cards').click();
+ if(['#hotdog','#hotdog-tyl','#alchemik','#wasik','#brodaty','#bard','#legionista','#cezar','#kowal'].includes(location.hash))$('#cards').click();
  requestAnimationFrame(frame)
 }).catch(()=>{ $('#play').textContent='Odśwież grę';$('#play').disabled=false;$('#play').onclick=()=>location.reload() })
 </script></body></html>
