@@ -1471,7 +1471,7 @@ function editDeck(){
      b.onclick=()=>{
        if(idx!==-1){
          if(has&&active!==idx){[draft[active],draft[idx]]=[draft[idx],draft[active]];active=-1}
-         else active=idx===active?-1
+         else active=idx===active?-1:idx
        }else if(has){draft[active]=id;active=-1}
        else if(draft.length<8)draft.push(id);
        else{$('#guide').textContent='Talia jest pełna. Wskaż kartę na górze, którą chcesz wymienić.';$('#ability').textContent=card.desc;return}
