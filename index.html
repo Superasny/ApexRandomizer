@@ -41,7 +41,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            overflow-y: auto;
             padding: 20px;
             opacity: 1;
             visibility: visible;
@@ -56,28 +56,39 @@
         }
 
         .profile-screen-logo {
-            position: absolute;
+            position: fixed;
             top: 20px;
             left: 4%;
             font-family: 'Bebas Neue', sans-serif;
             color: #E50914;
             font-size: 2.5rem;
             letter-spacing: 2px;
+            z-index: 2001;
+        }
+
+        .profile-screen-inner {
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 65px 0 30px;
+            width: 100%;
         }
 
         .profile-heading {
             font-size: 3.2rem;
             font-weight: 400;
-            margin-bottom: 40px;
+            margin-bottom: 36px;
             text-align: center;
         }
 
+        /* Równa siatka 4x2 na komputerze */
         .profiles-grid {
             display: flex;
-            gap: 30px;
+            gap: 28px;
             flex-wrap: wrap;
             justify-content: center;
-            max-width: 900px;
+            max-width: 760px;
         }
 
         .profile-card {
@@ -108,9 +119,9 @@
         }
 
         .profile-name {
-            margin-top: 14px;
+            margin-top: 12px;
             color: #808080;
-            font-size: 1.15rem;
+            font-size: 1.1rem;
             transition: color 0.2s ease;
             text-align: center;
         }
@@ -125,7 +136,7 @@
         }
 
         .manage-profiles-btn {
-            margin-top: 55px;
+            margin-top: 45px;
             background: transparent;
             border: 1px solid #808080;
             color: #808080;
@@ -619,13 +630,11 @@
             display: block;
         }
 
-        /* Tymczasowa ikona (dopóki nie wstawisz własnego obrazka) */
         .game-placeholder-icon {
             font-size: 4.2rem;
             user-select: none;
         }
 
-        /* Małe czerwone logo "S" w lewym górnym rogu jak w Netflix Games */
         .game-s-badge {
             position: absolute;
             top: 10px;
@@ -638,7 +647,6 @@
             z-index: 2;
         }
 
-        /* Przycisk "Zagraj" pojawiający się po najechaniu */
         .game-hover-overlay {
             position: absolute;
             inset: 0;
@@ -1014,10 +1022,13 @@
 
         /* RESPONSYWNOŚĆ (TELEFONY) */
         @media (max-width: 768px) {
-            .profile-heading { font-size: 2.2rem; margin-bottom: 25px; }
-            .profiles-grid { gap: 18px; }
-            .profile-card { width: 110px; }
-            .profile-avatar { width: 110px; height: 110px; }
+            .profile-screen-logo { position: static; margin-bottom: 10px; }
+            .profile-screen-inner { padding: 15px 0 30px; }
+            .profile-heading { font-size: 2.1rem; margin-bottom: 24px; }
+            .profiles-grid { gap: 16px; }
+            .profile-card { width: 105px; }
+            .profile-avatar { width: 105px; height: 105px; }
+            .profile-name { font-size: 0.95rem; }
             .nav-links, .profile-switch-hint { display: none; }
             .title-main { font-size: 3.1rem; -webkit-text-stroke: 1.8px #f0b429; }
             .title-sub { font-size: 1.2rem; margin-left: 2px; }
@@ -1040,70 +1051,71 @@
     <div class="profile-screen" id="profileScreen">
         <div class="profile-screen-logo">SZOPFLIX</div>
         
-        <h1 class="profile-heading">Kto ogląda?</h1>
+        <div class="profile-screen-inner">
+            <h1 class="profile-heading">Kto ogląda?</h1>
 
-        <div class="profiles-grid">
-            <div class="profile-card" onclick="selectProfile('https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20223635.png?raw=true', 'Szop')">
-                <div class="profile-avatar">
-                    <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20223635.png?raw=true" alt="Szop">
+            <div class="profiles-grid">
+                <div class="profile-card" onclick="selectProfile(this)">
+                    <div class="profile-avatar">
+                        <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20223635.png?raw=true" alt="Szop">
+                    </div>
+                    <span class="profile-name">Szop</span>
                 </div>
-                <span class="profile-name">Szop</span>
+
+                <div class="profile-card" onclick="selectProfile(this)">
+                    <div class="profile-avatar">
+                        <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20224415.png?raw=true" alt="Wielki gAI">
+                    </div>
+                    <span class="profile-name">Wielki gAI</span>
+                </div>
+
+                <div class="profile-card" onclick="selectProfile(this)">
+                    <div class="profile-avatar">
+                        <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20224452.png?raw=true" alt="Wielki Chrzan">
+                    </div>
+                    <span class="profile-name">Wielki Chrzan</span>
+                </div>
+
+                <div class="profile-card" onclick="selectProfile(this)">
+                    <div class="profile-avatar">
+                        <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-21%20141348.png?raw=true" alt="Bartosz KOWALski">
+                    </div>
+                    <span class="profile-name">Bartosz KOWALski</span>
+                </div>
+
+                <div class="profile-card" onclick="selectProfile(this)">
+                    <div class="profile-avatar">
+                        <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-21%20141318.png?raw=true" alt="KLĘSKa">
+                    </div>
+                    <span class="profile-name">KLĘSKa</span>
+                </div>
+
+                <div class="profile-card" onclick="selectProfile(this)">
+                    <div class="profile-avatar">
+                        <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-21%20141654.png?raw=true" alt="Kalgon">
+                    </div>
+                    <span class="profile-name">Kalgon</span>
+                </div>
+
+                <div class="profile-card" onclick="selectProfile(this)">
+                    <div class="profile-avatar">
+                        <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-21%20141544.png?raw=true" alt="Wąsacz">
+                    </div>
+                    <span class="profile-name">Wąsacz</span>
+                </div>
+
+                <div class="profile-card" onclick="selectProfile(this)">
+                    <div class="profile-avatar">
+                        <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20224514.png?raw=true" alt="Rafenko">
+                    </div>
+                    <span class="profile-name">Rafenko</span>
+                </div>
             </div>
 
-            <div class="profile-card" onclick="selectProfile('https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20224415.png?raw=true', 'Wielki gAI')">
-                <div class="profile-avatar">
-                    <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20224415.png?raw=true" alt="Wielki gAI">
-                </div>
-                <span class="profile-name">Wielki gAI</span>
-            </div>
-
-            <div class="profile-card" onclick="selectProfile('https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20224452.png?raw=true', 'Wielki Chrzan')">
-                <div class="profile-avatar">
-                    <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20224452.png?raw=true" alt="Wielki Chrzan">
-                </div>
-                <span class="profile-name">Wielki Chrzan</span>
-            </div>
-
-
-             <div class="profile-card" onclick="selectProfile('https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%2026-12-21%141348.png?raw=true', 'Wielki Chrzan')">
-                <div class="profile-avatar">
-                    <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-21%20141348.png?raw=true" alt="Wielki Chrzan">
-                </div>
-                <span class="profile-name">Bartosz KOWALski</span>
-            </div>
-
-            <div class="profile-card" onclick="selectProfile('https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%2026-12-21%141318.png?raw=true', 'Wielki Chrzan')">
-                <div class="profile-avatar">
-                    <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-21%20141318.png?raw=true" alt="Wielki Chrzan">
-                </div>
-                <span class="profile-name">KLĘSKa</span>
-            </div>
-
-             <div class="profile-card" onclick="selectProfile('https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%2026-12-21%141654.png.png?raw=true', 'Wielki Chrzan')">
-                <div class="profile-avatar">
-                    <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-21%20141654.png?raw=true" alt="Wielki Chrzan">
-                </div>
-                <span class="profile-name">Kalgon</span>
-            </div>
-
-              <div class="profile-card" onclick="selectProfile('https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%2026-12-21%141348.png?raw=true', 'Wielki Chrzan')">
-                <div class="profile-avatar">
-                    <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-21%20141544.png?raw=true" alt="Wielki Chrzan">
-                </div>
-                <span class="profile-name">Wąsacz</span>
-            </div>
-            
-            <div class="profile-card" onclick="selectProfile('https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20224514.png?raw=true', 'Rafenko')">
-                <div class="profile-avatar">
-                    <img src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20224514.png?raw=true" alt="Rafenko">
-                </div>
-                <span class="profile-name">Rafenko</span>
-            </div>
+            <button class="manage-profiles-btn" onclick="alert('Tylko Główny Szop może zarządzać profilami! 🦝')">
+                Zarządzaj profilami
+            </button>
         </div>
-
-        <button class="manage-profiles-btn" onclick="alert('Tylko Główny Szop może zarządzać profilami! 🦝')">
-            Zarządzaj profilami
-        </button>
     </div>
 
     <!-- NAWIGACJA -->
@@ -1294,7 +1306,7 @@
                         </button>
 
                         <button class="nf-icon-btn" onclick="skipNf(10)" title="Przewiń o 10s (→)">
-                            <svg viewBox="0 0 24 24"><path d="M12.01 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"/><text x="12" y="15.5" font-size="7" font-weight="bold" text-anchor="middle" fill="currentColor">10</text></svg>
+                            <svg viewBox="0 0 24 24"><path d="M12.01 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42 3.58 8 8 8s-8-3.58-8-8 3.58-8 8-8z"/><text x="12" y="15.5" font-size="7" font-weight="bold" text-anchor="middle" fill="currentColor">10</text></svg>
                         </button>
 
                         <div class="nf-volume-group">
@@ -1401,7 +1413,11 @@
             clickedLink.classList.add('active');
         }
 
-        function selectProfile(imgUrl, name) {
+        // Pobiera automatycznie zdjęcie i nazwę z klikniętego kafelka profilu
+        function selectProfile(card) {
+            const imgUrl = card.querySelector('img').src;
+            const name = card.querySelector('.profile-name').textContent;
+
             navProfileImg.src = imgUrl;
             navProfileName.textContent = name;
 
