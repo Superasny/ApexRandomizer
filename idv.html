@@ -715,7 +715,8 @@ footer { margin:42px 0 26px; gap:16px; font-size:12px; color:var(--muted) }
             { id: "s44", name: "\"Faro Lady\"",     file: "FaroLadyShopSprite.png",     customImg: "" },
             { id: "s45", name: "\"Knight\"",        file: "KnightShopSprite.png",        customImg: "" },
             { id: "s46", name: "\"Prodigy\"",       file: "ProdigyShopSprite.png",       customImg: "", alias: "Kai" },
-            { id: "s47", name: "Matador",           file: "MatadorShopSprite.png",       customImg: "", alias: "Hernando Romero" }
+            { id: "s47", name: "Matador",           file: "MatadorShopSprite.png",       customImg: "", alias: "Hernando Romero" },
+            { id: "s48", name: "Chief Editor",      file: "ChiefEditorShopSprite.png",   customImg: "", alias: "Roy Kafe", searchNames: ["Roy Caffe", "Roy Cafe"] }
         ];
 
         function getWikiaImageUrl(fileName) {
@@ -1145,7 +1146,7 @@ function escapeText(text) {
         function renderCharacterPool() {
             const grid = document.getElementById('characterPoolGrid');
             const focus = grid.querySelector(':focus')?.id;
-            const search = document.getElementById('charSearch').value.toLowerCase();
+            const search = document.getElementById('charSearch').value.trim().toLowerCase();
             const currentPlayer = players.find(p => p.id === selectedPlayerIdForPool) || players[0];
             if (!currentPlayer) {
                 grid.innerHTML = '<p>Brak graczy na liście.</p>';
@@ -1156,7 +1157,8 @@ function escapeText(text) {
             const activeTotal = SURVIVORS_DATA.length - disabledSet.size;
             document.getElementById('currentEditingPlayerName').innerText = currentPlayer.name;
             document.getElementById('playerPoolCounter').innerText = `Dostępne w puli: ${activeTotal} / ${SURVIVORS_DATA.length}`;
-            const filtered = SURVIVORS_DATA.filter(c => c.name.toLowerCase().includes(search) || c.alias?.toLowerCase().includes(search));
+            const filtered = SURVIVORS_DATA.filter(c => c.name.toLowerCase().includes(search) || c.alias?.toLowerCase().includes(search) ||
+                c.searchNames?.some(name => name.toLowerCase().includes(search)));
             grid.innerHTML = filtered.map(c => {
                 const isDisabled = disabledSet.has(c.id);
                 const hasCustomImg = !!(dbCustomImages[c.id] || c.customImg);
