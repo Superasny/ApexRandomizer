@@ -1160,7 +1160,7 @@ function escapeText(text) {
                 const isDisabled = disabledSet.has(c.id);
                 const hasCustomImg = !!(dbCustomImages[c.id] || c.customImg);
                 return `<div class="choice">
-                    <button class="pick" id="pick-${c.id}" onclick="toggleCharForPlayer('${currentPlayer.id}', '${c.id}')" aria-pressed="${!isDisabled}">
+                    <button class="pick" id="pick-${c.id}" ${c.alias ? `title="${escapeText(c.name)} · ${escapeText(c.alias)}" aria-label="${escapeText(c.name)} · ${escapeText(c.alias)}"` : ''} onclick="toggleCharForPlayer('${currentPlayer.id}', '${c.id}')" aria-pressed="${!isDisabled}">
                       <img alt="" loading="lazy" ${portraitAttributes(c)} onerror="if(this.dataset.character) retryPortrait(this)">
                       <span>${escapeText(c.name)}</span>
                       <i class="fa-solid ${isDisabled ? 'fa-ban' : 'fa-check'}" aria-hidden="true"></i>
