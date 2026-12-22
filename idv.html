@@ -667,7 +667,7 @@ footer { margin:42px 0 26px; gap:16px; font-size:12px; color:var(--muted) }
             { id: "demo4", name: "Gracz 4", disabledChars: [] }
         ];
 
-        // LISTA 45 SURVIVORÓW
+        // LISTA SURVIVORÓW
         const SURVIVORS_DATA = [
             { id: "s1",  name: "Doctor",            file: "DoctorShopSprite.png",            customImg: "https://static.wikia.nocookie.net/id5/images/9/95/AtEaseCostumeShopSprite.png/revision/latest?cb=20260919005529" },
             { id: "s2",  name: "Lawyer",            file: "LawyerShopSprite.png",            customImg: "https://static.wikia.nocookie.net/id5/images/1/16/AgentIllusionHallSprite.png/revision/latest?cb=20240409003811" },
@@ -713,7 +713,8 @@ footer { margin:42px 0 26px; gap:16px; font-size:12px; color:var(--muted) }
             { id: "s42", name: "Puppeteer",         file: "PuppeteerShopSprite.png",         customImg: "" },
             { id: "s43", name: "Fire Investigator", file: "FireInvestigatorShopSprite.png", customImg: "" },
             { id: "s44", name: "\"Faro Lady\"",     file: "FaroLadyShopSprite.png",     customImg: "" },
-            { id: "s45", name: "\"Knight\"",        file: "KnightShopSprite.png",        customImg: "" }
+            { id: "s45", name: "\"Knight\"",        file: "KnightShopSprite.png",        customImg: "" },
+            { id: "s46", name: "\"Prodigy\"",       file: "ProdigyShopSprite.png",       customImg: "", alias: "Kai" }
         ];
 
         function getWikiaImageUrl(fileName) {
@@ -1154,7 +1155,7 @@ function escapeText(text) {
             const activeTotal = SURVIVORS_DATA.length - disabledSet.size;
             document.getElementById('currentEditingPlayerName').innerText = currentPlayer.name;
             document.getElementById('playerPoolCounter').innerText = `Dostępne w puli: ${activeTotal} / ${SURVIVORS_DATA.length}`;
-            const filtered = SURVIVORS_DATA.filter(c => c.name.toLowerCase().includes(search));
+            const filtered = SURVIVORS_DATA.filter(c => c.name.toLowerCase().includes(search) || c.alias?.toLowerCase().includes(search));
             grid.innerHTML = filtered.map(c => {
                 const isDisabled = disabledSet.has(c.id);
                 const hasCustomImg = !!(dbCustomImages[c.id] || c.customImg);
