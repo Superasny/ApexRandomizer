@@ -384,21 +384,92 @@ word('STARCIE',302,221,848,'sun','#d94b0a');
 const read=(k,d)=>{try{return Number(localStorage.getItem('is.'+k)??d)}catch{return d}};
 function save(k,v){try{localStorage.setItem('is.'+k,v)}catch{}}
 let quiet=read('quiet',0),wins=read('wins',0),level=read('level',1),audio;
-function sound(f,len=.075,type='square',end=f,gain=.038){
- if(quiet||!audio||catchup)return;
- const t=audio.currentTime,o=audio.createOscillator(),v=audio.createGain();
- o.type=type;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(end,t+len);
- v.gain.setValueAtTime(gain,t);v.gain.exponentialRampToValueAtTime(.0001,t+len);
- o.connect(v).connect(audio.destination);o.start();o.stop(t+len)
+// Edited, mixed and indexed in one local audio sprite. Sources under the Pixabay Content License.
+// https://pixabay.com/sound-effects/film-special-effects-fantasy-game-sword-cut-sound-effect-get-more-on-my-patreon-339824/ Cyberwave-Orchestra
+// https://pixabay.com/sound-effects/film-special-effects-button-394464/ freesound_gamestudio
+// https://pixabay.com/sound-effects/musical-fantasy-flute-stinger-magical-rpg-forest-victory-610812/ TommasoMotteran
+// https://pixabay.com/sound-effects/musical-game-over-orchestral-stinger-cartoon-defeat-546515/ TommasoMotteran
+// https://pixabay.com/sound-effects/film-special-effects-inventory-open-sound-effect-fantasy-game-ui-amp-book-pages-640957/ TommasoMotteran
+// https://pixabay.com/sound-effects/film-special-effects-arrow-cutting-through-the-air-39540/ freesound_community
+// https://pixabay.com/sound-effects/film-special-effects-sword-hits-84447/ freesound_community
+// https://pixabay.com/sound-effects/film-special-effects-metal-hit-cartoon-7118/ freesound_community
+// https://pixabay.com/sound-effects/film-special-effects-war-horn-blast-14760/ freesound_community
+// https://pixabay.com/sound-effects/film-special-effects-celtic-harp-c5-102950/ freesound_community
+// https://pixabay.com/sound-effects/film-special-effects-frost-spell-impact-499662/ DRAGON-STUDIO
+// https://pixabay.com/sound-effects/film-special-effects-elemental-spell-impact-flame-448566/ DRAGON-STUDIO
+// https://pixabay.com/sound-effects/film-special-effects-fantasy-healing-spell-soft-magic-chime-2-546564/ Vadim_Makes_Sound
+// https://pixabay.com/sound-effects/film-special-effects-cartoon-wet-splat-352447/ Universfield
+// https://pixabay.com/sound-effects/film-special-effects-body-fall-259680/ Universfield
+const cues={"click": [0.12, 0.1], "card": [0.34, 0.375], "error": [0.835, 0.264], "start": [1.219, 1.66], "deploy": [2.999, 0.43203], "arrow": [3.55103, 0.202], "arrow2": [3.87303, 0.213], "sword": [4.20603, 0.43], "legion": [4.75603, 0.415], "block": [5.29103, 0.53], "bash": [5.94103, 0.53], "hammer": [6.59103, 0.71], "splat": [7.42103, 0.434], "potion": [7.97503, 0.63], "bard": [8.72503, 0.92], "order": [9.76503, 0.66003], "cast": [10.54506, 0.43], "fire": [11.09506, 1.39], "ice": [12.60506, 1.31003], "heal": [14.03509, 1.78], "fall": [15.93509, 0.473], "ruin": [16.52809, 1.35], "win": [17.99809, 2.77], "lose": [20.88809, 2.63], "draw": [23.63809, 1.665]};
+const levels={click:.29,card:.34,error:.27,start:.52,deploy:.4,arrow:.19,arrow2:.19,sword:.29,legion:.26,block:.26,bash:.31,hammer:.35,splat:.32,potion:.28,bard:.26,order:.2,cast:.35,fire:.51,ice:.41,heal:.36,fall:.2,ruin:.48,win:.61,lose:.56,draw:.49};
+let bank,loading,bytes,mixer,epoch=0,arrowAlt=false;
+const voices=new Set(),recent=new Map();
+function preloadFx(){
+ if(!bytes)bytes=fetch('/is-fx-v1.mp3').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()})
+  .catch(e=>{bytes=null;console.warn('Nie udało się pobrać efektów',e);return null});
+ return bytes
 }
-document.addEventListener('pointerdown',()=>{if(window.AudioContext){audio??=new AudioContext();if(audio.state==='suspended')audio.resume()}},{capture:true});
+if(!quiet)preloadFx();
+function unlockFx(){
+ if(quiet)return;
+ const Context=window.AudioContext||window.webkitAudioContext;
+ if(!Context)return;
+ if(!audio){
+   try{audio=new Context()}catch{return}
+   mixer=audio.createDynamicsCompressor();
+   mixer.threshold.value=-11;mixer.knee.value=6;mixer.ratio.value=5;mixer.attack.value=.003;mixer.release.value=.16;
+   mixer.connect(audio.destination)
+ }
+ if(audio.state==='suspended'||audio.state==='interrupted')audio.resume().catch(()=>{});
+ if(!bank&&!loading)loading=preloadFx().then(raw=>raw&&audio.decodeAudioData(raw)).then(b=>{bank=b;bytes=null})
+   .catch(e=>{bytes=null;console.warn('Nie udało się odczytać efektów',e)}).finally(()=>{loading=null})
+}
+for(const type of ['pointerdown','keydown','touchend','click'])document.addEventListener(type,unlockFx,{capture:true,passive:true});
+function stopFx(){
+ epoch++;recent.clear();
+ for(const node of voices)node.stop();
+ voices.clear()
+}
+function sound(name,rate=1,volume=1,x=330){
+ if(quiet||!audio||catchup||document.hidden)return;
+ if(!bank){
+  const stamp=performance.now(),id=epoch;
+  loading?.then(()=>{if(bank&&id===epoch&&performance.now()-stamp<(name==='start'?900:270))sound(name,rate,volume,x)});
+  return
+ }
+ const t=audio.currentTime;
+ if(t-(recent.get(name)??-1)<(name==='arrow'?.055:.078))return;
+ if(voices.size>=9&&!['card','error','deploy','cast','fire','ice','heal','ruin'].includes(name))return;
+ recent.set(name,t);
+ if(name==='arrow'&&(arrowAlt=!arrowAlt))name='arrow2';
+ const [at,duration]=cues[name],source=audio.createBufferSource(),gain=audio.createGain();
+ const vary=['sword','arrow','arrow2','splat','hammer','legion','bash','fall','potion'].includes(name);
+ const speed=rate*(vary?.95+Math.random()*.1:1);
+ source.buffer=bank;source.playbackRate.value=speed;
+ const level=levels[name]*volume,end=t+duration/speed;
+ gain.gain.setValueAtTime(level,t);
+ gain.gain.setValueAtTime(level,end-.013);gain.gain.linearRampToValueAtTime(0,end);
+ source.connect(gain);
+ if(x!==330&&audio.createStereoPanner){
+   const pan=audio.createStereoPanner();pan.pan.value=Math.max(-.42,Math.min(.42,(x-330)/650));gain.connect(pan);pan.connect(mixer)
+ }else gain.connect(mixer);
+ voices.add(source);source.onended=()=>voices.delete(source);
+ source.start(t,at,duration);source.stop(end)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopFx()});
+document.addEventListener('click',e=>{
+ const button=e.target.closest('button');
+ if(!button||button.matches('.audio,#play,#difficulty button,#deck button,.maps button,#box>.gold'))return;
+ sound(button.matches('.builder .card')?'card':'click')
+});
+
 function update(){
  $('#level').textContent='Bot • '+['Łatwy','Normalny','Trudny'][level];
  $('#wins').textContent=wins;
  $$('.audio').forEach(n=>{n.innerHTML=icon(quiet?'mute':'sound');n.setAttribute('aria-label',quiet?'Włącz dźwięk':'Wycisz')})
 }
-$$('.audio').forEach(n=>n.onclick=()=>{quiet=+!quiet;save('quiet',quiet);update();sound(880)});
-$$('#difficulty button').forEach((n,i)=>n.onclick=()=>{level=(level+(i?1:2))%3;save('level',level);update();sound(440+level*110)});
+$$('.audio').forEach(n=>n.onclick=()=>{quiet=+!quiet;save('quiet',quiet);update();if(quiet)stopFx();else{unlockFx();sound('click')}});
+$$('#difficulty button').forEach((n,i)=>n.onclick=()=>{level=(level+(i?1:2))%3;save('level',level);update();sound('click',.88+level*.12)});
 update();
 $('#full').hidden=!document.fullscreenEnabled;
 $('#full').onclick=async()=>{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()};
@@ -1047,15 +1118,15 @@ function recruitAttack(a,b,damage){
      }else ally.rally=2;
    }
    effect(song?'music':'order',a,color,.45,b);
-   sound(song?494:330,.21,'sine',song?741:495,.055)
+   sound(song?'bard':'order',song?[1,1.25,1.5][Math.floor(a.anim.breath/1.28)%3]:1,1,a.x)
  }else if(kind==='legion'){
-   effect('bash',a,'#dfedff',.29,b);sound(270,.12,'triangle',95,.07)
+   effect('bash',a,'#dfedff',.29,b);sound('legion',1,1,b.x)
  }else{
    effect('hammer',b,'#ffb849',.42);
    for(const enemy of game.units){
      if(enemy!==b&&enemy.hp&&enemy.side!==a.side&&dist(b,enemy)<=hammerRange)hit(enemy,Math.round(damage*.5))
    }
-   sound(139,.19,'triangle',32,.12)
+   sound('hammer',1,1,b.x)
  }
  hit(b,damage)
 }
@@ -1147,13 +1218,13 @@ function newAttack(a,b,damage){
  if(kind==='alchemist'){
   if(!b.building)b.slow=2;
   effect('potion',a,'#55ffff',.32,b);
-  sound(490,.22,'sine',1250,.09)
+  sound('potion',1,1,b.x)
  }else if(kind==='whiskers'){
   if(!a.usedRush){damage*=2;a.usedRush=true;effect('burst',b,'#ffe051',.3)}
   effect('slash',a,'#fff4c2',.21,b);
-  sound(530,.14,'triangle',95,.09)
+  sound('sword',1,1,a.x)
  }else{
-  effect('bash',a,'#8bdcff',.28,b);sound(168,.24,'triangle',44,.14)
+  effect('bash',a,'#8bdcff',.28,b);sound('bash',1,1,b.x)
  }
  hit(b,damage)
 }
@@ -1425,7 +1496,7 @@ function arenaMenu(){
  battlegrounds.forEach(({name,image},i)=>{
    const b=document.createElement('button');b.setAttribute('aria-pressed',String(i===preferred));
    const pic=image.cloneNode();pic.alt='';b.append(pic,name);
-   b.onclick=()=>{preferred=i;save('arena',i);showArena(i);dismiss();sound(475)};
+   b.onclick=()=>{preferred=i;save('arena',i);showArena(i);dismiss();sound('click',1.14)};
    $('.maps').append(b)
  })
 }
@@ -1441,7 +1512,7 @@ function tile(id,number){
 function editDeck(){
  let draft=deckChoice.slice(),active=-1;
  modal('Moja talia','<div class="deckMeta"></div><div class="slots"></div><div class="deckTools"><span id="guide"></span><button id="removeSlot">Usuń</button></div><div class="pool"></div><p id="ability"></p>',
- [['Zapisz',()=>{if(!draft.length)return;deckChoice=draft.slice();save('cards16',JSON.stringify(deckChoice));refreshCount();dismiss();sound(680)}],['Anuluj',dismiss]],true,true);
+ [['Zapisz',()=>{if(!draft.length)return;deckChoice=draft.slice();save('cards16',JSON.stringify(deckChoice));refreshCount();dismiss();sound('bard',1.5)}],['Anuluj',dismiss]],true,true);
  box.classList.add('builder');
  const submit=box.querySelector('.gold');
  function paint(){
@@ -1640,7 +1711,7 @@ function endGame(stop=null){
  const msg=stop?(stop.reason==='timeout'?(result>0?'Rywal utracił połączenie.':'Utracono połączenie.'):(result>0?'Rywal poddał mecz.':'Poddajesz mecz.')):!a.core.hp?'Twoja chata wodza została zniszczona.':!b.core.hp?'Chata wodza rywali została zniszczona.':'Koniec czasu!';
  state='end';disconnect(n);drag=press=hover=null;
  if(result>0){wins++;save('wins',wins)}
- sound(result>0?420:190,.65,'triangle',result>0?1350:85,.16);
+ stopFx();sound(result>0?'win':result<0?'lose':'draw');
  modal(result>0?'Zwycięstwo!':result<0?'Porażka':'Remis','<p>'+msg+'</p><p>Pozostałe zdrowie<br>Ty '+total(a)+' &nbsp; • &nbsp; '+(n?'Rywal':'Bot')+' '+total(b)+'</p>',
  [[n?'Online':'Rewanż',n?()=>{menu();onlineMenu()}:start],['Menu',menu]])
 }
@@ -1674,10 +1745,10 @@ function start(){
  $('#pause').setAttribute('aria-label',net?'Poddaj mecz':'Pauza');
  $('#pause').innerHTML=icon(net?'close':'pause');
  veil.hidden=true;$('#menu').hidden=$('#bar').hidden=$('#scene').hidden=true;$('#battle').hidden=false;
- document.body.classList.add('playing');game=createGame();state='run';selected=-1;hover=press=drag=null;hand();hud();resize();sound(330,.26,'square',990);last=performance.now()
+ document.body.classList.add('playing');game=createGame();state='run';selected=-1;hover=press=drag=null;hand();hud();resize();stopFx();if(!net||net.step<0)sound('start');last=performance.now()
 }
 $('#play').onclick=start;
-function menu(){showArena(preferred);document.body.classList.remove('playing');dismiss();state='menu';$('#battle').hidden=true;$('#menu').hidden=$('#bar').hidden=$('#scene').hidden=false;update();resize()}
+function menu(){stopFx();showArena(preferred);document.body.classList.remove('playing');dismiss();state='menu';$('#battle').hidden=true;$('#menu').hidden=$('#bar').hidden=$('#scene').hidden=false;update();resize()}
 function pause(){if(state!=='run')return;if(net)return forfeit();state='pause';drag=press=hover=null;modal('Pauza','<p>Starcie wstrzymane</p>',[['Wznów',resume],['Wyjdź do menu',menu]])}
 function resume(){dismiss();state='run';last=performance.now()}
 $('#pause').onclick=pause;
@@ -1694,11 +1765,11 @@ function effect(kind,obj,color,duration=.35,target=null){
 }
 function hit(o,dmg,spell=false){
  if(o.d?.art==='legion'&&!spell&&!o.spentShield){
-   o.spentShield=true;effect('shield',o,'#b5efff',.36);sound(820,.15,'triangle',440,.052);return
+   o.spentShield=true;effect('shield',o,'#b5efff',.36);sound('block',1,1,o.x);return
  }
  if(o.d?.art==='guard'&&!spell)dmg=Math.round(dmg*.75);
  o.hp=Math.max(0,o.hp-dmg);o.flash=.11;
- if(o.hp===0){effect('burst',o,palette[o.side][3],.48);sound(145,.25,'sawtooth',30,o.building?.09:.022)}
+ if(o.hp===0){effect('burst',o,palette[o.side][3],.48);sound(o.building?'ruin':'fall',1,1,o.x)}
 }
 function targets(side,d,view=false){
  const allies=d.spell===3;
@@ -1716,14 +1787,13 @@ function impact(m){
    effect('burst',o,d.tint,.31)
  }
  game.effects.push({kind:'ring',d,x:m.x,y:m.y,life:.5,duration:.5});
- if(d.spell===1)sound(155,.4,'sawtooth',28,.1);
- else sound(500,.36,'sine',d.spell===2?1280:880,.1)
+ sound(['','fire','ice','heal'][d.spell],1,1,m.x)
 }
 function launch(side,d,point){
  const base=game.sides[side].core;
  const duration=.36+dist(base,point)/1500;
  game.flights.push({x:point.x,y:point.y,side,d,sx:base.x,sy:base.y,life:duration,duration});
- sound(280,.23,'triangle',710,.08)
+ sound('cast',1,1,point.x)
 }
 function cast(side,index,spot){
  const p=game.sides[side],id=p.deck[index],d=data[id];if(p.energy<d.cost)return false;
@@ -1738,7 +1808,7 @@ function cast(side,index,spot){
    const u={x,y,side,lane,d,hp:d.hp,max:d.hp,cool:.14,freeze:0,flash:0,vx:0,vy:0,
      anim:{heading:side?4:0,walking:true,cycle:0,beat:null,breath:0}};
    game.units.push(u);effect('burst',u,palette[side][3],.24)
-   sound(side?210:390,.14,'square',side?150:710)
+   sound('deploy',side===me()?1:.83,side===me()?1:.68,x)
  }
  return true
 }
@@ -1783,10 +1853,10 @@ function shoot(a,b,damage,cool){
    for(let u of game.units)if(u!==b&&u.hp&&u.side!==a.side&&dist(u,b)<=70){
      hit(u,a.rally>0?38:30);effect('burst',u,'#ffd13a',.26)
    }
-   sound(680,.14,'sine',180,.09);return
+   sound('splat',1,1,b.x);return
  }
  effect('arrow',{x:a.x,y:a.y-9},a.side?'#eb4940':'#3aaaff',.15,b);
- hit(b,damage);sound(a.side?177:255,.06,'triangle',60,.035)
+ hit(b,damage);sound('arrow',a.side===me()?1:.91,1,a.x)
 }
 // Route a crossing through the two ends of the bridge. A unit can also be
 // deployed right beside the river, in which case it follows the bank first.
@@ -1901,13 +1971,13 @@ function hand(){
  b.onclick=e=>{if(!e.detail&&state==='run')select(i)}
  })
 }
-function note(msg){game.notice=msg;game.until=game.time-1.6;sound(90,.12)}
+function note(msg){game.notice=msg;game.until=game.time-1.6;sound('error')}
 let press=null;
 function currentCard(){return selected<0?null:data[game.sides[me()].deck[selected]]}
 function select(i){
  let p=game.sides[me()],d=data[p.deck[i]];if(!d||i>=4||!veil.hidden||net&&(net.pending||net.waitFor!=null||net.step<0||net.errors))return;game.until=200;
  if(p.energy<d.cost){selected=-1;note('Za mało energii');return}
- selected=i;hover={x:330,y:d.spell?(d.spell===3?702:280):700};sound(570)
+ selected=i;hover={x:330,y:d.spell?(d.spell===3?702:280):700};sound('card')
 }
 function deploy(point){
  if(state!=='run'||!point)return;
