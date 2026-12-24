@@ -1591,7 +1591,6 @@
 
         <div class="mystery-glow"></div>
 
-        <!-- Warstwa ledwo widocznych latających literek aktualnego hasła -->
         <div class="mystery-ghost-layer" id="mysteryGhostLayer"></div>
 
         <div class="mystery-center">
@@ -1962,7 +1961,7 @@
         // GŁÓWNA KONFIGURACJA
         // ==========================================
         const PREVIEW_DURATION = 40; // Sekundy podglądu w tle na stronie głównej
-        const MYSTERY_PROGRESS = 6;  // Główny procent na stronie "???"
+        const MYSTERY_PROGRESS = 7;  // Główny procent na stronie "???"
 
         // ==========================================
         // ZASZYFROWANE TAJNE KODY (brak jawnego tekstu w HTML!)
@@ -1971,24 +1970,24 @@
         const MYSTERY_SECRETS = [
             {
                 id: 0,
-                countText: "4/????",
-                barPercent: 20,
+                countText: "6/????",
+                barPercent: 40,
                 encodedCode: [137, 156, 125, 172, 201],
                 revealedLabel: "POSTACIE",
                 secretHint: "Cztery postacie już istnieją w ciemności. Jedna z nich patrzy właśnie na Ciebie..."
             },
             {
                 id: 1,
-                countText: "0/????",
-                barPercent: 0,
+                countText: "27/????",
+                barPercent: 3,
                 encodedCode: [111, 134, 153, 174],
                 revealedLabel: "DIALOGI",
                 secretHint: "Na razie panuje cisza. Ale każde wypowiedziane słowo będzie miało swoją cenę..."
             },
             {
                 id: 2,
-                countText: "0/????",
-                barPercent: 0,
+                countText: "1/????",
+                barPercent: 4,
                 encodedCode: [103, 128, 133, 164],
                 revealedLabel: "EASTER EGGI",
                 secretHint: "Szukaj tam, gdzie nikt normalny nie patrzy. Nic nie znalazło się tu przypadkiem..."
