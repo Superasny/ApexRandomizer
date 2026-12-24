@@ -340,6 +340,50 @@
             transform: translate(-50%, -50%) scale(1.15);
         }
 
+        /* WARSTWA LEDWO WIDOCZNYCH LATAJĄCYCH LITEREK */
+        .mystery-ghost-layer {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .ghost-letter {
+            position: absolute;
+            font-family: 'Share Tech Mono', monospace;
+            color: rgba(210, 220, 215, 1);
+            filter: blur(0.6px);
+            user-select: none;
+            opacity: 0;
+            will-change: transform, opacity;
+            animation: ghostDrift var(--dur, 12s) linear forwards;
+            transition: color 0.5s ease, text-shadow 0.5s ease;
+        }
+
+        /* Gdy oko robi się przekrwione, literki delikatnie czerwienieją */
+        .mystery-screen.bloodshot .ghost-letter {
+            color: rgba(235, 65, 65, 1);
+            text-shadow: 0 0 12px rgba(229, 9, 20, 0.55);
+        }
+
+        @keyframes ghostDrift {
+            0% {
+                opacity: 0;
+                transform: translate(0, 0) rotate(var(--rot-start, 0deg)) scale(0.9);
+            }
+            20% {
+                opacity: var(--max-op, 0.12);
+            }
+            75% {
+                opacity: var(--max-op, 0.12);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--dx, 40px), var(--dy, -90px)) rotate(var(--rot-end, 15deg)) scale(1.1);
+            }
+        }
+
         .mystery-back-btn {
             position: fixed;
             top: 22px;
@@ -488,7 +532,8 @@
         }
 
         .mystery-stat-card {
-            background: rgba(255, 255, 255, 0.025);
+            background: rgba(12, 12, 12, 0.72);
+            backdrop-filter: blur(3px);
             border: 1px solid rgba(255, 255, 255, 0.09);
             border-radius: 4px;
             padding: 16px 18px;
@@ -497,7 +542,7 @@
         }
 
         .mystery-stat-card.unlocked {
-            background: rgba(160, 18, 18, 0.07);
+            background: rgba(160, 18, 18, 0.09);
             border-color: rgba(229, 9, 20, 0.55);
             box-shadow: 0 0 18px rgba(229, 9, 20, 0.14);
         }
@@ -548,7 +593,6 @@
             transition: width 0.5s ease;
         }
 
-        /* Pole do wpisywania tajnego kodu */
         .mystery-code-form {
             display: flex;
             gap: 6px;
@@ -608,7 +652,6 @@
             opacity: 1;
         }
 
-        /* Odsłonięty rąbek tajemnicy po wpisaniu poprawnego kodu */
         .mystery-secret-reveal {
             display: none;
             font-size: 0.82rem;
@@ -1548,6 +1591,9 @@
 
         <div class="mystery-glow"></div>
 
+        <!-- Warstwa ledwo widocznych latających literek aktualnego hasła -->
+        <div class="mystery-ghost-layer" id="mysteryGhostLayer"></div>
+
         <div class="mystery-center">
             <!-- INTERAKTYWNE OKO -->
             <div class="mystery-eye-wrap" id="mysteryEyeWrap" onclick="triggerBloodshotPulse()">
@@ -1656,7 +1702,7 @@
                 </div>
             </div>
 
-            <!-- 4 TAJEMNICZE PASKI PROGRESU Z KODAMI (generowane z konfiguracji JS) -->
+            <!-- 4 TAJEMNICZE PASKI PROGRESU Z KODAMI -->
             <div class="mystery-stats-grid" id="mysteryStatsGrid"></div>
         </div>
     </div>
@@ -1919,31 +1965,31 @@
         const MYSTERY_PROGRESS = 6;  // Główny procent na stronie "???"
 
         // ==========================================
-        // KONFIGURACJA 4 TAJEMNICZYCH PASKÓW I KODÓW
-        // Tutaj łatwo zmienisz liczby, hasła (code) oraz ukryte opisy (secretHint)!
+        // ZASZYFROWANE TAJNE KODY (brak jawnego tekstu w HTML!)
+        // Aby wygenerować nowy kod: otwórz F12 -> Console i wpisz: stworzKod("TWOJEHASLO")
         // ==========================================
         const MYSTERY_SECRETS = [
             {
                 id: 0,
                 countText: "4/????",
-                barPercent: 15,              
-                code: "TWARZ",               
+                barPercent: 20,
+                encodedCode: [137, 156, 125, 172, 201],
                 revealedLabel: "POSTACIE",
                 secretHint: "Cztery postacie już istnieją w ciemności. Jedna z nich patrzy właśnie na Ciebie..."
             },
             {
                 id: 1,
-                countText: "83/????",
+                countText: "0/????",
                 barPercent: 0,
-                code: "GLOS",               
+                encodedCode: [111, 134, 153, 174],
                 revealedLabel: "DIALOGI",
                 secretHint: "Na razie panuje cisza. Ale każde wypowiedziane słowo będzie miało swoją cenę..."
             },
             {
                 id: 2,
-                countText: "3/????",
+                countText: "0/????",
                 barPercent: 0,
-                code: "CIEN",               
+                encodedCode: [103, 128, 133, 164],
                 revealedLabel: "EASTER EGGI",
                 secretHint: "Szukaj tam, gdzie nikt normalny nie patrzy. Nic nie znalazło się tu przypadkiem..."
             },
@@ -1951,11 +1997,31 @@
                 id: 3,
                 countText: "0/????",
                 barPercent: 0,
-                code: "LOS",                 
-                revealedLabel: "DUBBING",
+                encodedCode: [121, 140, 161],
+                revealedLabel: "ENDINGI",
                 secretHint: "Wszystkie drogi dokądś prowadzą. Niektóre lepiej zamknąć na zawsze..."
             }
         ];
+
+        // Normalizacja (usuwa polskie znaki: Ł->L, Ń->N itd.)
+        function normalizeCode(str) {
+            return str.trim().toUpperCase()
+                .replace(/Ł/g, 'L')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function decodeSecret(arr) {
+            return arr.map((n, i) => String.fromCharCode((n + 31 - i * 13) / 2)).join('');
+        }
+
+        // Pomocnik w konsoli F12 do generowania własnych zaszyfrowanych haseł
+        window.stworzKod = function(haslo) {
+            const clean = normalizeCode(haslo);
+            const encoded = Array.from(clean).map((ch, i) => ch.charCodeAt(0) * 2 - 31 + i * 13);
+            console.log(`Zaszyfrowany kod dla "${clean}":`, JSON.stringify(encoded));
+            return encoded;
+        };
 
         const profileScreen = document.getElementById('profileScreen');
         const navProfileImg = document.getElementById('navProfileImg');
@@ -1982,16 +2048,20 @@
 
         // Elementy tajemniczej strony "???"
         const mysteryScreen = document.getElementById('mysteryScreen');
+        const mysteryGhostLayer = document.getElementById('mysteryGhostLayer');
         const mysteryEyeWrap = document.getElementById('mysteryEyeWrap');
         const mysteryIrisGroup = document.getElementById('mysteryIrisGroup');
         const mysteryPercent = document.getElementById('mysteryPercent');
         const mysteryBarFill = document.getElementById('mysteryBarFill');
         const mysteryCrypticText = document.getElementById('mysteryCrypticText');
         const mysteryStatsGrid = document.getElementById('mysteryStatsGrid');
+
         let blinkInterval = null;
         let bloodshotInterval = null;
         let bloodshotTimeout = null;
-        let unlockedCount = 0;
+        let ghostInterval = null;
+        const unlockedIds = new Set();
+        let currentLetterBag = [];
 
         let uiHideTimer = null;
         const speeds = [1, 1.25, 1.5, 2, 0.5];
@@ -2006,7 +2076,6 @@
         // INICJALIZACJA OKA I 4 PASKÓW PROGRESU
         // ==========================================
         (function initMysteryPage() {
-            // 1. Włókna tęczówki
             const container = document.getElementById('irisFibers');
             const ns = "http://www.w3.org/2000/svg";
             const totalLines = 96;
@@ -2030,11 +2099,9 @@
                 container.appendChild(line);
             }
 
-            // 2. Główny licznik
             mysteryPercent.textContent = MYSTERY_PROGRESS + '%';
             mysteryBarFill.style.width = MYSTERY_PROGRESS + '%';
 
-            // 3. Renderowanie 4 pasków z polami na tajne kody
             mysteryStatsGrid.innerHTML = MYSTERY_SECRETS.map(item => `
                 <div class="mystery-stat-card" id="mysteryCard-${item.id}">
                     <div class="mystery-stat-header">
@@ -2060,40 +2127,117 @@
             `).join('');
         })();
 
-        // Sprawdzanie wpisanego kodu pod danym paskiem
+        // ==========================================
+        // LATAJĄCE, LEDWO WIDOCZNE LITERKI (PODPOWIEDŹ)
+        // ==========================================
+        function getNextLockedSecret() {
+            return MYSTERY_SECRETS.find(s => !unlockedIds.has(s.id)) || null;
+        }
+
+        function refillLetterBag(secret) {
+            const chars = decodeSecret(secret.encodedCode).split('');
+            // Tasowanie Fisher-Yates, żeby każda litera hasła pojawiała się regularnie
+            for (let i = chars.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [chars[i], chars[j]] = [chars[j], chars[i]];
+            }
+            currentLetterBag = chars;
+        }
+
+        function spawnGhostLetter() {
+            if (!mysteryScreen.classList.contains('active')) return;
+            const activeSecret = getNextLockedSecret();
+            if (!activeSecret) return; // Wszystkie 4 hasła odgadnięte!
+
+            if (currentLetterBag.length === 0) {
+                refillLetterBag(activeSecret);
+            }
+
+            const letterChar = currentLetterBag.pop();
+            const span = document.createElement('span');
+            span.className = 'ghost-letter';
+            span.textContent = letterChar;
+
+            // Losowa pozycja na ekranie i powolny dryf
+            const startX = 6 + Math.random() * 88;
+            const startY = 12 + Math.random() * 80;
+            const dx = (Math.random() - 0.5) * 140;
+            const dy = -50 - Math.random() * 110;
+            const rotStart = (Math.random() - 0.5) * 30;
+            const rotEnd = rotStart + (Math.random() - 0.5) * 35;
+            const dur = 9 + Math.random() * 6;
+            const size = 1.7 + Math.random() * 2.1;
+            const maxOp = 0.08 + Math.random() * 0.08; // Ledwo widoczne (8%–16%)
+
+            span.style.left = startX + '%';
+            span.style.top = startY + '%';
+            span.style.fontSize = size.toFixed(2) + 'rem';
+            span.style.setProperty('--dx', dx.toFixed(0) + 'px');
+            span.style.setProperty('--dy', dy.toFixed(0) + 'px');
+            span.style.setProperty('--rot-start', rotStart.toFixed(0) + 'deg');
+            span.style.setProperty('--rot-end', rotEnd.toFixed(0) + 'deg');
+            span.style.setProperty('--dur', dur.toFixed(1) + 's');
+            span.style.setProperty('--max-op', maxOp.toFixed(2));
+
+            mysteryGhostLayer.appendChild(span);
+
+            setTimeout(() => {
+                span.remove();
+            }, dur * 1000 + 200);
+        }
+
+        function resetGhostLettersForNextSecret() {
+            mysteryGhostLayer.innerHTML = '';
+            currentLetterBag = [];
+            const nextSecret = getNextLockedSecret();
+            if (nextSecret) {
+                refillLetterBag(nextSecret);
+                // Szybkie wypuszczenie 2 pierwszych literek kolejnego hasła
+                setTimeout(spawnGhostLetter, 400);
+                setTimeout(spawnGhostLetter, 1300);
+            }
+        }
+
+        // ==========================================
+        // SPRAWDZANIE ZASZYFROWANEGO KODU
+        // ==========================================
         function checkMysteryCode(event, id) {
             event.preventDefault();
+            if (unlockedIds.has(id)) return;
+
             const secret = MYSTERY_SECRETS.find(s => s.id === id);
             const card = document.getElementById(`mysteryCard-${id}`);
             const input = document.getElementById(`mysteryInput-${id}`);
             const label = document.getElementById(`mysteryLabel-${id}`);
             const errorEl = document.getElementById(`mysteryError-${id}`);
 
-            const entered = input.value.trim().toUpperCase();
+            const entered = normalizeCode(input.value);
             if (!entered) return;
 
-            if (entered === secret.code.toUpperCase()) {
-                // POPRAWNY KOD — ODSŁONIĘCIE RĄBKA TAJEMNICY!
+            const expected = decodeSecret(secret.encodedCode);
+
+            if (entered === expected) {
+                unlockedIds.add(id);
                 card.classList.remove('error-shake');
                 card.classList.add('unlocked');
                 label.textContent = secret.revealedLabel;
                 errorEl.classList.remove('visible');
-                unlockedCount++;
 
-                // Mrugnięcie + czerwony błysk oka
                 mysteryEyeWrap.classList.add('blinking');
                 setTimeout(() => mysteryEyeWrap.classList.remove('blinking'), 160);
 
-                if (unlockedCount === MYSTERY_SECRETS.length) {
+                // Przełącz latające literki na kolejne nieodgadnięte hasło!
+                resetGhostLettersForNextSecret();
+
+                if (unlockedIds.size === MYSTERY_SECRETS.length) {
                     triggerBloodshotPulse(3000, 'WSZYSTKIE KLUCZE ODKRYTE');
                 } else {
                     triggerBloodshotPulse(1800, `ODBLOKOWANO: ${secret.revealedLabel}`);
                 }
             } else {
-                // BŁĘDNY KOD — BŁYSK OKA I DRGANIE KARTY
                 input.value = '';
                 card.classList.remove('error-shake');
-                void card.offsetWidth; // restart animacji
+                void card.offsetWidth;
                 card.classList.add('error-shake');
                 errorEl.classList.add('visible');
 
@@ -2114,6 +2258,11 @@
             mysteryScreen.classList.add('active');
             document.body.classList.add('no-scroll');
 
+            // Start latających literek aktualnego nieodgadniętego hasła
+            resetGhostLettersForNextSecret();
+            clearInterval(ghostInterval);
+            ghostInterval = setInterval(spawnGhostLetter, 1900);
+
             clearInterval(blinkInterval);
             blinkInterval = setInterval(() => {
                 if (!mysteryScreen.classList.contains('active')) return;
@@ -2133,12 +2282,14 @@
             document.body.classList.remove('no-scroll');
             clearInterval(blinkInterval);
             clearInterval(bloodshotInterval);
+            clearInterval(ghostInterval);
             clearTimeout(bloodshotTimeout);
+            mysteryGhostLayer.innerHTML = '';
             mysteryIrisGroup.style.transform = 'translate(0px, 0px)';
         }
 
         function getDefaultCrypticText() {
-            return unlockedCount === MYSTERY_SECRETS.length
+            return unlockedIds.size === MYSTERY_SECRETS.length
                 ? 'CZEKAJ NA SYGNAŁ<span class="mystery-cursor">_</span>'
                 : '???<span class="mystery-cursor">_</span>';
         }
