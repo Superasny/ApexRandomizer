@@ -206,7 +206,6 @@
             font-weight: 600;
         }
 
-        /* Tajemniczy link ??? w nawigacji */
         .nav-mystery {
             font-family: 'Share Tech Mono', monospace;
             letter-spacing: 2px;
@@ -283,13 +282,12 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            overflow: hidden;
+            overflow-y: auto;
+            overflow-x: hidden;
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
             transition: opacity 0.6s ease, visibility 0.6s ease;
-            user-select: none;
         }
 
         .mystery-screen.active {
@@ -298,10 +296,9 @@
             pointer-events: auto;
         }
 
-        /* Delikatne linie CRT i ciemna winieta */
         .mystery-screen::before {
             content: '';
-            position: absolute;
+            position: fixed;
             inset: 0;
             background: repeating-linear-gradient(
                 to bottom,
@@ -316,16 +313,18 @@
 
         .mystery-screen::after {
             content: '';
-            position: absolute;
+            position: fixed;
             inset: 0;
             background: radial-gradient(circle at center, transparent 25%, rgba(0, 0, 0, 0.92) 95%);
             pointer-events: none;
             z-index: 3;
         }
 
-        /* Ambientowa poświata pod okiem (czerwienieje gdy oko robi się przekrwione) */
         .mystery-glow {
-            position: absolute;
+            position: fixed;
+            top: 32%;
+            left: 50%;
+            transform: translate(-50%, -50%);
             width: 480px;
             height: 300px;
             border-radius: 50%;
@@ -338,17 +337,17 @@
 
         .mystery-screen.bloodshot .mystery-glow {
             background: radial-gradient(circle, rgba(185, 20, 20, 0.34) 0%, transparent 70%);
-            transform: scale(1.15);
+            transform: translate(-50%, -50%) scale(1.15);
         }
 
         .mystery-back-btn {
-            position: absolute;
-            top: 26px;
+            position: fixed;
+            top: 22px;
             left: 4%;
-            z-index: 10;
-            background: none;
+            z-index: 20;
+            background: rgba(4, 4, 4, 0.85);
             border: 1px solid rgba(255, 255, 255, 0.14);
-            color: rgba(255, 255, 255, 0.45);
+            color: rgba(255, 255, 255, 0.5);
             font-family: 'Share Tech Mono', monospace;
             font-size: 0.9rem;
             letter-spacing: 2px;
@@ -366,18 +365,22 @@
         .mystery-center {
             position: relative;
             z-index: 5;
+            margin: auto;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px;
+            width: 100%;
+            max-width: 760px;
+            padding: 72px 20px 50px;
         }
 
         /* Kontener Oka */
         .mystery-eye-wrap {
-            width: min(390px, 86vw);
+            width: min(320px, 78vw);
             cursor: pointer;
             filter: drop-shadow(0 0 28px rgba(0, 0, 0, 0.95));
             transition: transform 0.25s ease, filter 0.5s ease;
+            user-select: none;
         }
 
         .mystery-screen.bloodshot .mystery-eye-wrap {
@@ -391,7 +394,6 @@
             overflow: visible;
         }
 
-        /* Płynne przejście między beżowym a przekrwionym czerwonym okiem */
         #scleraRedLayer {
             opacity: 0;
             transition: opacity 0.45s ease;
@@ -401,7 +403,6 @@
             opacity: 1;
         }
 
-        /* Powieki do mrugania */
         #eyelidTop, #eyelidBottom {
             transition: transform 0.09s ease-in-out;
         }
@@ -414,17 +415,18 @@
             transform: translateY(-115px);
         }
 
-        /* Licznik procentowy */
+        /* Główny licznik procentowy */
         .mystery-counter-box {
-            margin-top: 34px;
+            margin-top: 24px;
             display: flex;
             flex-direction: column;
             align-items: center;
+            user-select: none;
         }
 
         .mystery-percent {
             font-family: 'Share Tech Mono', monospace;
-            font-size: 3.6rem;
+            font-size: 3.2rem;
             letter-spacing: 6px;
             color: #dcdcdc;
             text-shadow: 0 0 18px rgba(255, 255, 255, 0.18);
@@ -438,7 +440,7 @@
         }
 
         .mystery-bar-track {
-            margin-top: 14px;
+            margin-top: 10px;
             width: min(260px, 70vw);
             height: 3px;
             background: rgba(255, 255, 255, 0.1);
@@ -459,18 +461,172 @@
         }
 
         .mystery-cryptic-text {
-            margin-top: 18px;
+            margin-top: 14px;
             font-family: 'Share Tech Mono', monospace;
             font-size: 0.85rem;
             letter-spacing: 5px;
-            color: rgba(255, 255, 255, 0.28);
+            color: rgba(255, 255, 255, 0.32);
             text-transform: uppercase;
             min-height: 1.2em;
+            text-align: center;
             transition: color 0.3s ease;
         }
 
         .mystery-screen.bloodshot .mystery-cryptic-text {
-            color: rgba(229, 40, 40, 0.75);
+            color: rgba(229, 40, 40, 0.8);
+        }
+
+        /* ==========================================
+           4 TAJEMNICZE PASKI PROGRESU + KODY
+        ========================================== */
+        .mystery-stats-grid {
+            margin-top: 34px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .mystery-stat-card {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 4px;
+            padding: 16px 18px;
+            font-family: 'Share Tech Mono', monospace;
+            transition: border-color 0.35s ease, background-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .mystery-stat-card.unlocked {
+            background: rgba(160, 18, 18, 0.07);
+            border-color: rgba(229, 9, 20, 0.55);
+            box-shadow: 0 0 18px rgba(229, 9, 20, 0.14);
+        }
+
+        .mystery-stat-card.error-shake {
+            border-color: #ff2a2a;
+            animation: cardShake 0.32s ease;
+        }
+
+        .mystery-stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            letter-spacing: 2px;
+        }
+
+        .mystery-stat-label {
+            color: rgba(255, 255, 255, 0.65);
+            transition: color 0.35s ease, text-shadow 0.35s ease;
+        }
+
+        .mystery-stat-card.unlocked .mystery-stat-label {
+            color: #ff4545;
+            text-shadow: 0 0 10px rgba(229, 9, 20, 0.6);
+        }
+
+        .mystery-stat-count {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.9rem;
+        }
+
+        .mystery-mini-track {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .mystery-mini-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #7a1212, #e50914);
+            box-shadow: 0 0 8px rgba(229, 9, 20, 0.7);
+            transition: width 0.5s ease;
+        }
+
+        /* Pole do wpisywania tajnego kodu */
+        .mystery-code-form {
+            display: flex;
+            gap: 6px;
+        }
+
+        .mystery-code-input {
+            flex: 1;
+            min-width: 0;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.82rem;
+            letter-spacing: 2px;
+            padding: 7px 10px;
+            outline: none;
+            text-transform: uppercase;
+            transition: border-color 0.2s ease;
+        }
+
+        .mystery-code-input::placeholder {
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        .mystery-code-input:focus {
+            border-color: rgba(229, 9, 20, 0.65);
+        }
+
+        .mystery-code-submit {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: rgba(255, 255, 255, 0.75);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.9rem;
+            padding: 0 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mystery-code-submit:hover {
+            background: rgba(229, 9, 20, 0.35);
+            border-color: rgba(229, 9, 20, 0.8);
+            color: #fff;
+        }
+
+        .mystery-code-error {
+            margin-top: 6px;
+            font-size: 0.72rem;
+            letter-spacing: 1.5px;
+            color: #ff3b3b;
+            min-height: 1em;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .mystery-code-error.visible {
+            opacity: 1;
+        }
+
+        /* Odsłonięty rąbek tajemnicy po wpisaniu poprawnego kodu */
+        .mystery-secret-reveal {
+            display: none;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            letter-spacing: 0.8px;
+            color: rgba(235, 215, 215, 0.9);
+            border-left: 2px solid #e50914;
+            padding-left: 10px;
+            animation: fadeInSecret 0.5s ease;
+        }
+
+        .mystery-stat-card.unlocked .mystery-code-form,
+        .mystery-stat-card.unlocked .mystery-code-error {
+            display: none;
+        }
+
+        .mystery-stat-card.unlocked .mystery-secret-reveal {
+            display: block;
         }
 
         .mystery-cursor {
@@ -488,6 +644,19 @@
             50% { transform: translate(2px, -1px); }
             75% { transform: translate(-1px, -1px); }
             100% { transform: translate(0, 0); }
+        }
+
+        @keyframes cardShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+
+        @keyframes fadeInSecret {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         /* ==========================================
@@ -1293,7 +1462,8 @@
             .nf-top-bar, .nf-bottom-bar { padding: 15px 18px; }
             .nf-controls-center, .nf-volume-slider { display: none; }
             .nf-controls-left, .nf-controls-right { gap: 14px; }
-            .mystery-percent { font-size: 2.7rem; }
+            .mystery-percent { font-size: 2.5rem; }
+            .mystery-stats-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -1379,16 +1549,14 @@
         <div class="mystery-glow"></div>
 
         <div class="mystery-center">
-            <!-- INTERAKTYWNE OKO (wodzi za myszką, mruga i przekrwia się na czerwono) -->
+            <!-- INTERAKTYWNE OKO -->
             <div class="mystery-eye-wrap" id="mysteryEyeWrap" onclick="triggerBloodshotPulse()">
                 <svg class="mystery-eye-svg" viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
                     <defs>
-                        <!-- Kształt oka (lekko skośny jak na Twoich grafikach) -->
                         <clipPath id="eyeClip">
                             <path d="M 18 122 Q 195 10 382 98 Q 205 210 18 122 Z" />
                         </clipPath>
 
-                        <!-- Subtelna tekstura / ziarno twardówki -->
                         <filter id="scleraNoise" x="0%" y="0%" width="100%" height="100%">
                             <feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="4" result="noise" />
                             <feColorMatrix type="matrix" values="
@@ -1399,7 +1567,6 @@
                             <feComposite operator="in" in="coloredNoise" in2="SourceGraphic" />
                         </filter>
 
-                        <!-- Gradient normalnej (beżowo-szarej) twardówki -->
                         <radialGradient id="scleraNormalGrad" cx="50%" cy="50%" r="55%">
                             <stop offset="0%" stop-color="#b5a798" />
                             <stop offset="55%" stop-color="#8b7d6e" />
@@ -1407,7 +1574,6 @@
                             <stop offset="100%" stop-color="#2c221b" />
                         </radialGradient>
 
-                        <!-- Gradient przekrwionej (czerwonej) twardówki -->
                         <radialGradient id="scleraRedGrad" cx="50%" cy="50%" r="55%">
                             <stop offset="0%" stop-color="#c4453d" />
                             <stop offset="50%" stop-color="#9c2c25" />
@@ -1415,7 +1581,6 @@
                             <stop offset="100%" stop-color="#2b0605" />
                         </radialGradient>
 
-                        <!-- Gradient zielono-piwnej tęczówki -->
                         <radialGradient id="irisGrad" cx="50%" cy="50%" r="50%">
                             <stop offset="0%" stop-color="#050505" />
                             <stop offset="42%" stop-color="#050505" />
@@ -1427,7 +1592,6 @@
                             <stop offset="100%" stop-color="#040706" />
                         </radialGradient>
 
-                        <!-- Wewnętrzny cień oka od powiek -->
                         <radialGradient id="eyeSocketShadow" cx="50%" cy="50%" r="54%">
                             <stop offset="68%" stop-color="rgba(0,0,0,0)" />
                             <stop offset="100%" stop-color="rgba(0,0,0,0.68)" />
@@ -1435,10 +1599,8 @@
                     </defs>
 
                     <g clip-path="url(#eyeClip)">
-                        <!-- WARSTWA 1: NORMALNA BEŻOWA TWARDÓWKA + ŻYŁKI -->
                         <g id="scleraNormalLayer">
                             <rect x="0" y="0" width="400" height="220" fill="url(#scleraNormalGrad)" />
-                            <!-- Delikatne czerwone żyłki -->
                             <g stroke="#7a2a24" stroke-linecap="round" fill="none" opacity="0.52">
                                 <path d="M 22 122 Q 55 112 85 118 Q 108 124 128 115" stroke-width="1.3" />
                                 <path d="M 60 116 Q 78 102 102 98" stroke-width="0.9" />
@@ -1451,7 +1613,6 @@
                             </g>
                         </g>
 
-                        <!-- WARSTWA 2: PRZEKRWIONA CZERWONA TWARDÓWKA + MOCNE ŻYŁKI -->
                         <g id="scleraRedLayer">
                             <rect x="0" y="0" width="400" height="220" fill="url(#scleraRedGrad)" />
                             <g stroke="#3d0604" stroke-linecap="round" fill="none" opacity="0.72">
@@ -1466,39 +1627,25 @@
                             </g>
                         </g>
 
-                        <!-- Ziarno/tekstura na twardówce -->
                         <rect x="0" y="0" width="400" height="220" fill="#000" filter="url(#scleraNoise)" opacity="0.75" />
 
-                        <!-- WARSTWA 3: RUCHOMA TĘCZÓWKA + ŹRENICA -->
                         <g id="mysteryIrisGroup">
-                            <!-- Zewnętrzna tarcza tęczówki -->
                             <circle cx="200" cy="110" r="64" fill="url(#irisGrad)" />
-
-                            <!-- Promieniste włókna tęczówki (generowane w JS dla ultra-detalu) -->
                             <g id="irisFibers"></g>
-
-                            <!-- Ciemny pierścień zewnętrzny -->
                             <circle cx="200" cy="110" r="63" fill="none" stroke="#060b09" stroke-width="4" />
-
-                            <!-- Głęboka czarna źrenica -->
                             <circle cx="200" cy="110" r="28" fill="#040505" />
-
-                            <!-- Charakterystyczne białe błyski (dokładnie jak na Twoich grafikach) -->
                             <circle cx="185" cy="95" r="5.5" fill="#ffffff" opacity="0.95" />
                             <circle cx="195" cy="93" r="2.3" fill="#ffffff" opacity="0.82" />
                         </g>
 
-                        <!-- Cień krawędzi oczodołu -->
                         <rect x="0" y="0" width="400" height="220" fill="url(#eyeSocketShadow)" />
-
-                        <!-- Powieki do mrugania -->
                         <rect id="eyelidTop" x="0" y="-115" width="400" height="120" fill="#040404" />
                         <rect id="eyelidBottom" x="0" y="215" width="400" height="120" fill="#040404" />
                     </g>
                 </svg>
             </div>
 
-            <!-- LICZNIK PROCENTOWY -->
+            <!-- GŁÓWNY LICZNIK PROCENTOWY -->
             <div class="mystery-counter-box">
                 <div class="mystery-percent" id="mysteryPercent">6%</div>
                 <div class="mystery-bar-track">
@@ -1508,6 +1655,9 @@
                     ???<span class="mystery-cursor">_</span>
                 </div>
             </div>
+
+            <!-- 4 TAJEMNICZE PASKI PROGRESU Z KODAMI (generowane z konfiguracji JS) -->
+            <div class="mystery-stats-grid" id="mysteryStatsGrid"></div>
         </div>
     </div>
 
@@ -1534,7 +1684,7 @@
         </div>
     </header>
 
-    <!-- GŁÓWNY BANER (STATYCZNY BANER + KRÓTKI PODGLĄD WIDEO) -->
+    <!-- GŁÓWNY BANER -->
     <section class="hero">
         <img 
             src="https://github.com/Superasny/ApexRandomizer/blob/main/Zrzut%20ekranu%202026-12-03%20223230.png?raw=true" 
@@ -1625,15 +1775,12 @@
 
         <div class="games-container">
             
-            <!-- GRA 1: KEBABSZTOŁN -->
             <a href="https://szopflix.com/kebabszton/" class="game-card">
                 <div class="game-icon-box">
                     <span class="game-s-badge">S</span>
-                    
-                    <!-- TUTAJ DODASZ SWOJĄ IKONKĘ: usuń poniższy <span> i odkomentuj <img> -->
+                    <!-- TUTAJ DODASZ SWOJĄ IKONKĘ: usuń <span> i odkomentuj <img> -->
                     <span class="game-placeholder-icon">🥙</span>
                     <!-- <img src="TUTAJ_LINK_DO_IKONKI_KEBABSZTOLN.png" alt="Kebabsztołn"> -->
-
                     <div class="game-hover-overlay">
                         <span class="game-play-pill">▶ Zagraj</span>
                     </div>
@@ -1642,15 +1789,12 @@
                 <div class="game-genre">Szopflix Games</div>
             </a>
 
-            <!-- GRA 2: INFORMATYCZNE STARCIE -->
             <a href="https://szopflix.com/is" class="game-card">
                 <div class="game-icon-box">
                     <span class="game-s-badge">S</span>
-                    
-                    <!-- TUTAJ DODASZ SWOJĄ IKONKĘ: usuń poniższy <span> i odkomentuj <img> -->
+                    <!-- TUTAJ DODASZ SWOJĄ IKONKĘ: usuń <span> i odkomentuj <img> -->
                     <span class="game-placeholder-icon">💻</span>
                     <!-- <img src="TUTAJ_LINK_DO_IKONKI_IS.png" alt="Informatyczne Starcie"> -->
-
                     <div class="game-hover-overlay">
                         <span class="game-play-pill">▶ Zagraj</span>
                     </div>
@@ -1703,7 +1847,7 @@
                         </button>
 
                         <button class="nf-icon-btn" onclick="skipNf(10)" title="Przewiń o 10s (→)">
-                            <svg viewBox="0 0 24 24"><path d="M12.01 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"/><text x="12" y="15.5" font-size="7" font-weight="bold" text-anchor="middle" fill="currentColor">10</text></svg>
+                            <svg viewBox="0 0 24 24"><path d="M12.01 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42 3.58 8 8 8s-8-3.58-8-8 3.58-8 8-8z"/><text x="12" y="15.5" font-size="7" font-weight="bold" text-anchor="middle" fill="currentColor">10</text></svg>
                         </button>
 
                         <div class="nf-volume-group">
@@ -1769,10 +1913,49 @@
 
     <script>
         // ==========================================
-        // KONFIGURACJA
+        // GŁÓWNA KONFIGURACJA
         // ==========================================
         const PREVIEW_DURATION = 40; // Sekundy podglądu w tle na stronie głównej
-        const MYSTERY_PROGRESS = 6;  // Procent na tajemniczej stronie "???"
+        const MYSTERY_PROGRESS = 6;  // Główny procent na stronie "???"
+
+        // ==========================================
+        // KONFIGURACJA 4 TAJEMNICZYCH PASKÓW I KODÓW
+        // Tutaj łatwo zmienisz liczby, hasła (code) oraz ukryte opisy (secretHint)!
+        // ==========================================
+        const MYSTERY_SECRETS = [
+            {
+                id: 0,
+                countText: "4/????",
+                barPercent: 15,              
+                code: "TWARZ",               
+                revealedLabel: "POSTACIE",
+                secretHint: "Cztery postacie już istnieją w ciemności. Jedna z nich patrzy właśnie na Ciebie..."
+            },
+            {
+                id: 1,
+                countText: "83/????",
+                barPercent: 0,
+                code: "GLOS",               
+                revealedLabel: "DIALOGI",
+                secretHint: "Na razie panuje cisza. Ale każde wypowiedziane słowo będzie miało swoją cenę..."
+            },
+            {
+                id: 2,
+                countText: "3/????",
+                barPercent: 0,
+                code: "CIEN",               
+                revealedLabel: "EASTER EGGI",
+                secretHint: "Szukaj tam, gdzie nikt normalny nie patrzy. Nic nie znalazło się tu przypadkiem..."
+            },
+            {
+                id: 3,
+                countText: "0/????",
+                barPercent: 0,
+                code: "LOS",                 
+                revealedLabel: "DUBBING",
+                secretHint: "Wszystkie drogi dokądś prowadzą. Niektóre lepiej zamknąć na zawsze..."
+            }
+        ];
 
         const profileScreen = document.getElementById('profileScreen');
         const navProfileImg = document.getElementById('navProfileImg');
@@ -1804,9 +1987,11 @@
         const mysteryPercent = document.getElementById('mysteryPercent');
         const mysteryBarFill = document.getElementById('mysteryBarFill');
         const mysteryCrypticText = document.getElementById('mysteryCrypticText');
+        const mysteryStatsGrid = document.getElementById('mysteryStatsGrid');
         let blinkInterval = null;
         let bloodshotInterval = null;
         let bloodshotTimeout = null;
+        let unlockedCount = 0;
 
         let uiHideTimer = null;
         const speeds = [1, 1.25, 1.5, 2, 0.5];
@@ -1818,9 +2003,10 @@
         const ICON_VOL_OFF = '<svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>';
 
         // ==========================================
-        // GENEROWANIE DETALI TĘCZÓWKI OKA
+        // INICJALIZACJA OKA I 4 PASKÓW PROGRESU
         // ==========================================
-        (function buildIrisFibers() {
+        (function initMysteryPage() {
+            // 1. Włókna tęczówki
             const container = document.getElementById('irisFibers');
             const ns = "http://www.w3.org/2000/svg";
             const totalLines = 96;
@@ -1843,10 +2029,81 @@
                 line.setAttribute('opacity', i % 2 === 0 ? '0.35' : '0.55');
                 container.appendChild(line);
             }
-            // Ustaw początkowy procent
+
+            // 2. Główny licznik
             mysteryPercent.textContent = MYSTERY_PROGRESS + '%';
             mysteryBarFill.style.width = MYSTERY_PROGRESS + '%';
+
+            // 3. Renderowanie 4 pasków z polami na tajne kody
+            mysteryStatsGrid.innerHTML = MYSTERY_SECRETS.map(item => `
+                <div class="mystery-stat-card" id="mysteryCard-${item.id}">
+                    <div class="mystery-stat-header">
+                        <span class="mystery-stat-label" id="mysteryLabel-${item.id}">????</span>
+                        <span class="mystery-stat-count">${item.countText}</span>
+                    </div>
+                    <div class="mystery-mini-track">
+                        <div class="mystery-mini-fill" style="width: ${item.barPercent}%"></div>
+                    </div>
+                    <form class="mystery-code-form" onsubmit="checkMysteryCode(event, ${item.id})">
+                        <input 
+                            type="text" 
+                            class="mystery-code-input" 
+                            id="mysteryInput-${item.id}" 
+                            placeholder="WPISZ KOD..." 
+                            autocomplete="off" 
+                            spellcheck="false">
+                        <button type="submit" class="mystery-code-submit" title="Sprawdź kod">↵</button>
+                    </form>
+                    <div class="mystery-code-error" id="mysteryError-${item.id}">ODMOWA DOSTĘPU</div>
+                    <div class="mystery-secret-reveal">${item.secretHint}</div>
+                </div>
+            `).join('');
         })();
+
+        // Sprawdzanie wpisanego kodu pod danym paskiem
+        function checkMysteryCode(event, id) {
+            event.preventDefault();
+            const secret = MYSTERY_SECRETS.find(s => s.id === id);
+            const card = document.getElementById(`mysteryCard-${id}`);
+            const input = document.getElementById(`mysteryInput-${id}`);
+            const label = document.getElementById(`mysteryLabel-${id}`);
+            const errorEl = document.getElementById(`mysteryError-${id}`);
+
+            const entered = input.value.trim().toUpperCase();
+            if (!entered) return;
+
+            if (entered === secret.code.toUpperCase()) {
+                // POPRAWNY KOD — ODSŁONIĘCIE RĄBKA TAJEMNICY!
+                card.classList.remove('error-shake');
+                card.classList.add('unlocked');
+                label.textContent = secret.revealedLabel;
+                errorEl.classList.remove('visible');
+                unlockedCount++;
+
+                // Mrugnięcie + czerwony błysk oka
+                mysteryEyeWrap.classList.add('blinking');
+                setTimeout(() => mysteryEyeWrap.classList.remove('blinking'), 160);
+
+                if (unlockedCount === MYSTERY_SECRETS.length) {
+                    triggerBloodshotPulse(3000, 'WSZYSTKIE KLUCZE ODKRYTE');
+                } else {
+                    triggerBloodshotPulse(1800, `ODBLOKOWANO: ${secret.revealedLabel}`);
+                }
+            } else {
+                // BŁĘDNY KOD — BŁYSK OKA I DRGANIE KARTY
+                input.value = '';
+                card.classList.remove('error-shake');
+                void card.offsetWidth; // restart animacji
+                card.classList.add('error-shake');
+                errorEl.classList.add('visible');
+
+                triggerBloodshotPulse(1200, 'BŁĘDNY KOD');
+
+                setTimeout(() => {
+                    errorEl.classList.remove('visible');
+                }, 1600);
+            }
+        }
 
         // ==========================================
         // OBSŁUGA TAJEMNICZEJ STRONY "???"
@@ -1857,7 +2114,6 @@
             mysteryScreen.classList.add('active');
             document.body.classList.add('no-scroll');
 
-            // Okazjonalne mruganie oka
             clearInterval(blinkInterval);
             blinkInterval = setInterval(() => {
                 if (!mysteryScreen.classList.contains('active')) return;
@@ -1865,12 +2121,11 @@
                 setTimeout(() => mysteryEyeWrap.classList.remove('blinking'), 160);
             }, 5200);
 
-            // Okazjonalne przekrwienie oka na czerwono
             clearInterval(bloodshotInterval);
             bloodshotInterval = setInterval(() => {
                 if (!mysteryScreen.classList.contains('active')) return;
                 triggerBloodshotPulse(1800);
-            }, 8500);
+            }, 9500);
         }
 
         function closeMysteryPage() {
@@ -1882,20 +2137,25 @@
             mysteryIrisGroup.style.transform = 'translate(0px, 0px)';
         }
 
-        function triggerBloodshotPulse(duration = 1600) {
+        function getDefaultCrypticText() {
+            return unlockedCount === MYSTERY_SECRETS.length
+                ? 'CZEKAJ NA SYGNAŁ<span class="mystery-cursor">_</span>'
+                : '???<span class="mystery-cursor">_</span>';
+        }
+
+        function triggerBloodshotPulse(duration = 1600, message = 'WIDZĘ CIĘ') {
             clearTimeout(bloodshotTimeout);
             mysteryScreen.classList.add('bloodshot');
-            mysteryCrypticText.innerHTML = 'WIDZĘ CIĘ<span class="mystery-cursor">_</span>';
+            mysteryCrypticText.innerHTML = `${message}<span class="mystery-cursor">_</span>`;
 
             bloodshotTimeout = setTimeout(() => {
                 if (!mysteryEyeWrap.matches(':hover')) {
                     mysteryScreen.classList.remove('bloodshot');
-                    mysteryCrypticText.innerHTML = '???<span class="mystery-cursor">_</span>';
+                    mysteryCrypticText.innerHTML = getDefaultCrypticText();
                 }
             }, duration);
         }
 
-        // Po najechaniu na oko – robi się przekrwione
         mysteryEyeWrap.addEventListener('mouseenter', () => {
             clearTimeout(bloodshotTimeout);
             mysteryScreen.classList.add('bloodshot');
@@ -1904,10 +2164,9 @@
 
         mysteryEyeWrap.addEventListener('mouseleave', () => {
             mysteryScreen.classList.remove('bloodshot');
-            mysteryCrypticText.innerHTML = '???<span class="mystery-cursor">_</span>';
+            mysteryCrypticText.innerHTML = getDefaultCrypticText();
         });
 
-        // Oko wodzi za myszką
         mysteryScreen.addEventListener('mousemove', (e) => {
             if (!mysteryScreen.classList.contains('active')) return;
             const rect = mysteryEyeWrap.getBoundingClientRect();
